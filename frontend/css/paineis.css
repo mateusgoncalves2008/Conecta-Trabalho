@@ -1123,3 +1123,63 @@ html[data-theme="dark"] body.dashboard-page form#job-form.job-form .field select
   background:#1e3046;
   color:#e8eef5;
 }
+
+
+/* Apresentação inicial da publicação de vagas */
+body.job-intro-open{overflow:hidden}
+.job-intro-backdrop{
+  position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:rgba(12,24,39,.62);backdrop-filter:blur(3px);
+  opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;
+}
+.job-intro-backdrop.is-open{opacity:1;visibility:visible}
+.job-intro-dialog{
+  position:relative;width:min(100%,620px);max-height:min(90vh,820px);overflow-y:auto;
+  padding:34px;border:1px solid var(--line);border-radius:18px;background:var(--surface,var(--page));
+  color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.24);transform:translateY(12px);
+  transition:transform .18s ease;
+}
+.job-intro-backdrop.is-open .job-intro-dialog{transform:translateY(0)}
+.job-intro-close{
+  position:absolute;top:16px;right:16px;width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);
+  font-size:16px;cursor:pointer;
+}
+.job-intro-close:hover{background:var(--page);color:var(--ink)}
+.job-intro-eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--orange);font-size:11px;font-weight:800;letter-spacing:1.1px}
+.job-intro-heading-icon{
+  width:54px;height:54px;margin:18px 0 16px;display:grid;place-items:center;
+  border-radius:15px;background:rgba(232,117,36,.12);color:var(--orange);font-size:22px;
+}
+.job-intro-dialog h2{max-width:490px;margin:0 42px 9px 0;color:var(--ink);font-size:clamp(23px,4vw,29px);line-height:1.2;letter-spacing:-.6px}
+.job-intro-description{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.6}
+.job-intro-features{display:grid;gap:10px}
+.job-intro-feature{
+  display:flex;align-items:flex-start;gap:13px;padding:14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card,var(--page));
+}
+.job-intro-feature-icon{
+  width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  border-radius:10px;background:rgba(232,117,36,.10);color:var(--orange);font-size:16px;
+}
+.job-intro-feature strong{display:block;margin:1px 0 4px;color:var(--ink);font-size:13px}
+.job-intro-feature p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.job-intro-tip{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:13px 14px;border-radius:10px;background:rgba(232,117,36,.09);color:var(--orange)}
+.job-intro-tip>i{margin-top:2px;font-size:15px}
+.job-intro-tip p{margin:0;color:var(--ink);font-size:12px;line-height:1.5}
+.job-intro-actions{display:flex;justify-content:flex-end;margin-top:22px}
+.job-intro-actions .button{min-height:44px;padding:11px 22px}
+html[data-theme="dark"] .job-intro-dialog{background:#172538;border-color:#34465a}
+html[data-theme="dark"] .job-intro-feature{background:#1e3046;border-color:#40536a}
+html[data-theme="dark"] .job-intro-close{border-color:#40536a;color:#b8c6d6}
+@media(max-width:600px){
+  .job-intro-backdrop{padding:12px;align-items:flex-end}
+  .job-intro-dialog{width:100%;max-height:92vh;padding:26px 18px 18px;border-radius:18px 18px 12px 12px}
+  .job-intro-heading-icon{width:46px;height:46px;margin:15px 0 13px}
+  .job-intro-feature{padding:12px;gap:10px}
+  .job-intro-feature-icon{width:34px;height:34px;flex-basis:34px}
+  .job-intro-actions .button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .job-intro-backdrop,.job-intro-dialog{transition:none}
+}
