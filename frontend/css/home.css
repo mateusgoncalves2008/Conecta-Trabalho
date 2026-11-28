@@ -1692,3 +1692,44 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
   .ct-vacancy-skeleton-results > i,
   .ct-vacancy-skeleton-description > i { animation:none; }
 }
+
+
+/* Acompanhamento da candidatura pelo candidato */
+.application-details-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,25,38,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.application-details-dialog{width:min(680px,100%);max-height:min(88vh,850px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e9f0;border-radius:15px;box-shadow:0 24px 70px rgba(10,25,45,.24)}
+.application-details-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 27px;border-bottom:1px solid #e8edf2}
+.application-details-header span,.application-details-status-heading>div>span{color:var(--orange);font-size:10px;font-weight:750;letter-spacing:1px}
+.application-details-header h2{margin:6px 0 5px;color:var(--navy);font-size:23px;letter-spacing:-.4px}
+.application-details-header p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.application-details-header>button{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:8px;background:#f1f4f7;color:#536174;font-size:25px;line-height:1;cursor:pointer}
+.application-details-body{padding:22px 27px;overflow-y:auto}
+.application-details-section{padding:18px 0;border-bottom:1px solid #edf0f4}
+.application-details-section:first-child{padding-top:0}
+.application-details-section:last-child{border-bottom:0}
+.application-details-section h3{margin:0 0 15px;color:var(--navy);font-size:15px}
+.application-details-status{padding:18px;background:#f7f9fb;border:1px solid #e7edf3;border-radius:10px}
+.application-details-status-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.application-details-status-heading h3{margin:5px 0 0;font-size:20px}
+.application-details-date{color:var(--muted);font-size:11px;text-align:right}
+.application-details-status-note{margin:14px 0 0;color:#647286;font-size:12px;line-height:1.55}
+.application-details-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.application-details-progress li{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#8793a1}
+.application-details-progress li:before{position:absolute;top:5px;left:calc(-50% - 4px);width:calc(100% - 8px);height:2px;background:#dce3ea;content:""}
+.application-details-progress li:first-child:before{display:none}
+.application-details-progress li>span{position:relative;z-index:1;width:12px;height:12px;border:2px solid #cbd4de;border-radius:50%;background:#fff}
+.application-details-progress li.is-complete>span,.application-details-progress li.is-current>span{border-color:var(--orange);background:var(--orange)}
+.application-details-progress li.is-complete:before,.application-details-progress li.is-current:before{background:var(--orange)}
+.application-details-progress li strong{font-size:10px;font-weight:600}
+.application-details-progress li.is-current{color:var(--navy)}
+.application-details-rejected{margin:16px 0 0;padding:12px;border-radius:7px;background:#fff0ed;color:#9c3c2c;font-size:13px;line-height:1.5}
+.application-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.application-details-grid>div{display:flex;min-width:0;flex-direction:column;gap:5px}
+.application-details-grid>div>span{color:var(--muted);font-size:11px}
+.application-details-grid strong{overflow-wrap:anywhere;color:var(--navy);font-size:13px;font-weight:600}
+.application-details-link{color:var(--orange);font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.application-details-muted{color:var(--muted);font-size:12px}
+.application-details-answer{margin-top:14px;padding:13px;background:#f7f9fb;border-radius:8px}
+.application-details-answer strong{color:var(--navy);font-size:12px}
+.application-details-answer p{margin:7px 0 0;color:#5d6978;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.application-details-footer{display:flex;justify-content:flex-end;padding:16px 27px;border-top:1px solid #e8edf2}
+@media(max-width:600px){.application-details-modal{padding:10px;align-items:flex-end}.application-details-dialog{max-height:92vh;border-radius:15px 15px 10px 10px}.application-details-header{padding:20px}.application-details-body{padding:18px 20px}.application-details-grid{grid-template-columns:1fr;gap:14px}.application-details-progress{gap:3px}.application-details-progress li strong{font-size:9px}.application-details-status-heading{flex-direction:column}.application-details-date{text-align:left}.application-details-footer{padding:14px 20px}.application-details-footer .button{width:100%}}
