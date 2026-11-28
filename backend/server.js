@@ -246,6 +246,10 @@ const profileSchemaReady = pool.query(`
     UNIQUE (usuario_id, vaga_id, tipo)
   );
   CREATE INDEX IF NOT EXISTS idx_notificacoes_empresas_usuario_data ON notificacoes_empresas (usuario_id, criada_em DESC);
+  CREATE TABLE IF NOT EXISTS empresa_onboarding (
+    empresa_id BIGINT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    apresentacao_vaga_vista_em TIMESTAMPTZ
+  );
   CREATE TABLE IF NOT EXISTS pesquisas_populares (
     termo_normalizado TEXT PRIMARY KEY,
     termo_exibicao VARCHAR(100) NOT NULL,
@@ -1268,6 +1272,18 @@ app.post('/api/vagas', role('empresa'), asyncRoute(async (req, res) => {
   res.status(201).json({ sucesso: true, vaga: createdJob });
 }));
 
+app.post('/api/empresa/apresentacao-vaga-vista', role('empresa'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  await pool.query(
+    `INSERT INTO empresa_onboarding (empresa_id, apresentacao_vaga_vista_em)
+     VALUES ($1, NOW())
+     ON CONFLICT (empresa_id) DO UPDATE
+     SET apresentacao_vaga_vista_em = COALESCE(empresa_onboarding.apresentacao_vaga_vista_em, NOW())`,
+    [req.session.user.id]
+  );
+  res.json({ sucesso: true });
+}));
+
 app.get('/api/painel/empresa', role('empresa'), asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const vagas = await pool.query('SELECT * FROM vagas WHERE empresa_id=$1 ORDER BY criado_em DESC', [req.session.user.id]);
@@ -1278,7 +1294,15 @@ app.get('/api/painel/empresa', role('empresa'), asyncRoute(async (req, res) => {
       JOIN usuarios u ON u.id=c.candidato_id JOIN vagas v ON v.id=c.vaga_id
       WHERE v.empresa_id=$1 ORDER BY c.criada_em DESC`, [req.session.user.id]
   );
-  res.json({ vagas: vagas.rows, candidaturas: candidaturas.rows });
+  const onboarding = await pool.query(
+    'SELECT apresentacao_vaga_vista_em IS NOT NULL AS apresentacao_vaga_vista FROM empresa_onboarding WHERE empresa_id=$1',
+    [req.session.user.id]
+  );
+  res.json({
+    vagas: vagas.rows,
+    candidaturas: candidaturas.rows,
+    apresentacaoVagaVista: Boolean(onboarding.rows[0]?.apresentacao_vaga_vista)
+  });
 }));
 
 app.get('/api/painel/candidato', role('candidato'), asyncRoute(async (req, res) => {
