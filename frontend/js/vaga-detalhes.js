@@ -58,6 +58,77 @@
     reader.readAsDataURL(file);
   });
 
+  const applicationStatusLabels = {
+    recebida: 'Recebida',
+    em_analise: 'Em análise',
+    entrevista: 'Entrevista',
+    aprovada: 'Aprovada',
+    rejeitada: 'Não aprovada'
+  };
+  async function viewApplicationDetails(vagaId) {
+    try {
+      const result = await Conecta.api('/api/vagas/' + encodeURIComponent(vagaId) + '/minha-candidatura');
+      const item = result.candidatura;
+      if (!result.jaCandidatou || !item) throw new Error('Não encontramos uma candidatura sua para esta vaga.');
+      document.querySelector('.application-details-modal')?.remove();
+
+      const stages = ['recebida','em_analise','entrevista','aprovada'];
+      const currentIndex = stages.indexOf(item.status);
+      const progress = item.status === 'rejeitada'
+        ? '<p class="application-details-rejected">A empresa informou que sua candidatura não foi aprovada.</p>'
+        : '<ol class="application-details-progress">' + stages.map((stage,index) =>
+            '<li class="' + (index < currentIndex ? 'is-complete' : index === currentIndex ? 'is-current' : '') + '"><span></span><strong>' + applicationStatusLabels[stage] + '</strong></li>'
+          ).join('') + '</ol>';
+      const statusNote = item.status === 'recebida'
+        ? 'Sua candidatura foi recebida. A empresa ainda não atualizou a etapa.'
+        : item.status === 'aprovada'
+          ? 'A empresa atualizou sua candidatura para aprovada.'
+          : item.status === 'rejeitada'
+            ? 'A empresa atualizou sua candidatura. Consulte o status acima.'
+            : 'A etapa atual foi informada pela empresa. Consulte esta área novamente para acompanhar novas atualizações.';
+      const resumeMarkup = item.curriculo_privado
+        ? '<a class="application-details-link" href="/api/candidaturas/' + encodeURIComponent(item.id) + '/curriculo">Baixar currículo em PDF</a>'
+        : item.curriculo_url
+          ? '<a class="application-details-link" href="' + escapeHTML(item.curriculo_url) + '" target="_blank" rel="noopener noreferrer">Abrir currículo</a>'
+          : '<span class="application-details-muted">Nenhum currículo foi anexado.</span>';
+      const answers = Array.isArray(item.respostas) ? item.respostas : [];
+      const answersMarkup = answers.length
+        ? '<section class="application-details-section"><h3>Respostas enviadas</h3>' + answers.map(answer =>
+            '<div class="application-details-answer"><strong>' + escapeHTML(answer.pergunta || 'Pergunta') + '</strong><p>' + escapeHTML(answer.resposta || '—') + '</p></div>'
+          ).join('') + '</section>'
+        : '';
+      const modal = document.createElement('div');
+      modal.className = 'application-details-modal';
+      modal.setAttribute('aria-hidden','false');
+      modal.innerHTML =
+        '<section class="application-details-dialog" role="dialog" aria-modal="true" aria-labelledby="application-details-title">' +
+          '<header class="application-details-header"><div><span>ACOMPANHAMENTO</span><h2 id="application-details-title">Minha candidatura</h2><p>' + escapeHTML(item.vaga_titulo || 'Vaga') + ' · ' + escapeHTML(item.nome_empresa || 'Empresa') + '</p></div><button type="button" data-close-application-details aria-label="Fechar">&times;</button></header>' +
+          '<div class="application-details-body">' +
+            '<section class="application-details-section application-details-status"><div class="application-details-status-heading"><div><span>ETAPA ATUAL</span><h3>' + escapeHTML(applicationStatusLabels[item.status] || 'Em atualização') + '</h3></div><span class="application-details-date">Enviada em ' + escapeHTML(dateLabel(item.criada_em)) + '</span></div>' +
+              progress + '<p class="application-details-status-note">' + statusNote + '</p></section>' +
+            '<section class="application-details-section"><h3>Dados enviados</h3><div class="application-details-grid">' +
+              '<div><span>Nome</span><strong>' + escapeHTML(item.nome_candidato || 'Não informado') + '</strong></div>' +
+              '<div><span>E-mail</span><strong>' + escapeHTML(item.email_candidato || 'Não informado') + '</strong></div>' +
+              '<div><span>WhatsApp</span><strong>' + escapeHTML(item.telefone_candidato || 'Não informado') + '</strong></div>' +
+              '<div><span>Currículo</span>' + resumeMarkup + '</div>' +
+            '</div></section>' + answersMarkup +
+          '</div><footer class="application-details-footer"><button type="button" class="button button-primary" data-close-application-details>Fechar</button></footer>' +
+        '</section>';
+      document.body.appendChild(modal);
+      const close = () => {
+        modal.remove();
+        document.removeEventListener('keydown', onKeydown);
+      };
+      const onKeydown = event => { if (event.key === 'Escape') close(); };
+      modal.querySelectorAll('[data-close-application-details]').forEach(button => button.addEventListener('click', close));
+      modal.addEventListener('click', event => { if (event.target === modal) close(); });
+      document.addEventListener('keydown', onKeydown);
+      modal.querySelector('[data-close-application-details]').focus();
+    } catch (error) {
+      Conecta.toast(error.message || 'Não foi possível carregar sua candidatura.');
+    }
+  }
+
   async function apply(id, button, vaga) {
     try {
       const session = await Conecta.api('/api/me');
@@ -277,9 +348,10 @@
             })
           });
           close();
-          button.textContent = 'Você já se candidatou';
-          button.disabled = true;
-          Conecta.toast('Sua candidatura foi enviada com sucesso. Acompanhe o andamento em Minhas candidaturas.');
+          button.textContent = 'Ver minha candidatura';
+          button.dataset.applied = 'true';
+          button.disabled = false;
+          Conecta.toast('Sua candidatura foi enviada com sucesso. Agora você pode acompanhar o andamento por este botão.');
         } catch (error) {
           const message = error?.message || 'Ocorreu um erro inesperado ao enviar sua candidatura.';
           feedback.textContent = message;
@@ -334,7 +406,7 @@
               <span>Publicada em ${escapeHTML(dateLabel(vaga.criado_em))}</span>
             </div>
             <div class="job-detail-actions">
-              <button class="button button-primary" type="button" id="apply-job" ${alreadyApplied ? 'disabled' : ''}>${alreadyApplied ? 'Você já se candidatou' : 'Candidatar-se'}</button>
+              <button class="button button-primary" type="button" id="apply-job" data-applied="${alreadyApplied ? 'true' : 'false'}">${alreadyApplied ? 'Ver minha candidatura' : 'Candidatar-se'}</button>
               <button class="button button-save" type="button" id="save-job" aria-pressed="${saved}" ${saved ? 'disabled' : ''}>${saved ? 'Vaga salva' : 'Salvar vaga'}</button>
             </div>
           </section>
@@ -373,7 +445,14 @@
           </section>
         </aside>
       </div>`;
-      document.getElementById('apply-job').addEventListener('click', event => apply(vaga.id, event.currentTarget, vaga));
+      document.getElementById('apply-job').addEventListener('click', event => {
+        const button = event.currentTarget;
+        if (button.dataset.applied === 'true') {
+          viewApplicationDetails(vaga.id);
+          return;
+        }
+        apply(vaga.id, button, vaga);
+      });
       document.getElementById('save-job').addEventListener('click', async event => {
         const button = event.currentTarget;
         if (button.getAttribute('aria-pressed') === 'true') return;
