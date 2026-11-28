@@ -890,10 +890,20 @@ app.get('/api/vagas/:id/minha-candidatura', role('candidato'), asyncRoute(async 
   const vagaId = Number(req.params.id);
   if (!Number.isSafeInteger(vagaId) || vagaId < 1) return res.status(400).json({ erro: 'Vaga inválida.' });
   const result = await pool.query(
-    'SELECT EXISTS(SELECT 1 FROM candidaturas WHERE vaga_id=$1 AND candidato_id=$2) AS ja_candidatou',
+    `SELECT c.id,c.status,c.criada_em,c.nome_candidato,c.email_candidato,c.telefone_candidato,
+      c.curriculo_nome,c.curriculo_url,(c.curriculo_storage_key IS NOT NULL) AS curriculo_privado,
+      c.respostas,v.titulo AS vaga_titulo,v.cidade AS vaga_cidade,
+      COALESCE(u.nome_empresa,u.nome_fantasia,u.nome) AS nome_empresa
+     FROM candidaturas c
+     JOIN vagas v ON v.id=c.vaga_id
+     JOIN usuarios u ON u.id=v.empresa_id
+     WHERE c.vaga_id=$1 AND c.candidato_id=$2
+     LIMIT 1`,
     [vagaId, req.session.user.id]
   );
-  res.json({ jaCandidatou: result.rows[0].ja_candidatou });
+  if (!result.rowCount) return res.json({ jaCandidatou: false });
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ jaCandidatou: true, candidatura: result.rows[0] });
 }));
 
 app.get('/api/empresa/perfil', role('empresa'), asyncRoute(async (req, res) => {
