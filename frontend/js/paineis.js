@@ -1954,8 +1954,83 @@
 
   }
 
+  function setupCompanyJobIntro(alreadySeen) {
+    const form = document.getElementById('job-form');
+    if (!form || alreadySeen) return;
+
+    let opened = false;
+    let dismissed = false;
+
+    const openIntro = () => {
+      if (opened || dismissed) return;
+      opened = true;
+
+      const previousFocus = document.activeElement;
+      const modal = document.createElement('div');
+      modal.className = 'job-intro-backdrop';
+      modal.innerHTML = `
+        <section class="job-intro-dialog" role="dialog" aria-modal="true" aria-labelledby="job-intro-title" aria-describedby="job-intro-description">
+          <button class="job-intro-close" type="button" data-job-intro-close aria-label="Fechar apresentação"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          <span class="job-intro-eyebrow"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> PRIMEIRA PUBLICAÇÃO</span>
+          <div class="job-intro-heading-icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></div>
+          <h2 id="job-intro-title">Conheça os recursos para publicar sua vaga</h2>
+          <p class="job-intro-description" id="job-intro-description">Você pode apresentar os detalhes da oportunidade e incluir perguntas para conhecer melhor os candidatos.</p>
+
+          <div class="job-intro-features">
+            <article class="job-intro-feature">
+              <span class="job-intro-feature-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+              <div><strong>Informações da oportunidade</strong><p>Informe o título, a cidade, o tipo de contrato, a modalidade e o salário, se desejar.</p></div>
+            </article>
+            <article class="job-intro-feature">
+              <span class="job-intro-feature-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
+              <div><strong>Descrição e requisitos</strong><p>Explique as atividades, responsabilidades, conhecimentos e qualificações esperadas.</p></div>
+            </article>
+            <article class="job-intro-feature">
+              <span class="job-intro-feature-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+              <div><strong>Perguntas para os candidatos</strong><p>Adicione até 5 perguntas personalizadas, escrevendo uma por linha. Atualmente, as perguntas são de texto livre e todas as respostas são obrigatórias.</p></div>
+            </article>
+          </div>
+
+          <div class="job-intro-tip"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><p><strong>Dica:</strong> seja claro nos requisitos e nas atividades. Isso ajuda os candidatos a entenderem se a oportunidade combina com seu perfil.</p></div>
+          <div class="job-intro-actions"><button class="button button-primary" type="button" data-job-intro-close>Entendi, começar</button></div>
+        </section>`;
+
+      document.body.appendChild(modal);
+      document.body.classList.add('job-intro-open');
+
+      const close = async () => {
+        if (dismissed) return;
+        dismissed = true;
+        modal.classList.remove('is-open');
+        document.body.classList.remove('job-intro-open');
+        modal.remove();
+        try {
+          await Conecta.api('/api/empresa/apresentacao-vaga-vista', { method: 'POST' });
+        } catch (error) {
+          console.warn('Não foi possível salvar a visualização da apresentação de vagas:', error.message);
+        }
+        if (previousFocus && typeof previousFocus.focus === 'function' && previousFocus.isConnected) previousFocus.focus();
+      };
+
+      modal.querySelectorAll('[data-job-intro-close]').forEach(button => button.addEventListener('click', close));
+      modal.addEventListener('click', event => { if (event.target === modal) close(); });
+      const onKeydown = event => {
+        if (event.key === 'Escape') {
+          close();
+          document.removeEventListener('keydown', onKeydown);
+        }
+      };
+      document.addEventListener('keydown', onKeydown);
+      modal.querySelector('[data-job-intro-close]').focus();
+      requestAnimationFrame(() => modal.classList.add('is-open'));
+    };
+
+    form.addEventListener('focusin', openIntro);
+  }
+
   async function loadCompany() {
     const data = await Conecta.api('/api/painel/empresa');
+    setupCompanyJobIntro(Boolean(data.apresentacaoVagaVista));
     const jobs = document.getElementById('company-jobs');
     const applications = document.getElementById('company-applications');
     jobs.innerHTML = data.vagas.length ? data.vagas.map(job => `<article class="dashboard-item"><div><h3>${escapeHTML(job.titulo)}</h3><p>${escapeHTML(job.cidade)} · ${escapeHTML(job.tipo_contrato)} · Publicada em ${dateLabel(job.criado_em)}</p><span class="status-label">${statusText(job.status)}</span></div><div class="dashboard-item-actions"><select aria-label="Status da vaga" data-job-status="${job.id}"><option value="aberta" ${job.status === 'aberta' ? 'selected' : ''}>Aberta</option><option value="pausada" ${job.status === 'pausada' ? 'selected' : ''}>Pausada</option><option value="encerrada" ${job.status === 'encerrada' ? 'selected' : ''}>Encerrada</option></select></div></article>`).join('') : '<div class="dashboard-empty">Você ainda não publicou nenhuma vaga.</div>';
