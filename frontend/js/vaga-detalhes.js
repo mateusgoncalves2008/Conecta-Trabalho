@@ -93,9 +93,15 @@
           : '<span class="application-details-muted">Nenhum currículo foi anexado.</span>';
       const answers = Array.isArray(item.respostas) ? item.respostas : [];
       const answersMarkup = answers.length
-        ? '<section class="application-details-section"><h3>Respostas enviadas</h3>' + answers.map(answer =>
-            '<div class="application-details-answer"><strong>' + escapeHTML(answer.pergunta || 'Pergunta') + '</strong><p>' + escapeHTML(answer.resposta || '—') + '</p></div>'
-          ).join('') + '</section>'
+        ? '<section class="application-details-section"><h3>Respostas enviadas</h3>' + answers.map((answer,index) => {
+            const value = answer.resposta;
+            let rendered = '';
+            if (value && typeof value === 'object' && value.arquivo_storage_key) rendered = '<a class="application-details-link" href="/api/candidaturas/' + encodeURIComponent(item.id) + '/respostas-arquivos/' + index + '">Baixar ' + escapeHTML(value.arquivo_nome || 'arquivo PDF') + '</a>';
+            else if (Array.isArray(value)) rendered = escapeHTML(value.join(', '));
+            else if (value && typeof value === 'object') rendered = escapeHTML(Object.entries(value).map(([key,entry]) => key + ': ' + (Array.isArray(entry) ? entry.join(', ') : entry)).join(' · '));
+            else rendered = escapeHTML(value || '—');
+            return '<div class="application-details-answer"><strong>' + escapeHTML(answer.pergunta || 'Pergunta') + '</strong><p>' + rendered + '</p></div>';
+          }).join('') + '</section>'
         : '';
       const modal = document.createElement('div');
       modal.className = 'application-details-modal';
@@ -352,7 +358,9 @@
             const question = questions[index];
             if (!question.required) continue;
             const name = 'resposta-' + index;
+            if (['multiple_choice','rating'].includes(question.type) && !active.querySelector('input[name="' + name + '"]:checked')) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
             if (question.type === 'checkboxes' && !active.querySelectorAll('input[name="' + name + '"]:checked').length) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
+            if (question.type === 'multiple_choice_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelector('input[name="' + name + '-row-' + rowIndex + '"]:checked'))) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
             if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
             if (question.type === 'file_upload') {
               const file = active.querySelector('[data-question-file="' + index + '"]')?.files?.[0];
