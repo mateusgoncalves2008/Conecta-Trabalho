@@ -157,7 +157,7 @@
         else if (q.type === 'multiple_choice' || q.type === 'checkboxes') control = '<div class="application-question-options">' + options + '</div>';
         else if (q.type === 'dropdown') control = '<select name="' + name + '"' + required + '><option value="">Selecione uma opção</option>' + (q.options || []).map(option => '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>').join('') + '</select>';
         else if (q.type === 'file_upload') control = '<input type="file" name="' + name + '" data-question-file="' + index + '" accept="application/pdf,.pdf"' + required + '><small>PDF · até 5 MB</small>';
-        else if (q.type === 'linear_scale') control = '<div class="application-question-scale"><span>' + escapeHTML(q.scaleMinLabel || q.scaleMin) + '</span><select name="' + name + '"' + required + '><option value="">Selecione</option>' + Array.from({length: Math.max(0,Math.min(10,q.scaleMax-q.scaleMin+1))},(_,i)=>'<option value="' + (q.scaleMin+i) + '">' + (q.scaleMin+i) + '</option>').join('') + '</select><span>' + escapeHTML(q.scaleMaxLabel || q.scaleMax) + '</span></div>';
+        else if (q.type === 'linear_scale') control = '<div class="application-question-linear-scale"><span>' + escapeHTML(q.scaleMinLabel || q.scaleMin) + '</span><div>' + Array.from({length: Math.max(0,Math.min(10,q.scaleMax-q.scaleMin+1))},(_,i)=>'<label><input type="radio" name="' + name + '" value="' + (q.scaleMin+i) + '"' + required + '><span>' + (q.scaleMin+i) + '</span></label>').join('') + '</div><span>' + escapeHTML(q.scaleMaxLabel || q.scaleMax) + '</span></div>';
         else if (q.type === 'rating') control = '<div class="application-question-rating">' + [1,2,3,4,5].map(value=>'<label><input type="radio" name="' + name + '" value="' + value + '"' + required + '><span aria-label="' + value + ' estrelas"><i class="fa-solid fa-star"></i></span></label>').join('') + '</div>';
         else if (q.type === 'date') control = '<input type="date" name="' + name + '"' + required + '>';
         else if (q.type === 'time') control = '<input type="time" name="' + name + '"' + required + '>';
@@ -359,7 +359,7 @@
             const question = questions[index];
             if (!question.required) continue;
             const name = 'resposta-' + index;
-            if (['multiple_choice','rating'].includes(question.type) && !active.querySelector('input[name="' + name + '"]:checked')) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
+            if (['multiple_choice','rating','linear_scale'].includes(question.type) && !active.querySelector('input[name="' + name + '"]:checked')) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
             if (question.type === 'checkboxes' && !active.querySelectorAll('input[name="' + name + '"]:checked').length) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
             if (question.type === 'multiple_choice_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelector('input[name="' + name + '-row-' + rowIndex + '"]:checked'))) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
             if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
