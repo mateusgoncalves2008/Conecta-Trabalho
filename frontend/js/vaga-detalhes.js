@@ -136,7 +136,30 @@
       if (session.usuario.tipo !== 'candidato') { Conecta.toast('Somente contas de candidato podem se candidatar.'); return; }
       const profileResult = await Conecta.api('/api/perfil');
       const profile = profileResult.perfil || {};
-      const questions = Array.isArray(vaga.perguntas_candidatura) ? vaga.perguntas_candidatura : [];
+      const questions = (Array.isArray(vaga.perguntas_candidatura) ? vaga.perguntas_candidatura : []).map((item,index) => typeof item === 'string' ? { id: 'legacy-' + index, title: item, type: 'short_text', required: true } : { ...item, id: item.id || 'question-' + index, title: item.title || item.pergunta || '', type: item.type || 'short_text', required: item.required !== false, options: Array.isArray(item.options) ? item.options : [], rows: Array.isArray(item.rows) ? item.rows : [], columns: Array.isArray(item.columns) ? item.columns : [], scaleMin: Number(item.scaleMin) || 1, scaleMax: Number(item.scaleMax) || 5 });
+      const renderQuestion = (q,index) => {
+        const name = 'resposta-' + index;
+        const required = q.required ? ' required' : '';
+        const options = (q.options || []).map((option,optionIndex) => {
+          const type = q.type === 'checkboxes' || q.type === 'checkbox_grid' ? 'checkbox' : 'radio';
+          return '<label class="application-question-option"><input type="' + type + '" name="' + name + '" value="' + escapeHTML(option) + '"' + required + '><span>' + escapeHTML(option) + '</span></label>';
+        }).join('');
+        let control = '';
+        if (q.type === 'short_text') control = '<input name="' + name + '" type="text" maxlength="300" placeholder="Sua resposta"' + required + '>';
+        else if (q.type === 'paragraph') control = '<textarea name="' + name + '" maxlength="2000" rows="4" placeholder="Sua resposta"' + required + '></textarea>';
+        else if (q.type === 'multiple_choice' || q.type === 'checkboxes') control = '<div class="application-question-options">' + options + '</div>';
+        else if (q.type === 'dropdown') control = '<select name="' + name + '"' + required + '><option value="">Selecione uma opção</option>' + (q.options || []).map(option => '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>').join('') + '</select>';
+        else if (q.type === 'file_upload') control = '<input type="file" name="' + name + '" data-question-file="' + index + '" accept="application/pdf,.pdf"' + required + '><small>PDF · até 5 MB</small>';
+        else if (q.type === 'linear_scale') control = '<div class="application-question-scale"><span>' + escapeHTML(q.scaleMinLabel || q.scaleMin) + '</span><select name="' + name + '"' + required + '><option value="">Selecione</option>' + Array.from({length: Math.max(0,Math.min(10,q.scaleMax-q.scaleMin+1))},(_,i)=>'<option value="' + (q.scaleMin+i) + '">' + (q.scaleMin+i) + '</option>').join('') + '</select><span>' + escapeHTML(q.scaleMaxLabel || q.scaleMax) + '</span></div>';
+        else if (q.type === 'rating') control = '<div class="application-question-rating">' + [1,2,3,4,5].map(value=>'<label><input type="radio" name="' + name + '" value="' + value + '"' + required + '><span aria-label="' + value + ' estrelas"><i class="fa-solid fa-star"></i></span></label>').join('') + '</div>';
+        else if (q.type === 'date') control = '<input type="date" name="' + name + '"' + required + '>';
+        else if (q.type === 'time') control = '<input type="time" name="' + name + '"' + required + '>';
+        else if (q.type === 'multiple_choice_grid' || q.type === 'checkbox_grid') {
+          const checkbox = q.type === 'checkbox_grid';
+          control = '<div class="application-question-grid">' + (q.rows || []).map((row,rowIndex) => '<div class="application-question-grid-row"><strong>' + escapeHTML(row) + '</strong><div>' + (q.columns || []).map((col,colIndex) => '<label><input type="' + (checkbox?'checkbox':'radio') + '" name="' + name + '-row-' + rowIndex + '" value="' + escapeHTML(col) + '"' + (q.required && !checkbox ? ' required' : '') + '><span>' + escapeHTML(col) + '</span></label>').join('') + '</div></div>').join('') + '</div>';
+        }
+        return '<fieldset class="application-question-field"><legend>' + (index+1) + '. ' + escapeHTML(q.title) + (q.required ? ' <span>*</span>' : '') + '</legend>' + control + '</fieldset>';
+      };
       const modal = document.createElement('div');
       modal.className = 'application-modal';
       modal.setAttribute('aria-hidden', 'false');
@@ -178,7 +201,7 @@
                 <small class="application-private-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" /></svg> Seu currículo será enviado com segurança e ficará disponível somente para você e para a empresa desta vaga.</small>
               </div>
             </section>
-            ${questions.length ? '<section class="application-step" data-step="2"><h3>Perguntas da empresa</h3><p>Responda às perguntas para concluir sua candidatura.</p>' + questions.map((question,index) => '<label>' + (index+1) + '. ' + escapeHTML(question) + '<textarea name="resposta-' + index + '" maxlength="1000" rows="3" required placeholder="Digite sua resposta"></textarea></label>').join('') + '</section>' : ''}
+            ${questions.length ? '<section class="application-step" data-step="2"><h3>Perguntas da empresa</h3><p>Responda às perguntas para concluir sua candidatura.</p>' + questions.map(renderQuestion).join('') + '</section>' : ''}
             <section class="application-step" data-step="${questions.length ? 3 : 2}">
               <h3>Revise sua candidatura</h3><p>Confira tudo antes de enviar para a empresa.</p>
               <div class="application-review" data-application-review></div>
@@ -264,6 +287,23 @@
           handleResumeSelection(file);
         }
       });
+      const collectQuestionAnswer = (question,index,values) => {
+        const name = 'resposta-' + index;
+        if (question.type === 'checkboxes') return values.getAll(name);
+        if (question.type === 'multiple_choice_grid' || question.type === 'checkbox_grid') {
+          const result = {};
+          (question.rows || []).forEach((row,rowIndex) => {
+            const selected = values.getAll(name + '-row-' + rowIndex);
+            result[row] = question.type === 'checkbox_grid' ? selected : (selected[0] || '');
+          });
+          return result;
+        }
+        if (question.type === 'file_upload') {
+          const input = form.querySelector('[data-question-file="' + index + '"]');
+          return input?.files?.[0] || null;
+        }
+        return values.get(name) || '';
+      };
       const back = modal.querySelector('[data-application-back]');
       const next = modal.querySelector('[data-application-next]');
       const submit = modal.querySelector('[data-application-submit]');
@@ -285,7 +325,11 @@
           const values = new FormData(form);
           const file = form.elements.curriculo.files[0];
           const usingProfileResume = Boolean(form.elements.usarCurriculoPerfil?.checked && profile.curriculo_url && !file);
-          const answersHtml = questions.map((question,index) => '<div><strong>' + escapeHTML(question) + '</strong><p>' + escapeHTML(values.get('resposta-' + index) || '') + '</p></div>').join('');
+          const answersHtml = questions.map((question,index) => {
+            const value = collectQuestionAnswer(question,index,values);
+            const display = value && typeof value === 'object' ? (value.nome || JSON.stringify(value)) : Array.isArray(value) ? value.join(', ') : String(value || 'Não respondida');
+            return '<div><strong>' + escapeHTML(question.title) + '</strong><p>' + escapeHTML(display) + '</p></div>';
+          }).join('');
           modal.querySelector('[data-application-review]').innerHTML =
             '<div><strong>Nome</strong><p>' + escapeHTML(values.get('nome')) + '</p></div>' +
             '<div><strong>E-mail</strong><p>' + escapeHTML(values.get('email')) + '</p></div>' +
@@ -300,9 +344,23 @@
       back.addEventListener('click', () => { currentStep = Math.max(1, currentStep - 1); renderStep(); });
       next.addEventListener('click', async () => {
         const active = steps.find(step => Number(step.dataset.step) === currentStep);
-        const fields = [...active.querySelectorAll('input,textarea')].filter(field => field.type !== 'checkbox' && field.type !== 'file');
+        const fields = [...active.querySelectorAll('input,textarea,select')].filter(field => field.type !== 'checkbox' && field.type !== 'file' && field.type !== 'radio');
         const invalid = fields.find(field => !field.checkValidity());
         if (invalid) { invalid.reportValidity(); return; }
+        if (currentStep === 2) {
+          for (let index = 0; index < questions.length; index++) {
+            const question = questions[index];
+            if (!question.required) continue;
+            const name = 'resposta-' + index;
+            if (question.type === 'checkboxes' && !active.querySelectorAll('input[name="' + name + '"]:checked').length) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
+            if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
+            if (question.type === 'file_upload') {
+              const file = active.querySelector('[data-question-file="' + index + '"]')?.files?.[0];
+              if (!file) { Conecta.toast('Anexe o arquivo solicitado: ' + question.title); return; }
+              if (!/\.pdf$/i.test(file.name) || file.type && file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) { Conecta.toast('Anexe um PDF válido de até 5 MB.'); return; }
+            }
+          }
+        }
         if (!normalizeBrazilPhone(phoneInput.value)) {
           phoneInput.setCustomValidity('Informe DDD e um número brasileiro válido com 10 ou 11 dígitos.');
           phoneInput.reportValidity();
@@ -334,7 +392,19 @@
             if (!encoded) throw new Error('O navegador não conseguiu ler o conteúdo do PDF. Tente selecionar o arquivo novamente.');
             curriculo = { nome: file.name, conteudo: encoded };
           }
-          const respostas = questions.map((pergunta,index) => ({ pergunta, resposta: String(values.get('resposta-' + index) || '').trim() }));
+          const respostas = [];
+          for (let index = 0; index < questions.length; index++) {
+            const question = questions[index];
+            let resposta = collectQuestionAnswer(question,index,values);
+            if (question.type === 'file_upload' && resposta) {
+              const dataUrl = await readFileAsDataUrl(resposta);
+              resposta = { nome: resposta.name, conteudo: dataUrl.split(',')[1] || '' };
+              if (!resposta.conteudo) throw new Error('Não foi possível ler o arquivo da pergunta "' + question.title + '".');
+            } else if (['short_text','paragraph'].includes(question.type)) {
+              resposta = String(resposta || '').trim();
+            }
+            respostas.push({ id: question.id, pergunta: question.title, tipo: question.type, resposta });
+          }
           await Conecta.api('/api/vagas/' + id + '/candidatar', {
             method: 'POST',
             body: JSON.stringify({
