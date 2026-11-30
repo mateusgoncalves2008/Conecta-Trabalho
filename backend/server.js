@@ -1269,8 +1269,9 @@ app.patch('/api/notificacoes-empresas/:id/lida', role('candidato'), asyncRoute(a
 app.post('/api/vagas', role('empresa'), asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const vaga = Vaga.fromRequest(req.body);
-  const perguntasCandidatura = (Array.isArray(req.body.perguntasCandidatura) ? req.body.perguntasCandidatura : [])
-    .slice(0, 5).map(normalizeJobQuestion).filter(Boolean);
+  const perguntasEnviadas = Array.isArray(req.body.perguntasCandidatura) ? req.body.perguntasCandidatura : [];
+  if (perguntasEnviadas.length > 5) return res.status(400).json({ erro: 'Você pode adicionar no máximo 5 perguntas.' });
+  const perguntasCandidatura = perguntasEnviadas.map(normalizeJobQuestion).filter(Boolean);
   const erroValidacao = vaga.validarCadastro();
   if (erroValidacao) return res.status(400).json({ erro: erroValidacao });
   if (perguntasCandidatura.some(question => !question.title)) return res.status(400).json({ erro: 'Escreva o texto de todas as perguntas.' });
