@@ -92,7 +92,7 @@ const normalizeJobQuestion = (item, index) => {
   };
 };
 const isValidDateAnswer = value => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00Z');
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
@@ -1473,7 +1473,7 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
       if (typeof value !== 'string' || !isValidDateAnswer(value)) return res.status(400).json({ erro: 'Informe uma data válida.' });
       stored = value;
     } else if (question.type === 'time') {
-      if (typeof value !== 'string' || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) return res.status(400).json({ erro: 'Informe um horário válido.' });
+      if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return res.status(400).json({ erro: 'Informe um horário válido.' });
       stored = value;
     } else if (question.type === 'file_upload') {
       if (!value || typeof value !== 'object' || typeof value.conteudo !== 'string' || !clean(value.nome, 255).toLowerCase().endsWith('.pdf')) {
@@ -1483,7 +1483,7 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
       if (!/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > 7_000_000) return res.status(400).json({ erro: 'O PDF ultrapassa o limite de 5 MB ou é inválido.' });
       const body = Buffer.from(encoded, 'base64');
       if (!body.length || body.length > 5 * 1024 * 1024 || body.subarray(0,5).toString('ascii') !== '%PDF-') return res.status(400).json({ erro: 'O arquivo enviado não é um PDF válido ou ultrapassa 5 MB.' });
-      stored = { nome: clean(value.nome,255).replace(/[\\\\/\\r\\n"]/g,'_'), body };
+      stored = { nome: clean(value.nome,255).replace(/[\\/\r\n"]/g,'_'), body };
     }
     answers.push({ id: question.id, pergunta: question.title, tipo: question.type, resposta: stored });
   }
@@ -1493,7 +1493,7 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
   if (nomeCandidato.length < 2 || !validEmail(emailCandidato)) return res.status(400).json({ erro: 'Confira seu nome e e-mail antes de continuar.' });
   if (!validBrazilPhone(telefoneCandidato)) return res.status(400).json({ erro: 'Informe um WhatsApp válido com DDD e número brasileiro.' });
   const resumeUrl = clean(req.body.curriculoUrl, 500);
-  if (resumeUrl && !/^https:\\/\\//i.test(resumeUrl)) return res.status(400).json({ erro: 'O link do currículo precisa começar com HTTPS.' });
+  if (resumeUrl && !/^https:\/\//i.test(resumeUrl)) return res.status(400).json({ erro: 'O link do currículo precisa começar com HTTPS.' });
   let resumeKey = null;
   let resumeName = '';
   const uploadedKeys = [];
@@ -1507,7 +1507,7 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
       const body = Buffer.from(encoded, 'base64');
       if (!body.length || body.length > 5 * 1024 * 1024 || body.subarray(0,5).toString('ascii') !== '%PDF-') return res.status(400).json({ erro: 'O arquivo enviado não é um PDF válido ou ultrapassa 5 MB.' });
       resumeKey = 'candidaturas/' + req.session.user.id + '/' + crypto.randomUUID() + '.pdf';
-      resumeName = filename.replace(/[\\\\/\\r\\n"]/g, '_');
+      resumeName = filename.replace(/[\\/\r\n"]/g, '_');
       await s3.send(new PutObjectCommand({ Bucket: storageBucket, Key: resumeKey, Body: body, ContentType: 'application/pdf', CacheControl: 'private, no-store' }));
       uploadedKeys.push(resumeKey);
     }
@@ -1576,7 +1576,7 @@ app.get('/api/candidaturas/:id/respostas-arquivos/:index', auth, asyncRoute(asyn
   const key = answer?.resposta?.arquivo_storage_key;
   if (!key || !s3) return res.status(404).json({ erro: 'Arquivo não encontrado.' });
   const object = await s3.send(new GetObjectCommand({ Bucket: storageBucket, Key: key }));
-  const filename = clean(answer.resposta.arquivo_nome, 255).replace(/[\\\\/\\r\\n"]/g, '_') || 'resposta.pdf';
+  const filename = clean(answer.resposta.arquivo_nome, 255).replace(/[\\/\r\n"]/g, '_') || 'resposta.pdf';
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="' + encodeURIComponent(filename) + '"', 'Cache-Control': 'private, no-store' });
   object.Body.pipe(res);
 }));
