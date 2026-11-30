@@ -32,7 +32,7 @@
     builder=document.getElementById('job-questions-builder');add=document.getElementById('job-question-add');counter=document.getElementById('job-question-counter');hidden=document.querySelector('#job-form [name="perguntasCandidatura"]');if(!builder||!add||!counter||!hidden)return;
     add.addEventListener('click',()=>append());
     builder.addEventListener('input',e=>{if(e.target.closest('.job-question-card'))sync();});
-    builder.addEventListener('change',e=>{const el=e.target.closest('.job-question-card');if(!el)return;if(e.target.matches('[data-type]')){const q=read(el);q.type=e.target.value;el.querySelector('[data-config]').innerHTML=config(q);}sync();});
+    builder.addEventListener('change',e=>{const el=e.target.closest('.job-question-card');if(!el)return;if(e.target.matches('[data-type]')){const q=read(el);q.type=e.target.value;if(['multiple_choice','checkboxes','dropdown'].includes(q.type)&&q.options.length<2)q.options=['Opção 1','Opção 2'];if(['multiple_choice_grid','checkbox_grid'].includes(q.type)){if(!q.rows.length)q.rows=['Linha 1'];if(!q.columns.length)q.columns=['Coluna 1','Coluna 2'];}el.querySelector('[data-config]').innerHTML=config(q);}sync();});
     builder.addEventListener('click',e=>{
       const el=e.target.closest('.job-question-card');if(!el)return;const q=read(el);
       if(e.target.closest('[data-delete]')){el.remove();redraw();}
