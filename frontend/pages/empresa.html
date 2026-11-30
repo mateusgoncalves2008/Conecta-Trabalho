@@ -7,8 +7,9 @@
   <title>Painel da empresa | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261120-empresa-dark">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="../css/paineis.css?v=20261128-job-intro">
+  <link rel="stylesheet" href="../css/paineis.css?v=20261130-question-builder">
   <script src="../js/main.js" defer></script>
+  <script src="../js/job-questions.js?v=20261130" defer></script>
   <script src="../js/paineis.js" defer></script>
 </head>
 <body class="dashboard-page" data-panel="empresa">
@@ -303,7 +304,7 @@
           <label class="field">Salário <span class="field-optional">(opcional)</span><input name="salario" maxlength="80" placeholder="Ex.: A combinar ou R$ 1.800"></label>
           <label class="field field-wide">Descrição da vaga<textarea name="descricao" required minlength="20" maxlength="5000" rows="5" placeholder="Descreva as principais atividades, responsabilidades e rotina da função."></textarea></label>
           <label class="field field-wide">Requisitos <span class="field-optional">(opcional)</span><textarea name="requisitos" maxlength="3000" rows="4" placeholder="Informe experiência, conhecimentos ou qualificações desejadas."></textarea></label>
-          <label class="field field-wide">Perguntas para os candidatos <span class="field-optional">(opcional · até 5 perguntas, uma por linha)</span><textarea name="perguntasCandidatura" maxlength="950" rows="4" placeholder="Ex.: Por que você deseja trabalhar nesta empresa?&#10;Quais experiências se relacionam com esta vaga?"></textarea><small class="field-optional">As perguntas aparecerão durante a candidatura. Cada resposta será obrigatória.</small></label>
+          <div class="field field-wide job-questions-field"><div class="job-questions-heading"><div><span class="job-questions-title">Perguntas para os candidatos <span class="field-optional">(opcional)</span></span><small class="field-optional">Crie até 5 perguntas e escolha como o candidato deverá responder.</small></div><span class="job-question-counter" id="job-question-counter">0 de 5</span></div><div id="job-questions-builder" class="job-questions-builder" aria-live="polite"></div><button class="job-question-add" type="button" id="job-question-add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar pergunta</button><input type="hidden" name="perguntasCandidatura" value="[]"></div>
         </div>
         <div class="job-form-footer"><p class="form-feedback" id="job-feedback" aria-live="polite"></p><button class="button button-primary" type="submit">Publicar vaga</button></div>
       </form>
