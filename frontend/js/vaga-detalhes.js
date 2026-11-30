@@ -142,7 +142,7 @@
       if (session.usuario.tipo !== 'candidato') { Conecta.toast('Somente contas de candidato podem se candidatar.'); return; }
       const profileResult = await Conecta.api('/api/perfil');
       const profile = profileResult.perfil || {};
-      const questions = (Array.isArray(vaga.perguntas_candidatura) ? vaga.perguntas_candidatura : []).map((item,index) => typeof item === 'string' ? { id: 'legacy-' + index, title: item, type: 'short_text', required: true } : { ...item, id: item.id || 'question-' + index, title: item.title || item.pergunta || '', type: item.type || 'short_text', required: item.required !== false, options: Array.isArray(item.options) ? item.options : [], rows: Array.isArray(item.rows) ? item.rows : [], columns: Array.isArray(item.columns) ? item.columns : [], scaleMin: Number(item.scaleMin) || 1, scaleMax: Number(item.scaleMax) || 5 });
+      const questions = (Array.isArray(vaga.perguntas_candidatura) ? vaga.perguntas_candidatura : []).map((item,index) => typeof item === 'string' ? { id: 'legacy-' + index, title: item, type: 'short_text', required: true } : { ...item, id: item.id || 'question-' + index, title: item.title || item.pergunta || '', type: item.type || 'short_text', required: item.required !== false, options: Array.isArray(item.options) ? item.options : [], rows: Array.isArray(item.rows) ? item.rows : [], columns: Array.isArray(item.columns) ? item.columns : [], scaleMin: Number.isFinite(Number(item.scaleMin)) ? Number(item.scaleMin) : 1, scaleMax: Number.isFinite(Number(item.scaleMax)) ? Number(item.scaleMax) : 5 });
       const renderQuestion = (q,index) => {
         const name = 'resposta-' + index;
         const required = q.required ? ' required' : '';
