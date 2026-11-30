@@ -70,6 +70,32 @@ const limitCompanySignup = rateLimit({
 });
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+
+const questionTypes = new Set(['short_text','paragraph','multiple_choice','checkboxes','dropdown','file_upload','linear_scale','rating','multiple_choice_grid','checkbox_grid','date','time']);
+const normalizeJobQuestion = (item, index) => {
+  if (typeof item === 'string') return { id: 'legacy-' + index, title: clean(item, 180), type: 'short_text', required: true };
+  if (!item || typeof item !== 'object') return null;
+  const type = questionTypes.has(item.type) ? item.type : 'short_text';
+  const list = value => Array.isArray(value) ? value.map(entry => clean(entry, 100)).filter(Boolean).slice(0, 20) : [];
+  return {
+    id: clean(item.id, 40) || 'question-' + index,
+    title: clean(item.title, 180),
+    type,
+    required: item.required !== false,
+    options: list(item.options),
+    rows: list(item.rows).slice(0, 10),
+    columns: list(item.columns).slice(0, 10),
+    scaleMin: Number.isInteger(Number(item.scaleMin)) ? Number(item.scaleMin) : 1,
+    scaleMax: Number.isInteger(Number(item.scaleMax)) ? Number(item.scaleMax) : 5,
+    scaleMinLabel: clean(item.scaleMinLabel, 40),
+    scaleMaxLabel: clean(item.scaleMaxLabel, 40)
+  };
+};
+const isValidDateAnswer = value => {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 const normalizeEmail = value => {
   const email = clean(value, 160).toLowerCase();
   return email && !email.includes('@') ? email + '@gmail.com' : email;
@@ -1244,17 +1270,28 @@ app.post('/api/vagas', role('empresa'), asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const vaga = Vaga.fromRequest(req.body);
   const perguntasCandidatura = (Array.isArray(req.body.perguntasCandidatura) ? req.body.perguntasCandidatura : [])
-    .map(item => clean(item, 180)).filter(Boolean).slice(0, 5);
+    .slice(0, 5).map(normalizeJobQuestion).filter(Boolean);
   const erroValidacao = vaga.validarCadastro();
   if (erroValidacao) return res.status(400).json({ erro: erroValidacao });
-
+  if (perguntasCandidatura.some(question => !question.title)) return res.status(400).json({ erro: 'Escreva o texto de todas as perguntas.' });
+  for (const question of perguntasCandidatura) {
+    if (['multiple_choice','checkboxes','dropdown'].includes(question.type) && question.options.length < 2) {
+      return res.status(400).json({ erro: 'Adicione pelo menos duas opções nas perguntas de seleção.' });
+    }
+    if (['multiple_choice_grid','checkbox_grid'].includes(question.type) && (!question.rows.length || !question.columns.length)) {
+      return res.status(400).json({ erro: 'As perguntas em grade precisam ter linhas e colunas.' });
+    }
+    if (question.type === 'linear_scale' && (question.scaleMin < 0 || question.scaleMax > 10 || question.scaleMax <= question.scaleMin)) {
+      return res.status(400).json({ erro: 'Confira os limites da escala linear.' });
+    }
+  }
   const client = await pool.connect();
   let createdJob;
   try {
     await client.query('BEGIN');
     const result = await client.query(
-      `INSERT INTO vagas (empresa_id,titulo,descricao,requisitos,tipo_contrato,modalidade,cidade,salario,perguntas_candidatura)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+      \`INSERT INTO vagas (empresa_id,titulo,descricao,requisitos,tipo_contrato,modalidade,cidade,salario,perguntas_candidatura)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *\`,
       [...vaga.paraInsercao(req.session.user.id), JSON.stringify(perguntasCandidatura)]
     );
     createdJob = result.rows[0];
@@ -1271,7 +1308,6 @@ app.post('/api/vagas', role('empresa'), asyncRoute(async (req, res) => {
   }
   res.status(201).json({ sucesso: true, vaga: createdJob });
 }));
-
 app.post('/api/empresa/apresentacao-vaga-vista', role('empresa'), asyncRoute(async (req, res) => {
   await profileSchemaReady;
   await pool.query(
@@ -1380,64 +1416,122 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
   const candidatura = Candidatura.fromRequest(req.params.id, req.body.mensagem);
   const erroValidacao = candidatura.validarNova();
   if (erroValidacao) return res.status(400).json({ erro: erroValidacao });
-
   const vagaResult = await pool.query(
     "SELECT id,perguntas_candidatura FROM vagas WHERE id=$1 AND status='aberta'",
     [candidatura.vagaId]
   );
   if (!vagaResult.rowCount) return res.status(404).json({ erro: 'Esta vaga não está mais disponível.' });
-  const questions = Array.isArray(vagaResult.rows[0].perguntas_candidatura) ? vagaResult.rows[0].perguntas_candidatura : [];
-  const answers = Array.isArray(req.body.respostas) ? req.body.respostas : [];
-  if (answers.length !== questions.length || answers.some((item, index) =>
-    clean(item?.pergunta, 180) !== questions[index] || clean(item?.resposta, 1000).length < 1
-  )) return res.status(400).json({ erro: 'Responda a todas as perguntas da empresa.' });
-
+  const rawQuestions = Array.isArray(vagaResult.rows[0].perguntas_candidatura) ? vagaResult.rows[0].perguntas_candidatura : [];
+  const questions = rawQuestions.map(normalizeJobQuestion).filter(Boolean);
+  const submitted = Array.isArray(req.body.respostas) ? req.body.respostas : [];
+  if (submitted.length !== questions.length) return res.status(400).json({ erro: 'Confira as respostas das perguntas da empresa.' });
+  const answers = [];
+  for (let index = 0; index < questions.length; index++) {
+    const question = questions[index];
+    const item = submitted[index] || {};
+    if (clean(item.pergunta, 180) !== question.title || (item.id && clean(item.id, 40) !== question.id)) {
+      return res.status(400).json({ erro: 'As perguntas desta vaga foram atualizadas. Atualize a página e tente novamente.' });
+    }
+    const value = item.resposta;
+    const empty = value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length) || (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length);
+    if (question.required && empty) return res.status(400).json({ erro: 'Responda às perguntas obrigatórias da empresa.' });
+    let stored = value;
+    if (empty) stored = '';
+    else if (['short_text','paragraph'].includes(question.type)) {
+      if (typeof value !== 'string' || clean(value, question.type === 'paragraph' ? 2000 : 300).length < 1) return res.status(400).json({ erro: 'Confira uma das respostas em texto.' });
+      stored = clean(value, question.type === 'paragraph' ? 2000 : 300);
+    } else if (['multiple_choice','dropdown'].includes(question.type)) {
+      if (typeof value !== 'string' || !question.options.includes(value)) return res.status(400).json({ erro: 'Selecione uma opção válida.' });
+      stored = value;
+    } else if (question.type === 'checkboxes') {
+      if (!Array.isArray(value) || value.some(option => !question.options.includes(option))) return res.status(400).json({ erro: 'Selecione opções válidas.' });
+      stored = [...new Set(value)];
+    } else if (question.type === 'linear_scale') {
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < question.scaleMin || number > question.scaleMax) return res.status(400).json({ erro: 'Selecione um valor válido na escala.' });
+      stored = number;
+    } else if (question.type === 'rating') {
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < 1 || number > 5) return res.status(400).json({ erro: 'Selecione uma classificação de 1 a 5.' });
+      stored = number;
+    } else if (question.type === 'multiple_choice_grid' || question.type === 'checkbox_grid') {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return res.status(400).json({ erro: 'Confira as respostas da grade.' });
+      const grid = {};
+      for (const row of question.rows) {
+        const selected = value[row];
+        if (question.type === 'multiple_choice_grid') {
+          if (selected && !question.columns.includes(selected)) return res.status(400).json({ erro: 'Selecione opções válidas na grade.' });
+          if (selected) grid[row] = selected;
+        } else {
+          if (selected !== undefined && (!Array.isArray(selected) || selected.some(option => !question.columns.includes(option)))) return res.status(400).json({ erro: 'Selecione opções válidas na grade.' });
+          grid[row] = [...new Set(selected || [])];
+        }
+      }
+      if (question.required && question.rows.some(row => !grid[row] || (Array.isArray(grid[row]) && !grid[row].length))) return res.status(400).json({ erro: 'Preencha todas as linhas obrigatórias da grade.' });
+      stored = grid;
+    } else if (question.type === 'date') {
+      if (typeof value !== 'string' || !isValidDateAnswer(value)) return res.status(400).json({ erro: 'Informe uma data válida.' });
+      stored = value;
+    } else if (question.type === 'time') {
+      if (typeof value !== 'string' || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) return res.status(400).json({ erro: 'Informe um horário válido.' });
+      stored = value;
+    } else if (question.type === 'file_upload') {
+      if (!value || typeof value !== 'object' || typeof value.conteudo !== 'string' || !clean(value.nome, 255).toLowerCase().endsWith('.pdf')) {
+        return res.status(400).json({ erro: 'Anexe um arquivo PDF válido.' });
+      }
+      const encoded = value.conteudo;
+      if (!/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > 7_000_000) return res.status(400).json({ erro: 'O PDF ultrapassa o limite de 5 MB ou é inválido.' });
+      const body = Buffer.from(encoded, 'base64');
+      if (!body.length || body.length > 5 * 1024 * 1024 || body.subarray(0,5).toString('ascii') !== '%PDF-') return res.status(400).json({ erro: 'O arquivo enviado não é um PDF válido ou ultrapassa 5 MB.' });
+      stored = { nome: clean(value.nome,255).replace(/[\\\\/\\r\\n"]/g,'_'), body };
+    }
+    answers.push({ id: question.id, pergunta: question.title, tipo: question.type, resposta: stored });
+  }
   const nomeCandidato = clean(req.body.nome, 120);
   const emailCandidato = clean(req.body.email, 160).toLowerCase();
   const telefoneCandidato = normalizeBrazilPhone(req.body.telefone);
   if (nomeCandidato.length < 2 || !validEmail(emailCandidato)) return res.status(400).json({ erro: 'Confira seu nome e e-mail antes de continuar.' });
   if (!validBrazilPhone(telefoneCandidato)) return res.status(400).json({ erro: 'Informe um WhatsApp válido com DDD e número brasileiro.' });
   const resumeUrl = clean(req.body.curriculoUrl, 500);
-  if (resumeUrl && !/^https:\/\//i.test(resumeUrl)) return res.status(400).json({ erro: 'O link do currículo precisa começar com HTTPS.' });
-
+  if (resumeUrl && !/^https:\\/\\//i.test(resumeUrl)) return res.status(400).json({ erro: 'O link do currículo precisa começar com HTTPS.' });
   let resumeKey = null;
   let resumeName = '';
+  const uploadedKeys = [];
   const resume = req.body.curriculo;
-  if (resume && typeof resume === 'object') {
-    if (!s3) return res.status(503).json({ erro: 'O envio de currículo está indisponível no momento.' });
-    const filename = clean(resume.nome, 255);
-    const encoded = typeof resume.conteudo === 'string' ? resume.conteudo : '';
-    if (!filename.toLowerCase().endsWith('.pdf') || !/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > 7_000_000) {
-      return res.status(400).json({ erro: 'Anexe um currículo em PDF de até 5 MB.' });
-    }
-    const body = Buffer.from(encoded, 'base64');
-    if (!body.length || body.length > 5 * 1024 * 1024 || body.subarray(0, 5).toString('ascii') !== '%PDF-') {
-      return res.status(400).json({ erro: 'O arquivo enviado não é um PDF válido ou ultrapassa 5 MB.' });
-    }
-    resumeKey = 'candidaturas/' + req.session.user.id + '/' + crypto.randomUUID() + '.pdf';
-    resumeName = filename.replace(/[\\/\r\n"]/g, '_');
-    await s3.send(new PutObjectCommand({
-      Bucket: storageBucket, Key: resumeKey, Body: body,
-      ContentType: 'application/pdf', CacheControl: 'private, no-store'
-    }));
-  }
-
   try {
+    if (resume && typeof resume === 'object') {
+      if (!s3) return res.status(503).json({ erro: 'O envio de currículo está indisponível no momento.' });
+      const filename = clean(resume.nome, 255);
+      const encoded = typeof resume.conteudo === 'string' ? resume.conteudo : '';
+      if (!filename.toLowerCase().endsWith('.pdf') || !/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > 7_000_000) return res.status(400).json({ erro: 'Anexe um currículo em PDF de até 5 MB.' });
+      const body = Buffer.from(encoded, 'base64');
+      if (!body.length || body.length > 5 * 1024 * 1024 || body.subarray(0,5).toString('ascii') !== '%PDF-') return res.status(400).json({ erro: 'O arquivo enviado não é um PDF válido ou ultrapassa 5 MB.' });
+      resumeKey = 'candidaturas/' + req.session.user.id + '/' + crypto.randomUUID() + '.pdf';
+      resumeName = filename.replace(/[\\\\/\\r\\n"]/g, '_');
+      await s3.send(new PutObjectCommand({ Bucket: storageBucket, Key: resumeKey, Body: body, ContentType: 'application/pdf', CacheControl: 'private, no-store' }));
+      uploadedKeys.push(resumeKey);
+    }
+    for (let index = 0; index < answers.length; index++) {
+      const answer = answers[index];
+      if (answer.tipo !== 'file_upload' || !answer.resposta || typeof answer.resposta !== 'object' || !answer.resposta.body) continue;
+      if (!s3) return res.status(503).json({ erro: 'O envio de arquivos está indisponível no momento.' });
+      const key = 'candidaturas/' + req.session.user.id + '/respostas/' + crypto.randomUUID() + '.pdf';
+      await s3.send(new PutObjectCommand({ Bucket: storageBucket, Key: key, Body: answer.resposta.body, ContentType: 'application/pdf', CacheControl: 'private, no-store' }));
+      uploadedKeys.push(key);
+      answer.resposta = { arquivo_nome: answer.resposta.nome, arquivo_storage_key: key };
+    }
     await pool.query(
-      `INSERT INTO candidaturas (vaga_id,candidato_id,mensagem,nome_candidato,email_candidato,telefone_candidato,curriculo_storage_key,curriculo_nome,curriculo_url,respostas)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [candidatura.vagaId, req.session.user.id, candidatura.mensagem || null,
-        nomeCandidato, emailCandidato, telefoneCandidato || null,
-        resumeKey, resumeName || null, resumeUrl || null, JSON.stringify(answers)]
+      \`INSERT INTO candidaturas (vaga_id,candidato_id,mensagem,nome_candidato,email_candidato,telefone_candidato,curriculo_storage_key,curriculo_nome,curriculo_url,respostas)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\`,
+      [candidatura.vagaId, req.session.user.id, candidatura.mensagem || null, nomeCandidato, emailCandidato, telefoneCandidato || null, resumeKey, resumeName || null, resumeUrl || null, JSON.stringify(answers)]
     );
     res.status(201).json({ sucesso: true, mensagem: 'Candidatura enviada com sucesso.' });
   } catch (error) {
-    if (resumeKey && s3) await s3.send(new DeleteObjectCommand({ Bucket: storageBucket, Key: resumeKey })).catch(() => {});
+    if (s3) for (const key of uploadedKeys) await s3.send(new DeleteObjectCommand({ Bucket: storageBucket, Key: key })).catch(() => {});
     if (error.code === '23505') return res.status(409).json({ erro: 'Você já se candidatou a esta vaga.' });
     throw error;
   }
 }));
-
 app.get('/api/candidaturas/:id/curriculo', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const id = Number(req.params.id);
@@ -1462,6 +1556,28 @@ app.get('/api/candidaturas/:id/curriculo', auth, asyncRoute(async (req, res) => 
     'Content-Disposition': 'attachment; filename="' + encodeURIComponent(filename) + '"',
     'Cache-Control': 'private, no-store'
   });
+  object.Body.pipe(res);
+}));
+
+app.get('/api/candidaturas/:id/respostas-arquivos/:index', auth, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const id = Number(req.params.id);
+  const index = Number(req.params.index);
+  if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(index) || index < 0 || index > 4) return res.status(400).json({ erro: 'Arquivo inválido.' });
+  const result = await pool.query(
+    'SELECT c.candidato_id,c.respostas,v.empresa_id FROM candidaturas c JOIN vagas v ON v.id=c.vaga_id WHERE c.id=$1',
+    [id]
+  );
+  if (!result.rowCount) return res.status(404).json({ erro: 'Arquivo não encontrado.' });
+  const row = result.rows[0];
+  const user = req.session.user;
+  if (Number(user.id) !== Number(row.candidato_id) && !(user.tipo === 'empresa' && Number(user.id) === Number(row.empresa_id))) return res.status(403).json({ erro: 'Você não tem permissão para acessar este arquivo.' });
+  const answer = Array.isArray(row.respostas) ? row.respostas[index] : null;
+  const key = answer?.resposta?.arquivo_storage_key;
+  if (!key || !s3) return res.status(404).json({ erro: 'Arquivo não encontrado.' });
+  const object = await s3.send(new GetObjectCommand({ Bucket: storageBucket, Key: key }));
+  const filename = clean(answer.resposta.arquivo_nome, 255).replace(/[\\\\/\\r\\n"]/g, '_') || 'resposta.pdf';
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="' + encodeURIComponent(filename) + '"', 'Cache-Control': 'private, no-store' });
   object.Body.pipe(res);
 }));
 
