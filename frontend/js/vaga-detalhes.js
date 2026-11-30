@@ -333,7 +333,7 @@
           const usingProfileResume = Boolean(form.elements.usarCurriculoPerfil?.checked && profile.curriculo_url && !file);
           const answersHtml = questions.map((question,index) => {
             const value = collectQuestionAnswer(question,index,values);
-            const display = value && typeof value === 'object' ? (value.nome || JSON.stringify(value)) : Array.isArray(value) ? value.join(', ') : String(value || 'Não respondida');
+            const display = value && typeof value === 'object' ? (value.name || value.nome || JSON.stringify(value)) : Array.isArray(value) ? value.join(', ') : String(value || 'Não respondida');
             return '<div><strong>' + escapeHTML(question.title) + '</strong><p>' + escapeHTML(display) + '</p></div>';
           }).join('');
           modal.querySelector('[data-application-review]').innerHTML =
