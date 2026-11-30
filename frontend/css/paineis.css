@@ -1227,3 +1227,7 @@ html[data-theme="dark"] .job-intro-close{border-color:#40536a;color:#b8c6d6}
 @media(max-width:650px){.job-question-top,.job-question-grid-editor,.job-question-scale{grid-template-columns:1fr}.job-question-card{padding:14px}.job-questions-field{padding:15px}.job-question-footer{align-items:flex-start;flex-direction:column}.job-question-actions{width:100%;justify-content:flex-end}}
 [data-theme="dark"] .job-question-card,[data-theme="dark"] .job-questions-field{background:var(--surface,#20252b)}
 [data-theme="dark"] .job-question-title-input,[data-theme="dark"] .job-question-type,[data-theme="dark"] .job-question-option-input,[data-theme="dark"] .job-question-grid-input,[data-theme="dark"] .job-question-scale-input{background:var(--surface,#20252b);color:var(--ink)}
+
+.job-question-type-wrap{display:block}
+.job-question-type-icon{position:absolute;z-index:1;left:13px;top:14px;color:var(--muted);pointer-events:none}
+.job-question-type{padding-left:38px}
