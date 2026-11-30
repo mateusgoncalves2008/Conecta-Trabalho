@@ -1291,8 +1291,8 @@ app.post('/api/vagas', role('empresa'), asyncRoute(async (req, res) => {
   try {
     await client.query('BEGIN');
     const result = await client.query(
-      \`INSERT INTO vagas (empresa_id,titulo,descricao,requisitos,tipo_contrato,modalidade,cidade,salario,perguntas_candidatura)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *\`,
+      `INSERT INTO vagas (empresa_id,titulo,descricao,requisitos,tipo_contrato,modalidade,cidade,salario,perguntas_candidatura)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
       [...vaga.paraInsercao(req.session.user.id), JSON.stringify(perguntasCandidatura)]
     );
     createdJob = result.rows[0];
@@ -1522,8 +1522,8 @@ app.post('/api/vagas/:id/candidatar', role('candidato'), asyncRoute(async (req, 
       answer.resposta = { arquivo_nome: answer.resposta.nome, arquivo_storage_key: key };
     }
     await pool.query(
-      \`INSERT INTO candidaturas (vaga_id,candidato_id,mensagem,nome_candidato,email_candidato,telefone_candidato,curriculo_storage_key,curriculo_nome,curriculo_url,respostas)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\`,
+      `INSERT INTO candidaturas (vaga_id,candidato_id,mensagem,nome_candidato,email_candidato,telefone_candidato,curriculo_storage_key,curriculo_nome,curriculo_url,respostas)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [candidatura.vagaId, req.session.user.id, candidatura.mensagem || null, nomeCandidato, emailCandidato, telefoneCandidato || null, resumeKey, resumeName || null, resumeUrl || null, JSON.stringify(answers)]
     );
     res.status(201).json({ sucesso: true, mensagem: 'Candidatura enviada com sucesso.' });
