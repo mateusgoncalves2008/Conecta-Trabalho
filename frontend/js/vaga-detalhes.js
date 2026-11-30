@@ -357,17 +357,18 @@
         if (currentStep === 2) {
           for (let index = 0; index < questions.length; index++) {
             const question = questions[index];
-            if (!question.required) continue;
             const name = 'resposta-' + index;
-            if (['multiple_choice','rating','linear_scale'].includes(question.type) && !active.querySelector('input[name="' + name + '"]:checked')) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
-            if (question.type === 'checkboxes' && !active.querySelectorAll('input[name="' + name + '"]:checked').length) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
-            if (question.type === 'multiple_choice_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelector('input[name="' + name + '-row-' + rowIndex + '"]:checked'))) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
-            if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
             if (question.type === 'file_upload') {
               const file = active.querySelector('[data-question-file="' + index + '"]')?.files?.[0];
               if (!file && question.required) { Conecta.toast('Anexe o arquivo solicitado: ' + question.title); return; }
               if (file && (!/\.pdf$/i.test(file.name) || file.type && file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024)) { Conecta.toast('Anexe um PDF válido de até 5 MB.'); return; }
+              continue;
             }
+            if (!question.required) continue;
+            if (['multiple_choice','rating','linear_scale'].includes(question.type) && !active.querySelector('input[name="' + name + '"]:checked')) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
+            if (question.type === 'checkboxes' && !active.querySelectorAll('input[name="' + name + '"]:checked').length) { Conecta.toast('Responda à pergunta: ' + question.title); return; }
+            if (question.type === 'multiple_choice_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelector('input[name="' + name + '-row-' + rowIndex + '"]:checked'))) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
+            if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
           }
         }
         if (!normalizeBrazilPhone(phoneInput.value)) {
