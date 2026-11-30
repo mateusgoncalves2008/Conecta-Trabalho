@@ -148,7 +148,8 @@
         const required = q.required ? ' required' : '';
         const options = (q.options || []).map((option,optionIndex) => {
           const type = q.type === 'checkboxes' || q.type === 'checkbox_grid' ? 'checkbox' : 'radio';
-          return '<label class="application-question-option"><input type="' + type + '" name="' + name + '" value="' + escapeHTML(option) + '"' + required + '><span>' + escapeHTML(option) + '</span></label>';
+          const optionRequired = required && type === 'radio' ? required : '';
+          return '<label class="application-question-option"><input type="' + type + '" name="' + name + '" value="' + escapeHTML(option) + '"' + optionRequired + '><span>' + escapeHTML(option) + '</span></label>';
         }).join('');
         let control = '';
         if (q.type === 'short_text') control = '<input name="' + name + '" type="text" maxlength="300" placeholder="Sua resposta"' + required + '>';
@@ -364,8 +365,8 @@
             if (question.type === 'checkbox_grid' && (question.rows || []).some((row,rowIndex) => !active.querySelectorAll('input[name="' + name + '-row-' + rowIndex + '"]:checked').length)) { Conecta.toast('Preencha todas as linhas da pergunta: ' + question.title); return; }
             if (question.type === 'file_upload') {
               const file = active.querySelector('[data-question-file="' + index + '"]')?.files?.[0];
-              if (!file) { Conecta.toast('Anexe o arquivo solicitado: ' + question.title); return; }
-              if (!/\.pdf$/i.test(file.name) || file.type && file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) { Conecta.toast('Anexe um PDF válido de até 5 MB.'); return; }
+              if (!file && question.required) { Conecta.toast('Anexe o arquivo solicitado: ' + question.title); return; }
+              if (file && (!/\.pdf$/i.test(file.name) || file.type && file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024)) { Conecta.toast('Anexe um PDF válido de até 5 MB.'); return; }
             }
           }
         }
