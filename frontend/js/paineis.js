@@ -1987,7 +1987,7 @@
             </article>
             <article class="job-intro-feature">
               <span class="job-intro-feature-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
-              <div><strong>Perguntas para os candidatos</strong><p>Adicione até 5 perguntas personalizadas, escrevendo uma por linha. Atualmente, as perguntas são de texto livre e todas as respostas são obrigatórias.</p></div>
+              <div><strong>Perguntas para os candidatos</strong><p>Adicione até 5 perguntas personalizadas e escolha entre resposta curta, parágrafo, múltipla escolha, caixas de seleção, lista suspensa, envio de PDF, escalas, classificação, grades, data e horário. Você também pode definir quais respostas são obrigatórias.</p></div>
             </article>
           </div>
 
@@ -2078,12 +2078,24 @@
       button.textContent = 'Publicando...';
       try {
         const dadosVaga = Object.fromEntries(new FormData(form));
-        dadosVaga.perguntasCandidatura = String(dadosVaga.perguntasCandidatura || '').split(/\r?\n/).map(item => item.trim()).filter(Boolean).slice(0, 5);
+        try {
+          dadosVaga.perguntasCandidatura = window.ConectaJobQuestions?.getQuestions?.() || JSON.parse(dadosVaga.perguntasCandidatura || '[]');
+        } catch {
+          throw new Error('Confira as perguntas adicionadas antes de publicar a vaga.');
+        }
+        if (dadosVaga.perguntasCandidatura.length > 5) throw new Error('Você pode adicionar no máximo 5 perguntas.');
+        for (const question of dadosVaga.perguntasCandidatura) {
+          if (!question.title || question.title.length > 180) throw new Error('Escreva o texto de todas as perguntas.');
+          if (['multiple_choice','checkboxes','dropdown'].includes(question.type) && (!question.options || question.options.length < 2)) throw new Error('Adicione pelo menos duas opções nas perguntas de seleção.');
+          if (['multiple_choice_grid','checkbox_grid'].includes(question.type) && (!question.rows?.length || !question.columns?.length)) throw new Error('As perguntas em grade precisam ter pelo menos uma linha e uma coluna.');
+          if (question.type === 'linear_scale' && (!(question.scaleMax > question.scaleMin) || question.scaleMax > 10 || question.scaleMin < 0)) throw new Error('Confira os limites da escala linear.');
+        }
         await Conecta.api('/api/vagas', { method: 'POST', body: JSON.stringify(dadosVaga) });
         feedback.textContent = 'Vaga publicada com sucesso.';
         feedback.classList.add('success');
         form.reset();
         form.elements.cidade.value = 'Capelinha';
+        window.ConectaJobQuestions?.reset?.();
         await loadCompany();
       } catch (error) {
         feedback.textContent = error.message;
