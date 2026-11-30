@@ -45,6 +45,6 @@
     function replace(q){const el=builder.querySelector('[data-question-id="'+q.id+'"]');const index=[...builder.children].indexOf(el);el.replaceWith(card(q,index));sync();}
     sync();
   }
-  window.ConectaJobQuestions={getQuestions:()=>builder?[...builder.children].map(read).filter(q=>q.title):[],reset:()=>{if(builder){builder.replaceChildren();sync();}}};
+  window.ConectaJobQuestions={getQuestions:()=>builder?[...builder.children].map(read):[],reset:()=>{if(builder){builder.replaceChildren();sync();}}};
   document.addEventListener('DOMContentLoaded',init);
 })();
