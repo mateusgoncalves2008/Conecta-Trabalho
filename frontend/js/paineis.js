@@ -2044,7 +2044,15 @@
     applications.innerHTML = data.candidaturas.length ? data.candidaturas.map(item => {
       const answers = Array.isArray(item.respostas) ? item.respostas : [];
       const answerHtml = answers.length
-        ? '<div class="candidate-message"><strong>Respostas às perguntas</strong>' + answers.map(answer => '<p><strong>' + escapeHTML(answer.pergunta) + '</strong><br>' + escapeHTML(answer.resposta) + '</p>').join('') + '</div>'
+        ? '<div class="candidate-message"><strong>Respostas às perguntas</strong>' + answers.map((answer,index) => {
+            const value = answer.resposta;
+            let rendered = '';
+            if (value && typeof value === 'object' && value.arquivo_storage_key) rendered = '<a href="/api/candidaturas/' + encodeURIComponent(item.id) + '/respostas-arquivos/' + index + '" target="_blank" rel="noopener noreferrer">Baixar ' + escapeHTML(value.arquivo_nome || 'arquivo PDF') + '</a>';
+            else if (Array.isArray(value)) rendered = escapeHTML(value.join(', '));
+            else if (value && typeof value === 'object') rendered = escapeHTML(Object.entries(value).map(([key,entry]) => key + ': ' + (Array.isArray(entry) ? entry.join(', ') : entry)).join(' · '));
+            else rendered = escapeHTML(value || 'Não respondida');
+            return '<p><strong>' + escapeHTML(answer.pergunta) + '</strong><br>' + rendered + '</p>';
+          }).join('') + '</div>'
         : '';
       const phone = whatsappDigits(item.telefone);
       const whatsappMessage = 'Olá, ' + (item.candidato_nome || 'tudo bem') + '! Recebemos sua candidatura para a vaga de ' + (item.vaga_titulo || 'nossa oportunidade') + ' pelo ConectaTrabalho e gostaríamos de conversar com você.';
