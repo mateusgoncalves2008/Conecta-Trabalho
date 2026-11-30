@@ -20,8 +20,8 @@
   }
   function read(el){
     const q={id:el.dataset.questionId,title:el.querySelector('[data-title]').value.trim(),type:el.querySelector('[data-type]').value,required:el.querySelector('[data-required]').checked};
-    const opts=[...el.querySelectorAll('[data-option]')];if(opts.length)q.options=opts.map(x=>x.value.trim()).filter(Boolean);
-    ['rows','columns'].forEach(k=>{const xs=[...el.querySelectorAll('[data-grid="'+k+'"]')];if(xs.length)q[k]=xs.map(x=>x.value.trim()).filter(Boolean);});
+    const opts=[...el.querySelectorAll('[data-option]')];q.options=opts.map(x=>x.value.trim()).filter(Boolean);
+    ['rows','columns'].forEach(k=>{const xs=[...el.querySelectorAll('[data-grid="'+k+'"]')];q[k]=xs.map(x=>x.value.trim()).filter(Boolean);});
     el.querySelectorAll('[data-scale]').forEach(x=>q[x.dataset.scale]=x.type==='number'?Number(x.value):x.value.trim());
     return q;
   }
@@ -37,9 +37,9 @@
       const el=e.target.closest('.job-question-card');if(!el)return;const q=read(el);
       if(e.target.closest('[data-delete]')){el.remove();redraw();}
       else if(e.target.closest('[data-duplicate]')){if(builder.children.length<5)append({...q,id:uid(),title:q.title?q.title+' (cópia)':''});}
-      else if(e.target.closest('[data-add-option]')){q.options.push('Opção '+(q.options.length+1));replace(q);}
+      else if(e.target.closest('[data-add-option]')){q.options=(q.options||[]);q.options.push('Opção '+(q.options.length+1));replace(q);}
       else if(e.target.closest('[data-remove-option]')){q.options.splice(Number(e.target.closest('[data-remove-option]').dataset.removeOption),1);replace(q);}
-      else if(e.target.closest('[data-add-grid]')){const k=e.target.closest('[data-add-grid]').dataset.addGrid;q[k].push((k==='rows'?'Linha ':'Coluna ')+(q[k].length+1));replace(q);}
+      else if(e.target.closest('[data-add-grid]')){const k=e.target.closest('[data-add-grid]').dataset.addGrid;q[k]=(q[k]||[]);q[k].push((k==='rows'?'Linha ':'Coluna ')+(q[k].length+1));replace(q);}
       else if(e.target.closest('[data-remove-grid]')){const parts=e.target.closest('[data-remove-grid]').dataset.removeGrid.split(':');q[parts[0]].splice(Number(parts[1]),1);replace(q);}
     });
     function replace(q){const el=builder.querySelector('[data-question-id="'+q.id+'"]');const index=[...builder.children].indexOf(el);el.replaceWith(card(q,index));sync();}
