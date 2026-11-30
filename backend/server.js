@@ -41,7 +41,7 @@ app.use(helmet({ contentSecurityPolicy: { directives }, crossOriginEmbedderPolic
 // CSS, JavaScript, imagens e demais arquivos existentes não precisam consultar o banco.
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-app.use(express.json({ limit: '7mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(session({
   store: new pgSession({ pool, tableName: 'sessoes', createTableIfMissing: true }),
