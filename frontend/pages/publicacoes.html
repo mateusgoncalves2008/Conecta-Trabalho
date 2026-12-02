@@ -9,10 +9,10 @@
   <title>Publicações | ConectaTrabalho</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="/css/global.css">
-  <link rel="stylesheet" href="/css/publicacoes.css?v=20261202-links-tags1">
+  <link rel="stylesheet" href="/css/publicacoes.css?v=20261202-links-tags2">
   <script>document.documentElement.classList.add("publicacoes-session-pending");</script>
   <script src="/js/main.js" defer></script>
-  <script src="/js/publicacoes.js?v=20261202-links-tags1" defer></script>
+  <script src="/js/publicacoes.js?v=20261202-links-tags2" defer></script>
   <script src="/js/efeitos/icone-curtir.js" defer></script>
 </head>
 <body class="publicacoes-auth-pending">
@@ -108,7 +108,7 @@
               <div class="composer-description-field" id="composer-description-field">
                 <label class="composer-editor-label" for="publication-description">Descrição</label>
                 <textarea id="publication-description" maxlength="4000" rows="6" placeholder="Escrever uma descrição longa pode ajudar a obter, em média, 3x mais visualizações"></textarea>
-                <div class="composer-description-tools"><button type="button" data-insert-token="#"># Hashtags</button><button type="button" data-insert-token="@">@ Mencionar</button><span id="publication-description-count">0/4000</span></div>
+                <div class="composer-description-tools"><button type="button" data-insert-token="#"><i class="fa-solid fa-hashtag" aria-hidden="true"></i> Hashtag</button><button type="button" data-insert-token="https://"><i class="fa-solid fa-link" aria-hidden="true"></i> Link</button><button type="button" data-insert-token="@">@ Mencionar</button><span id="publication-description-count">0/4000</span></div><p class="composer-richtext-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Cole um link ou escreva <strong>#hashtag</strong>. Depois de publicar, links e hashtags poderão ser clicados.</p>
               </div>
               <div class="composer-photo-section"><div class="composer-photo-heading"><strong id="composer-media-heading">Fotos</strong><span id="composer-media-count"></span></div><p id="composer-media-help">Arraste e solte para reordenar.</p><div class="upload-preview" id="upload-preview" hidden></div><button class="composer-add-media" id="composer-add-media" type="button">Adicionar fotos</button></div>
             </div>
