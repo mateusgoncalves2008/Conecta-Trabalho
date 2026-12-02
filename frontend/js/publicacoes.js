@@ -869,7 +869,7 @@
         const originalLike = card?.querySelector('[data-action="like"]');
         if (!originalLike || !viewerLike) return;
         const wasLiked = viewerLike.getAttribute('aria-pressed') === 'true';
-        const cardTotal = Number((card.querySelector('[data-reaction-total]')?.textContent || '0').replace(/\\D/g, '')) || 0;
+        const cardTotal = Number((card.querySelector('[data-reaction-total]')?.textContent || '0').replace(/\D/g, '')) || 0;
         viewerLike.classList.toggle('liked', !wasLiked);
         viewerLike.setAttribute('aria-pressed', String(!wasLiked));
         viewerLike.setAttribute('aria-label', wasLiked ? 'Curtir publicação' : 'Remover curtida');
