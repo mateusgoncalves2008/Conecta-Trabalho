@@ -98,7 +98,7 @@
     let profile = {};
     let profileUrl = currentUser.tipo === 'empresa'
       ? '/pages/empresa-perfil.html?id=' + encodeURIComponent(currentUser.id)
-      : '/pages/candidato-perfil-publico.html?id=' + encodeURIComponent(currentUser.id);
+      : '/pages/candidato-perfil.html?id=' + encodeURIComponent(currentUser.id);
 
     try {
       if (currentUser.tipo === 'empresa') {
@@ -138,8 +138,8 @@
 
     const edit = document.getElementById('feed-profile-edit');
     if (edit) edit.href = currentUser.tipo === 'empresa'
-      ? '/pages/empresa-painel.html'
-      : '/pages/candidato-painel.html';
+      ? '/pages/empresa.html'
+      : '/pages/candidato.html';
     sidebar.hidden = false;
   }
 
