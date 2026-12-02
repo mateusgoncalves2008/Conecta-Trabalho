@@ -81,6 +81,54 @@
   const escapeHTML = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  function hashtagDestination(tag) {
+    const normalized = String(tag || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    const term = encodeURIComponent(tag);
+    if (/^(vaga|vagas|emprego|empregos|oportunidade|oportunidades)$/.test(normalized)) {
+      return '/pages/vagas.html?busca=' + term;
+    }
+    if (/^(publicacao|publicacoes|post|posts|feed)$/.test(normalized)) {
+      return '/pages/publicacoes.html?q=' + term;
+    }
+    if (/^(empresa|empresas)$/.test(normalized)) {
+      return '/pages/pesquisar.html?q=' + term + '&tipo=empresas';
+    }
+    if (/^(pessoa|pessoas|profissional|profissionais|candidato|candidatos)$/.test(normalized)) {
+      return '/pages/pesquisar.html?q=' + term + '&tipo=pessoas';
+    }
+    return '/pages/pesquisar.html?q=' + term + '&tipo=todos';
+  };
+
+  function formatPublicationText(value) {
+    const source = String(value || '');
+    const tokenPattern = /(https?:\\/\\/[^\\s]+|#[\\p{L}\\p{N}_]{2,})/giu;
+    let output = '';
+    let lastIndex = 0;
+    for (const match of source.matchAll(tokenPattern)) {
+      const start = match.index;
+      const token = match[0];
+      output += escapeHTML(source.slice(lastIndex, start));
+      if (/^https?:\\/\\//i.test(token)) {
+        const cleanUrl = token.replace(/[.,!?;:)]*$/, '');
+        const trailing = token.slice(cleanUrl.length);
+        let safeUrl = '';
+        try {
+          const parsed = new URL(cleanUrl);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') safeUrl = parsed.href;
+        } catch {}
+        output += safeUrl
+          ? '<a class="publication-rich-link" href="' + escapeHTML(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(cleanUrl) + '</a>' + escapeHTML(trailing)
+          : escapeHTML(token);
+      } else {
+        const tag = token.slice(1);
+        output += '<a class="publication-hashtag" href="' + escapeHTML(hashtagDestination(tag)) + '" aria-label="Pesquisar ' + escapeHTML(tag) + '">#' + escapeHTML(tag) + '</a>';
+      }
+      lastIndex = start + token.length;
+    }
+    output += escapeHTML(source.slice(lastIndex));
+    return output.replace(/\\r?\\n/g, '<br>');
+  }
+
   const initials = name => String(name || 'CT').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
   const formatDate = value => {
     const date = new Date(value);
@@ -220,7 +268,7 @@
   function renderPost(post, postIndex) {
     const longDescription = (post.descricao || '').length > 260;
     const description = post.descricao
-      ? '<div class="publication-description' + (longDescription ? ' is-collapsed' : '') + '" data-description>' + escapeHTML(post.descricao) + '</div>' +
+      ? '<div class="publication-description' + (longDescription ? ' is-collapsed' : '') + '" data-description>' + formatPublicationText(post.descricao) + '</div>' +
         (longDescription ? '<button type="button" class="description-toggle" data-action="expand">Ver mais...</button>' : '')
       : '';
     const avatar = post.autor.foto
@@ -280,6 +328,8 @@
 
   let feedSkeletonTimer = null;
 
+  const publicationSearchTerm = new URLSearchParams(window.location.search).get('q') || '';
+
   async function loadPosts(reset) {
     if (loading) return;
     loading = true;
@@ -293,8 +343,9 @@
       }, 400);
     }
     try {
-      const query = '?limit=10&cursor=' + cursor;
-      const result = await api('/api/publicacoes' + query);
+      const params = new URLSearchParams({ limit: '10', cursor: String(cursor) });
+      if (publicationSearchTerm.trim()) params.set('q', publicationSearchTerm.trim().slice(0, 100));
+      const result = await api('/api/publicacoes?' + params.toString());
       if (feedSkeletonTimer) {
         clearTimeout(feedSkeletonTimer);
         feedSkeletonTimer = null;
@@ -312,8 +363,8 @@
       cursor = result.proximoCursor;
       loadMoreButton.hidden = cursor === null;
       document.getElementById('feed-count-label').textContent = posts.length
-        ? 'Novidades de candidatos e empresas'
-        : 'Publicações da comunidade';
+        ? (publicationSearchTerm ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Novidades de candidatos e empresas')
+        : (publicationSearchTerm ? 'Nenhuma publicação encontrada para essa hashtag' : 'Publicações da comunidade');
     } catch (error) {
       if (reset) {
         feed.setAttribute('aria-busy', 'false');
@@ -493,7 +544,7 @@
       ? '<div class="composer-phone-video"><i class="fa-solid fa-play"></i><span>Prévia do vídeo</span></div>'
       : '<img src="' + selectedFiles[0].previewUrl + '" alt="Prévia da foto">';
     phoneTitle.textContent = titleInput.value || 'Seu título aparecerá aqui';
-    phoneDescription.textContent = descriptionInput.value || 'Sua descrição aparecerá aqui.';
+    phoneDescription.innerHTML = descriptionInput.value ? formatPublicationText(descriptionInput.value) : 'Sua descrição aparecerá aqui.';
     publishButton.disabled = !selectedFiles.length;
   }
 
