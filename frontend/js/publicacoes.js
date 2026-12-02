@@ -809,7 +809,7 @@
     const avatar = post.autor.foto
       ? '<img src="' + escapeHTML(post.autor.foto) + '" alt="">'
       : '<span>' + escapeHTML(initials(post.autor.nome)) + '</span>';
-    const description = escapeHTML(post.descricao || '').replace(/\n/g, '<br>');
+    const description = formatPublicationText(post.descricao || '');
     const count = (post.reacoes || []).reduce((sum, item) => sum + Number(item.total || 0), 0);
     const mediaMarkup = media.length
       ? renderMedia(media, true)
