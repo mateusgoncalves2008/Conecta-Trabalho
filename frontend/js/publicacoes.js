@@ -724,6 +724,28 @@
     });
   }, true);
 
+  if (postViewer) {
+    postViewer.addEventListener('scroll', event => {
+      const viewport = event.target;
+      if (!viewport.matches?.('.publication-media-viewport')) return;
+      const carousel = viewport.closest('[data-publication-carousel]');
+      if (!carousel) return;
+      const total = Number(carousel.dataset.mediaCount) || 1;
+      const index = Math.max(0, Math.min(total - 1, Math.round(viewport.scrollLeft / Math.max(1, viewport.clientWidth))));
+      const counter = carousel.querySelector('.publication-carousel-counter');
+      if (counter) counter.textContent = (index + 1) + '/' + total;
+      carousel.querySelectorAll('.publication-carousel-dot').forEach((dot, dotIndex) => {
+        const active = dotIndex === index;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-current', String(active));
+      });
+      carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
+        button.disabled = (button.dataset.carouselStep === '-1' && index === 0) ||
+          (button.dataset.carouselStep === '1' && index === total - 1);
+      });
+    }, true);
+  }
+
   
   function renderViewer(post) {
     if (!postViewer) return;
@@ -775,6 +797,20 @@
     postViewer.querySelector('[data-viewer-close]').addEventListener('click', closeViewer);
     postViewer.addEventListener('click', event => {
       if (event.target === postViewer) closeViewer();
+      const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
+      if (carouselControl) {
+        const carousel = carouselControl.closest('[data-publication-carousel]');
+        const viewport = carousel?.querySelector('.publication-media-viewport');
+        if (!carousel || !viewport) return;
+        const total = Number(carousel.dataset.mediaCount) || 1;
+        const current = Math.round(viewport.scrollLeft / Math.max(1, viewport.clientWidth));
+        const requested = carouselControl.hasAttribute('data-carousel-go')
+          ? Number(carouselControl.dataset.carouselGo)
+          : current + Number(carouselControl.dataset.carouselStep);
+        const next = Math.max(0, Math.min(total - 1, requested));
+        viewport.scrollTo({ left: next * viewport.clientWidth, behavior: 'smooth' });
+        return;
+      }
       const more = event.target.closest('[data-viewer-more]');
       if (more) {
         const description = postViewer.querySelector('.publication-viewer-description');
