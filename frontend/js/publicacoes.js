@@ -274,7 +274,8 @@
       lastIndex = start + token.length;
     }
     output += escapeHTML(source.slice(lastIndex));
-    return output.replace(/\r?\n/g, '<br>');
+    return output.replace(/\r?
+/g, '<br>');
   }
 
   const initials = name => String(name || 'CT').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
@@ -883,7 +884,9 @@
       await api('/api/publicacoes', {
         method: 'POST',
         body: JSON.stringify({
-          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('\n\n'),
+          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('
+
+'),
           midias: mediaIds
         })
       });
@@ -925,7 +928,9 @@
     });
   }, true);
 
-  if (postViewer) {\n    postViewer.addEventListener('input', event => handleCustomVideoControl(event, postViewer));\n    postViewer.addEventListener('change', event => handleCustomVideoControl(event, postViewer));
+  if (postViewer) {
+    postViewer.addEventListener('input', event => handleCustomVideoControl(event, postViewer));
+    postViewer.addEventListener('change', event => handleCustomVideoControl(event, postViewer));
     postViewer.addEventListener('scroll', event => {
       const viewport = event.target;
       if (!viewport.matches?.('.publication-media-viewport')) return;
@@ -1000,7 +1005,8 @@
 
   if (postViewer) {
     postViewer.querySelector('[data-viewer-close]').addEventListener('click', closeViewer);
-    postViewer.addEventListener('click', event => {\n      if (handleCustomVideoControl(event, postViewer)) return;
+    postViewer.addEventListener('click', event => {
+      if (handleCustomVideoControl(event, postViewer)) return;
       if (event.target === postViewer) closeViewer();
       const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
       if (carouselControl) {
@@ -1073,7 +1079,10 @@
     });
   }
 
-  feed.addEventListener('input', event => handleCustomVideoControl(event, feed));\n  feed.addEventListener('change', event => handleCustomVideoControl(event, feed));\n  feed.addEventListener('click', async event => {\n    if (handleCustomVideoControl(event, feed)) return;
+  feed.addEventListener('input', event => handleCustomVideoControl(event, feed));
+  feed.addEventListener('change', event => handleCustomVideoControl(event, feed));
+  feed.addEventListener('click', async event => {
+    if (handleCustomVideoControl(event, feed)) return;
     const clickedPost = event.target.closest('.publication-card');
     const clickedVideo = event.target.closest('video');
     const clickedVideoControls = clickedVideo && event.offsetY >= clickedVideo.clientHeight - 48;
