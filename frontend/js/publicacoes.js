@@ -92,6 +92,67 @@
       }, { threshold: [0, 0.25, 0.65, 0.85] })
     : null;
 
+  function updateCustomVideoControls(video, player) {
+    if (!video || !player) return;
+    const play = player.querySelector('[data-video-action="toggle"]');
+    const icon = play?.querySelector('i');
+    const seek = player.querySelector('[data-video-seek]');
+    const time = player.querySelector('[data-video-time]');
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    const current = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+    const format = value => {
+      const seconds = Math.max(0, Math.floor(value || 0));
+      return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    };
+    if (icon) icon.className = 'fa-solid ' + (video.paused || video.ended ? 'fa-play' : 'fa-pause');
+    if (play) play.setAttribute('aria-label', video.paused || video.ended ? 'Reproduzir vídeo' : 'Pausar vídeo');
+    player.classList.toggle('is-playing', !video.paused && !video.ended);
+    if (seek) {
+      seek.value = String(duration ? Math.round((current / duration) * 1000) : 0);
+      seek.style.setProperty('--video-progress', (duration ? (current / duration) * 100 : 0) + '%');
+    }
+    if (time) time.textContent = format(current) + ' / ' + format(duration);
+    const speed = player.querySelector('[data-video-speed]');
+    if (speed && document.activeElement !== speed) speed.value = String(video.playbackRate || 1);
+  }
+
+  function handleCustomVideoControl(event, root) {
+    const control = event.target.closest('[data-video-action], [data-video-speed], [data-video-seek]');
+    if (!control || !root.contains(control)) return false;
+    const player = control.closest('.publication-video-player');
+    const video = player?.querySelector('video');
+    if (!player || !video) return false;
+    if (control.matches('[data-video-action="toggle"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+      return true;
+    }
+    if (control.matches('[data-video-action="forward"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (Number.isFinite(video.duration)) video.currentTime = Math.min(video.duration, video.currentTime + 10);
+      else video.currentTime += 10;
+      return true;
+    }
+    if (control.matches('[data-video-speed]')) {
+      video.playbackRate = Number(control.value) || 1;
+      updateCustomVideoControls(video, player);
+      event.stopPropagation();
+      return true;
+    }
+    if (control.matches('[data-video-seek]')) {
+      event.stopPropagation();
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = (Number(control.value) / 1000) * video.duration;
+        updateCustomVideoControls(video, player);
+      }
+      return true;
+    }
+    return false;
+  }
+
   function observeLazyVideos(root) {
     const videos = root.querySelectorAll('video[data-lazy-src]');
     videos.forEach(video => {
@@ -100,6 +161,14 @@
         video.src = video.dataset.lazySrc;
         video.removeAttribute('data-lazy-src');
       }
+    });
+    root.querySelectorAll('.publication-video-player video').forEach(video => {
+      if (video.dataset.controlsBound === 'true') return;
+      video.dataset.controlsBound = 'true';
+      const player = video.closest('.publication-video-player');
+      const update = () => updateCustomVideoControls(video, player);
+      ['loadedmetadata', 'timeupdate', 'durationchange', 'play', 'pause', 'ratechange', 'ended', 'seeking'].forEach(type => video.addEventListener(type, update));
+      update();
     });
     if (videoPlaybackObserver) {
       root.querySelectorAll('video').forEach(video => videoPlaybackObserver.observe(video));
@@ -303,9 +372,17 @@
     const slides = media.map((item, index) => {
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
-        return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline muted preload="metadata" data-media-index="' + index + '" ' +
+        return '<div class="publication-media-slide" data-media-slide="' + index + '"><div class="publication-video-player">' +
+          '<video playsinline muted preload="metadata" data-media-index="' + index + '" ' +
           (prioritize ? 'fetchpriority="high" ' : '') +
-          'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video></div>';
+          'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video>' +
+          '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
+            '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
+            '<button type="button" class="publication-video-forward" data-video-action="forward" aria-label="Avançar 10 segundos"><i class="fa-solid fa-forward-step" aria-hidden="true"></i><span>10s</span></button>' +
+            '<span class="publication-video-time" data-video-time>0:00 / 0:00</span>' +
+            '<label class="publication-video-speed-label"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><select data-video-speed aria-label="Velocidade de reprodução"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>' +
+            '<input class="publication-video-progress" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">' +
+          '</div></div></div>';
       }
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="' + (prioritize ? 'eager' : 'lazy') + '" ' +
         (prioritize ? 'fetchpriority="high" ' : '') +
@@ -848,7 +925,7 @@
     });
   }, true);
 
-  if (postViewer) {
+  if (postViewer) {\n    postViewer.addEventListener('input', event => handleCustomVideoControl(event, postViewer));\n    postViewer.addEventListener('change', event => handleCustomVideoControl(event, postViewer));
     postViewer.addEventListener('scroll', event => {
       const viewport = event.target;
       if (!viewport.matches?.('.publication-media-viewport')) return;
@@ -923,7 +1000,7 @@
 
   if (postViewer) {
     postViewer.querySelector('[data-viewer-close]').addEventListener('click', closeViewer);
-    postViewer.addEventListener('click', event => {
+    postViewer.addEventListener('click', event => {\n      if (handleCustomVideoControl(event, postViewer)) return;
       if (event.target === postViewer) closeViewer();
       const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
       if (carouselControl) {
@@ -996,7 +1073,7 @@
     });
   }
 
-  feed.addEventListener('click', async event => {
+  feed.addEventListener('input', event => handleCustomVideoControl(event, feed));\n  feed.addEventListener('change', event => handleCustomVideoControl(event, feed));\n  feed.addEventListener('click', async event => {\n    if (handleCustomVideoControl(event, feed)) return;
     const clickedPost = event.target.closest('.publication-card');
     const clickedVideo = event.target.closest('video');
     const clickedVideoControls = clickedVideo && event.offsetY >= clickedVideo.clientHeight - 48;
