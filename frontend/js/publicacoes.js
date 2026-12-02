@@ -67,6 +67,31 @@
       }, { rootMargin: '1000px 0px' })
     : null;
 
+  let viewerVideoSession = null;
+
+  const videoPlaybackObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          if (postViewer?.open && !postViewer.contains(video)) {
+            video.pause();
+            return;
+          }
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !postViewer?.open) {
+            document.querySelectorAll('#publications-feed video').forEach(other => {
+              if (other !== video) other.pause();
+            });
+            video.muted = true;
+            const start = () => video.play().catch(() => {});
+            if (video.readyState >= 2) start();
+            else video.addEventListener('canplay', start, { once: true });
+          } else if (!entry.isIntersecting || entry.intersectionRatio < 0.25) {
+            video.pause();
+          }
+        });
+      }, { threshold: [0, 0.25, 0.65, 0.85] })
+    : null;
+
   function observeLazyVideos(root) {
     const videos = root.querySelectorAll('video[data-lazy-src]');
     videos.forEach(video => {
@@ -76,6 +101,60 @@
         video.removeAttribute('data-lazy-src');
       }
     });
+    if (videoPlaybackObserver) {
+      root.querySelectorAll('video').forEach(video => videoPlaybackObserver.observe(video));
+    }
+  }
+
+  function pauseFeedVideos() {
+    document.querySelectorAll('#publications-feed video').forEach(video => video.pause());
+  }
+
+  function captureFeedVideo(postId, media) {
+    const card = feed.querySelector('[data-post-id="' + CSS.escape(String(postId)) + '"]');
+    if (!card) return null;
+    const videos = [...card.querySelectorAll('video')];
+    const active = videos.find(video => !video.paused) || videos.find(video => video.readyState > 0);
+    if (!active) return null;
+    const slide = active.closest('[data-media-slide]');
+    const index = Number(slide?.dataset.mediaSlide || 0);
+    const item = media[index];
+    return {
+      index,
+      currentTime: Number.isFinite(active.currentTime) ? active.currentTime : 0,
+      wasPlaying: !active.paused && !active.ended,
+      muted: active.muted,
+      playbackRate: active.playbackRate,
+      url: item?.url || active.currentSrc || active.src
+    };
+  }
+
+  function transferPlaybackToViewer() {
+    if (!viewerVideoSession || !postViewer?.open) return;
+    const video = postViewer.querySelector('video[data-media-index="' + viewerVideoSession.index + '"]');
+    if (!video) return;
+    video.muted = viewerVideoSession.muted;
+    video.playbackRate = viewerVideoSession.playbackRate;
+    const seekAndPlay = () => {
+      try { video.currentTime = viewerVideoSession.currentTime; } catch {}
+      if (viewerVideoSession.wasPlaying) video.play().catch(() => {});
+    };
+    if (video.readyState >= 1) seekAndPlay();
+    else video.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+  }
+
+  function restoreFeedPlayback() {
+    if (!viewerVideoSession) return;
+    const session = viewerVideoSession;
+    const card = feed.querySelector('[data-post-id="' + CSS.escape(String(viewerPostId || '')) + '"]');
+    const video = card?.querySelector('video[data-media-index="' + session.index + '"]');
+    if (video) {
+      try { video.currentTime = session.currentTime; } catch {}
+      video.muted = session.muted;
+      video.playbackRate = session.playbackRate;
+      if (session.wasPlaying) video.play().catch(() => {});
+    }
+    viewerVideoSession = null;
   }
 
   const escapeHTML = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
@@ -224,7 +303,7 @@
     const slides = media.map((item, index) => {
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
-        return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline preload="metadata" ' +
+        return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline muted preload="metadata" data-media-index="' + index + '" ' +
           (prioritize ? 'fetchpriority="high" ' : '') +
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video></div>';
       }
@@ -796,6 +875,8 @@
     if (!postViewer) return;
     viewerPostId = String(post.id);
     const media = post.midias || [];
+    viewerVideoSession = captureFeedVideo(post.id, media);
+    pauseFeedVideos();
     const activeSaved = Boolean(post.minhaSalva);
     const authorUrl = post.autor.tipo === 'empresa'
       ? '/pages/empresa-perfil.html?id=' + encodeURIComponent(post.autor.id)
@@ -830,11 +911,13 @@
     observeLazyVideos(postViewer);
     if (!postViewer.open) postViewer.showModal();
     document.body.classList.add('publication-viewer-open');
+    requestAnimationFrame(transferPlaybackToViewer);
   }
 
   function closeViewer() {
     if (postViewer?.open) postViewer.close();
     document.body.classList.remove('publication-viewer-open');
+    restoreFeedPlayback();
     viewerPostId = null;
   }
 
@@ -907,6 +990,7 @@
     });
     postViewer.addEventListener('close', () => {
       document.body.classList.remove('publication-viewer-open');
+      restoreFeedPlayback();
       viewerPostId = null;
       postViewer.querySelector('.publication-viewer-media').innerHTML = '';
     });
