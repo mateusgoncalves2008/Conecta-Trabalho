@@ -274,8 +274,7 @@
       lastIndex = start + token.length;
     }
     output += escapeHTML(source.slice(lastIndex));
-    return output.replace(/\r?
-/g, '<br>');
+    return output.replace(/\r?\n/g, '<br>');
   }
 
   const initials = name => String(name || 'CT').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
