@@ -120,21 +120,27 @@
 
   function renderMedia(media, prioritizeFirstPost) {
     if (!media.length) return '';
-    const classes = media.length === 1 ? 'publication-media single' : 'publication-media';
-    return '<div class="' + classes + '">' + media.map((item, index) => {
-      const more = index === 3 && media.length > 4
-        ? '<span class="publication-media-more">+' + (media.length - 4) + '</span>'
-        : '';
+    const slides = media.map((item, index) => {
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
-        return '<div class="publication-media-item"><video controls playsinline preload="metadata" ' +
+        return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline preload="metadata" ' +
           (prioritize ? 'fetchpriority="high" ' : '') +
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video></div>';
       }
-      return '<div class="publication-media-item"><img loading="' + (prioritize ? 'eager' : 'lazy') + '" ' +
+      return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="' + (prioritize ? 'eager' : 'lazy') + '" ' +
         (prioritize ? 'fetchpriority="high" ' : '') +
-        'src="' + escapeHTML(item.url) + '" alt="Foto da publicação">' + more + '</div>';
-    }).join('') + '</div>';
+        'src="' + escapeHTML(item.url) + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
+    }).join('');
+    const controls = media.length > 1
+      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+        '<button type="button" class="publication-carousel-arrow next" data-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
+        '<div class="publication-carousel-counter" aria-live="polite">1/' + media.length + '</div>' +
+        '<div class="publication-carousel-dots" aria-label="Selecionar foto">' + media.map((item,index) =>
+          '<button type="button" class="publication-carousel-dot' + (index === 0 ? ' is-active' : '') + '" data-carousel-go="' + index + '" aria-label="Ir para foto ' + (index + 1) + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>'
+        ).join('') + '</div>'
+      : '';
+    return '<div class="publication-media' + (media.length === 1 ? ' single' : ' is-carousel') + '" data-publication-carousel data-media-count="' + media.length + '">' +
+      '<div class="publication-media-viewport"><div class="publication-media-track">' + slides + '</div></div>' + controls + '</div>';
   }
 
   function renderReactions(post) {
@@ -638,7 +644,41 @@
 
   loadMoreButton.addEventListener('click', () => loadPosts(false));
 
+  feed.addEventListener('scroll', event => {
+    const viewport = event.target;
+    if (!viewport.matches?.('.publication-media-viewport')) return;
+    const carousel = viewport.closest('[data-publication-carousel]');
+    if (!carousel) return;
+    const total = Number(carousel.dataset.mediaCount) || 1;
+    const index = Math.max(0, Math.min(total - 1, Math.round(viewport.scrollLeft / Math.max(1, viewport.clientWidth))));
+    const counter = carousel.querySelector('.publication-carousel-counter');
+    if (counter) counter.textContent = (index + 1) + '/' + total;
+    carousel.querySelectorAll('.publication-carousel-dot').forEach((dot,dotIndex) => {
+      const active = dotIndex === index;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', String(active));
+    });
+    carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
+      button.disabled = (button.dataset.carouselStep === '-1' && index === 0) ||
+        (button.dataset.carouselStep === '1' && index === total - 1);
+    });
+  }, true);
+
   feed.addEventListener('click', async event => {
+    const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
+    if (carouselControl) {
+      const carousel = carouselControl.closest('[data-publication-carousel]');
+      const viewport = carousel?.querySelector('.publication-media-viewport');
+      if (!carousel || !viewport) return;
+      const total = Number(carousel.dataset.mediaCount) || 1;
+      const current = Math.round(viewport.scrollLeft / Math.max(1, viewport.clientWidth));
+      const requested = carouselControl.hasAttribute('data-carousel-go')
+        ? Number(carouselControl.dataset.carouselGo)
+        : current + Number(carouselControl.dataset.carouselStep);
+      const next = Math.max(0, Math.min(total - 1, requested));
+      viewport.scrollTo({ left: next * viewport.clientWidth, behavior: 'smooth' });
+      return;
+    }
     const expandButton = event.target.closest('[data-action="expand"]');
     if (expandButton) {
       const description = expandButton.parentElement.querySelector('[data-description]');
