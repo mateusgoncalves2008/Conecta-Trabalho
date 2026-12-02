@@ -110,11 +110,11 @@
     document.querySelectorAll('#publication-feed video').forEach(video => video.pause());
   }
 
-  function captureFeedVideo(postId, media) {
+  function captureFeedVideo(postId, media, preferredVideo) {
     const card = feed.querySelector('[data-post-id="' + CSS.escape(String(postId)) + '"]');
     if (!card) return null;
     const videos = [...card.querySelectorAll('video')];
-    const active = videos.find(video => !video.paused) || videos.find(video => video.readyState > 0);
+    const active = (preferredVideo && card.contains(preferredVideo) ? preferredVideo : null) || videos.find(video => !video.paused) || videos.find(video => video.readyState > 0);
     if (!active) return null;
     const slide = active.closest('[data-media-slide]');
     const index = Number(slide?.dataset.mediaSlide || 0);
@@ -871,11 +871,11 @@
   }
 
   
-  function renderViewer(post) {
+  function renderViewer(post, clickedVideo) {
     if (!postViewer) return;
     viewerPostId = String(post.id);
     const media = post.midias || [];
-    viewerVideoSession = captureFeedVideo(post.id, media);
+    viewerVideoSession = captureFeedVideo(post.id, media, clickedVideo);
     pauseFeedVideos();
     const activeSaved = Boolean(post.minhaSalva);
     const authorUrl = post.autor.tipo === 'empresa'
@@ -1002,7 +1002,7 @@
     const clickedVideoControls = clickedVideo && event.offsetY >= clickedVideo.clientHeight - 48;
     if (clickedPost && !clickedVideoControls && !event.target.closest('button, a, audio, input')) {
       const post = postsById.get(String(clickedPost.dataset.postId));
-      if (post) renderViewer(post);
+      if (post) renderViewer(post, clickedVideo);
       return;
     }
     const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
