@@ -101,13 +101,13 @@
 .publication-description{padding:0 20px 15px;color:var(--ink);font-size:14px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
 .publication-description.is-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .description-toggle{display:inline-block;margin:4px 0 0;padding:0;border:0;background:transparent;color:var(--orange-dark);font-size:13px;font-weight:700}
-.publication-media{position:relative;width:100%;overflow:hidden;background:#111}
-.publication-media-viewport{width:100%;height:clamp(280px,56vw,620px);max-height:620px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.publication-media{position:relative;display:block;width:100%;min-width:0;overflow:hidden;background:#111}
+.publication-media-viewport{display:block;width:100%;aspect-ratio:4/5;max-height:680px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .publication-media-viewport::-webkit-scrollbar{display:none}
-.publication-media-track{display:flex;width:100%;height:100%}
-.publication-media-slide{position:relative;flex:0 0 100%;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#111}
-.publication-media-slide img,.publication-media-slide video{display:block;width:100%;height:100%;max-height:620px;object-fit:contain;background:#111}
-.publication-media.single .publication-media-viewport{height:clamp(280px,56vw,620px)}
+.publication-media-track{display:grid!important;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:100%;width:100%;height:100%;min-width:0}
+.publication-media-slide{position:relative;display:grid;width:100%;min-width:0;height:100%;place-items:center;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#111}
+.publication-media-slide img,.publication-media-slide video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#111}
+.publication-media.single .publication-media-viewport{aspect-ratio:4/5}
 .publication-carousel-arrow{position:absolute;z-index:2;top:50%;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#263442;box-shadow:0 2px 12px rgba(0,0,0,.2);transform:translateY(-50%);cursor:pointer;transition:opacity .18s,background .18s}
 .publication-carousel-arrow:hover{background:#fff}
 .publication-carousel-arrow:disabled{opacity:0;pointer-events:none}
@@ -118,7 +118,7 @@
 .publication-carousel-dot{width:6px;height:6px;flex:0 0 6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer;transition:transform .18s,background .18s}
 .publication-carousel-dot.is-active{background:#fff;transform:scale(1.35)}
 .publication-carousel-arrow:focus-visible,.publication-carousel-dot:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-@media(max-width:600px){.publication-media-viewport,.publication-media.single .publication-media-viewport{height:clamp(260px,100vw,560px)}.publication-carousel-arrow{width:34px;height:34px}.publication-carousel-arrow.previous{left:8px}.publication-carousel-arrow.next{right:8px}}
+@media(max-width:600px){.publication-media-viewport,.publication-media.single .publication-media-viewport{aspect-ratio:4/5;max-height:620px}.publication-carousel-arrow{width:34px;height:34px}.publication-carousel-arrow.previous{left:8px}.publication-carousel-arrow.next{right:8px}}
 @media(prefers-reduced-motion:reduce){.publication-media-viewport{scroll-behavior:auto}.publication-carousel-arrow,.publication-carousel-dot{transition:none}}
 .publication-card-footer{padding:13px 18px 16px}
 .publication-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:11px}
@@ -160,9 +160,6 @@
  .publication-card-header{padding:15px 14px 10px}
  .publication-description{padding:0 14px 13px}
  .publication-card-footer{padding:12px 12px 14px}
- .publication-media{grid-template-columns:repeat(2,minmax(0,1fr))}
- .publication-media.single{grid-template-columns:minmax(0,1fr)}
- .publication-media-item img,.publication-media-item video{max-height:440px}
  .composer-footer{align-items:flex-end}
  .composer-footer small{max-width:62%}
 }
