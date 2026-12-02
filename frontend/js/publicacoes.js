@@ -165,10 +165,6 @@
 
     const photo = profile.foto_perfil || currentUser.fotoPerfil || '';
     const banner = profile.banner_perfil || profile.bannerPerfil || '';
-    const title = profile.titulo_profissional || profile.empresa_descricao_curta ||
-      (currentUser.tipo === 'empresa' ? 'Perfil da empresa' : 'Profissional no ConectaTrabalho');
-    const summary = profile.resumo_profissional || profile.descricao ||
-      (currentUser.tipo === 'empresa' ? 'Apresente sua empresa e suas oportunidades.' : 'Adicione um resumo para destacar sua experiência e seus objetivos.');
     const location = profile.cidade || city;
     const safeName = escapeHTML(name);
     const avatar = photo
@@ -181,9 +177,7 @@
     card.innerHTML = '<a class="feed-profile-cover" href="' + profileUrl + '" aria-label="Abrir perfil">' + cover + '</a>' +
       '<a class="feed-profile-avatar" href="' + profileUrl + '" aria-label="Abrir perfil">' + avatar + '</a>' +
       '<div class="feed-profile-copy"><a class="feed-profile-name" href="' + profileUrl + '">' + safeName + '</a>' +
-      '<p class="feed-profile-title">' + escapeHTML(title) + '</p>' +
       (location ? '<span class="feed-profile-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(location) + '</span>' : '') +
-      '<p class="feed-profile-summary">' + escapeHTML(summary) + '</p>' +
       '<a class="feed-profile-view" href="' + profileUrl + '">Ver meu perfil <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>' +
       '<div class="feed-profile-stats"><span><i class="fa-solid fa-user-group" aria-hidden="true"></i> Perfil profissional</span></div>';
 
@@ -870,9 +864,17 @@
         return;
       }
       if (event.target.closest('[data-viewer-like]')) {
+        const viewerLike = postViewer.querySelector('[data-viewer-like]');
         const card = feed.querySelector('[data-post-id="' + CSS.escape(viewerPostId || '') + '"]');
         const originalLike = card?.querySelector('[data-action="like"]');
-        if (originalLike) originalLike.click();
+        if (!originalLike || !viewerLike) return;
+        const wasLiked = viewerLike.getAttribute('aria-pressed') === 'true';
+        const cardTotal = Number((card.querySelector('[data-reaction-total]')?.textContent || '0').replace(/\\D/g, '')) || 0;
+        viewerLike.classList.toggle('liked', !wasLiked);
+        viewerLike.setAttribute('aria-pressed', String(!wasLiked));
+        viewerLike.setAttribute('aria-label', wasLiked ? 'Curtir publicação' : 'Remover curtida');
+        viewerLike.querySelector('[data-viewer-like-count]').textContent = Math.max(0, cardTotal + (wasLiked ? -1 : 1)).toLocaleString('pt-BR');
+        originalLike.click();
         window.setTimeout(() => {
           const post = postsById.get(viewerPostId);
           if (!post || !card) return;
