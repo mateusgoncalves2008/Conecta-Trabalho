@@ -664,3 +664,31 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 .composer-richtext-hint i{margin-top:2px;color:var(--orange)}
 .composer-description-tools button{display:inline-flex;align-items:center;gap:6px}
 .composer-phone-caption a{color:var(--orange-dark);text-decoration:none}
+
+/* Centraliza a coluna principal e mantém as laterais equilibradas. */
+@media(min-width:1101px){
+  .publicacoes-layout{
+    grid-template-columns:minmax(220px,240px) minmax(0,620px) minmax(220px,240px);
+    justify-content:center;
+  }
+}
+/* Coração do visualizador com o mesmo destaque vermelho do feed. */
+.publication-viewer-actions .like-toggle-button{
+  min-height:38px;
+  padding:5px 2px;
+  gap:9px;
+  color:var(--muted);
+}
+.publication-viewer-actions .like-toggle-button .like-icon{
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+}
+.publication-viewer-actions .like-toggle-button.liked,
+.publication-viewer-actions .like-toggle-button.liked strong{
+  color:#e53950;
+}
+.publication-viewer-actions .like-toggle-button.liked .like-icon{
+  fill:#e53950;
+  stroke:#e53950;
+}
