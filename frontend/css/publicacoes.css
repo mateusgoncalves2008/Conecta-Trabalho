@@ -655,3 +655,12 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
   .publication-viewer-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,48vh) minmax(0,1fr)}
   .publication-viewer-media{min-height:0;max-height:48vh}
 }
+
+/* Links e hashtags nas publicações e no editor. */
+.publication-rich-link,.publication-hashtag{color:var(--orange-dark);font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.publication-rich-link:hover,.publication-hashtag:hover{text-decoration:underline}
+.publication-rich-link:focus-visible,.publication-hashtag:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:3px}
+.composer-richtext-hint{display:flex;align-items:flex-start;gap:7px;margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.composer-richtext-hint i{margin-top:2px;color:var(--orange)}
+.composer-description-tools button{display:inline-flex;align-items:center;gap:6px}
+.composer-phone-caption a{color:var(--orange-dark);text-decoration:none}
