@@ -132,7 +132,7 @@
         'src="' + escapeHTML(item.url) + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
     }).join('');
     const controls = media.length > 1
-      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
         '<button type="button" class="publication-carousel-arrow next" data-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
         '<div class="publication-carousel-counter" aria-live="polite">1/' + media.length + '</div>' +
         '<div class="publication-carousel-dots" aria-label="Selecionar foto">' + media.map((item,index) =>
