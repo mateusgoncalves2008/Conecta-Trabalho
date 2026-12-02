@@ -570,3 +570,20 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
  .publication-viewer-description-wrap{padding:13px 0 15px}
 }
 @media(prefers-reduced-motion:reduce){.publication-viewer *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Ajuste fino: visualizador menor e fundo externo menos escuro. */
+.publication-viewer{
+  width:min(1180px,calc(100vw - 80px));
+  height:min(82vh,780px);
+}
+.publication-viewer::backdrop{
+  background:rgba(12,17,24,.58);
+}
+@media(max-width:760px){
+  .publication-viewer{
+    width:100vw;
+    height:100dvh;
+    max-height:100dvh;
+  }
+}
