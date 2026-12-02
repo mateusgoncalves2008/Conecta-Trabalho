@@ -825,7 +825,7 @@
 
   feed.addEventListener('click', async event => {
     const clickedPost = event.target.closest('.publication-card');
-    if (clickedPost && !event.target.closest('button, a, video, audio, input, [data-publication-carousel]')) {
+    if (clickedPost && !event.target.closest('button, a, video, audio, input')) {
       const post = postsById.get(String(clickedPost.dataset.postId));
       if (post) renderViewer(post);
       return;
