@@ -88,6 +88,61 @@
     ? (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB'
     : Math.ceil(bytes / 1024) + ' KB';
 
+  async function loadSidebarProfile() {
+    const sidebar = document.getElementById('feed-profile-sidebar');
+    const card = document.getElementById('feed-profile-card');
+    if (!sidebar || !card || !currentUser) return;
+
+    const name = currentUser.nomeEmpresa || currentUser.nomeFantasia || currentUser.nome || 'Meu perfil';
+    const city = [currentUser.cidade, currentUser.estado].filter(Boolean).join(', ');
+    let profile = {};
+    let profileUrl = currentUser.tipo === 'empresa'
+      ? '/pages/empresa-perfil.html?id=' + encodeURIComponent(currentUser.id)
+      : '/pages/candidato-perfil-publico.html?id=' + encodeURIComponent(currentUser.id);
+
+    try {
+      if (currentUser.tipo === 'empresa') {
+        const result = await api('/api/empresas/' + encodeURIComponent(currentUser.id));
+        profile = result.empresa || {};
+      } else {
+        const result = await api('/api/candidatos/' + encodeURIComponent(currentUser.id) + '/publico');
+        profile = result.perfil || {};
+      }
+    } catch (error) {
+      console.warn('Não foi possível carregar os detalhes do perfil lateral:', error);
+    }
+
+    const photo = profile.foto_perfil || currentUser.fotoPerfil || '';
+    const banner = profile.banner_perfil || profile.bannerPerfil || '';
+    const title = profile.titulo_profissional || profile.empresa_descricao_curta ||
+      (currentUser.tipo === 'empresa' ? 'Perfil da empresa' : 'Profissional no ConectaTrabalho');
+    const summary = profile.resumo_profissional || profile.descricao ||
+      (currentUser.tipo === 'empresa' ? 'Apresente sua empresa e suas oportunidades.' : 'Adicione um resumo para destacar sua experiência e seus objetivos.');
+    const location = profile.cidade || city;
+    const safeName = escapeHTML(name);
+    const avatar = photo
+      ? '<img src="' + escapeHTML(photo) + '" alt="Foto do perfil de ' + safeName + '" loading="eager">'
+      : '<span>' + escapeHTML(initials(name)) + '</span>';
+    const cover = banner
+      ? '<img src="' + escapeHTML(banner) + '" alt="" loading="eager">'
+      : '<span class="feed-profile-cover-pattern" aria-hidden="true"></span>';
+
+    card.innerHTML = '<a class="feed-profile-cover" href="' + profileUrl + '" aria-label="Abrir perfil">' + cover + '</a>' +
+      '<a class="feed-profile-avatar" href="' + profileUrl + '" aria-label="Abrir perfil">' + avatar + '</a>' +
+      '<div class="feed-profile-copy"><a class="feed-profile-name" href="' + profileUrl + '">' + safeName + '</a>' +
+      '<p class="feed-profile-title">' + escapeHTML(title) + '</p>' +
+      (location ? '<span class="feed-profile-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(location) + '</span>' : '') +
+      '<p class="feed-profile-summary">' + escapeHTML(summary) + '</p>' +
+      '<a class="feed-profile-view" href="' + profileUrl + '">Ver meu perfil <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>' +
+      '<div class="feed-profile-stats"><span><i class="fa-solid fa-user-group" aria-hidden="true"></i> Perfil profissional</span></div>';
+
+    const edit = document.getElementById('feed-profile-edit');
+    if (edit) edit.href = currentUser.tipo === 'empresa'
+      ? '/pages/empresa-painel.html'
+      : '/pages/candidato-painel.html';
+    sidebar.hidden = false;
+  }
+
   async function loadUser() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
@@ -104,6 +159,7 @@
       document.getElementById('composer-account').textContent = accountName;
       const avatarUrl = currentUser.fotoPerfil || currentUser.foto_perfil || currentUser.foto || currentUser.avatar || '';
       profileAvatar.innerHTML = avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="">' : '<span>' + escapeHTML(initials(accountName)) + '</span>';
+      void loadSidebarProfile();
       void api('/api/publicacoes/moderacao/acesso').then(moderation => {
         if (!moderation.autorizado) return;
         const shortcut = document.createElement('a');
