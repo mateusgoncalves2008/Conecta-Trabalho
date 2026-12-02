@@ -883,9 +883,7 @@
       await api('/api/publicacoes', {
         method: 'POST',
         body: JSON.stringify({
-          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('
-
-'),
+          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('\\n'),
           midias: mediaIds
         })
       });
