@@ -78,7 +78,7 @@
             return;
           }
           if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !postViewer?.open) {
-            document.querySelectorAll('#publications-feed video').forEach(other => {
+            document.querySelectorAll('#publication-feed video').forEach(other => {
               if (other !== video) other.pause();
             });
             video.muted = true;
@@ -107,7 +107,7 @@
   }
 
   function pauseFeedVideos() {
-    document.querySelectorAll('#publications-feed video').forEach(video => video.pause());
+    document.querySelectorAll('#publication-feed video').forEach(video => video.pause());
   }
 
   function captureFeedVideo(postId, media) {
