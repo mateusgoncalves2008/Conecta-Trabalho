@@ -48,6 +48,9 @@
   let cursor = 0;
   let reportTarget = null;
   let loading = false;
+  const postsById = new Map();
+  const postViewer = document.getElementById('publication-viewer');
+  let viewerPostId = null;
 
   const videoLoader = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
@@ -301,6 +304,7 @@
       if (!posts.length && reset) {
         feed.innerHTML = '<div class="feed-empty">Ainda não há publicações. Volte em breve para conferir as novidades.</div>';
       } else {
+        posts.forEach(post => postsById.set(String(post.id), post));
         feed.insertAdjacentHTML('beforeend', posts.map((post, index) => renderPost(post, index)).join(''));
         observeLazyVideos(feed);
       }
@@ -720,7 +724,112 @@
     });
   }, true);
 
+  
+  function renderViewer(post) {
+    if (!postViewer) return;
+    viewerPostId = String(post.id);
+    const media = post.midias || [];
+    const activeSaved = Boolean(post.minhaSalva);
+    const authorUrl = post.autor.tipo === 'empresa'
+      ? '/pages/empresa-perfil.html?id=' + encodeURIComponent(post.autor.id)
+      : '/pages/candidato-perfil.html?id=' + encodeURIComponent(post.autor.id);
+    const avatar = post.autor.foto
+      ? '<img src="' + escapeHTML(post.autor.foto) + '" alt="">'
+      : '<span>' + escapeHTML(initials(post.autor.nome)) + '</span>';
+    const description = escapeHTML(post.descricao || '').replace(/\n/g, '<br>');
+    const count = (post.reacoes || []).reduce((sum, item) => sum + Number(item.total || 0), 0);
+    const mediaMarkup = media.length
+      ? renderMedia(media, true)
+      : '<div class="publication-viewer-no-media"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></div>';
+    postViewer.querySelector('.publication-viewer-media').innerHTML = mediaMarkup;
+    postViewer.querySelector('.publication-viewer-author').innerHTML =
+      '<a class="publication-viewer-avatar" href="' + escapeHTML(authorUrl) + '">' + avatar + '</a>' +
+      '<div><a class="publication-viewer-author-name" href="' + escapeHTML(authorUrl) + '">' + escapeHTML(post.autor.nome) + '</a>' +
+      '<small>' + escapeHTML(post.autor.tituloProfissional || (post.autor.tipo === 'empresa' ? 'Empresa' : 'Profissional')) + ' · ' + escapeHTML(formatDate(post.criadaEm)) + '</small></div>';
+    const descriptionBox = postViewer.querySelector('.publication-viewer-description');
+    descriptionBox.innerHTML = description || '<span class="publication-viewer-empty">Esta publicação não possui descrição.</span>';
+    descriptionBox.classList.toggle('is-collapsed', description.length > 260);
+    const more = postViewer.querySelector('[data-viewer-more]');
+    more.hidden = description.length <= 260;
+    more.textContent = '...mais';
+    const like = postViewer.querySelector('[data-viewer-like]');
+    like.classList.toggle('liked', Boolean(post.minhaCurtida));
+    like.setAttribute('aria-pressed', String(Boolean(post.minhaCurtida)));
+    like.querySelector('[data-viewer-like-count]').textContent = count.toLocaleString('pt-BR');
+    const save = postViewer.querySelector('[data-viewer-save]');
+    save.classList.toggle('is-saved', activeSaved);
+    save.setAttribute('aria-pressed', String(activeSaved));
+    save.innerHTML = '<i class="fa-' + (activeSaved ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (activeSaved ? 'Salvo' : 'Salvar') + '</span>';
+    observeLazyVideos(postViewer);
+    if (!postViewer.open) postViewer.showModal();
+    document.body.classList.add('publication-viewer-open');
+  }
+
+  function closeViewer() {
+    if (postViewer?.open) postViewer.close();
+    document.body.classList.remove('publication-viewer-open');
+    viewerPostId = null;
+  }
+
+  if (postViewer) {
+    postViewer.querySelector('[data-viewer-close]').addEventListener('click', closeViewer);
+    postViewer.addEventListener('click', event => {
+      if (event.target === postViewer) closeViewer();
+      const more = event.target.closest('[data-viewer-more]');
+      if (more) {
+        const description = postViewer.querySelector('.publication-viewer-description');
+        const expanded = description.classList.toggle('is-collapsed') === false;
+        more.textContent = expanded ? 'Ver menos' : '...mais';
+        return;
+      }
+      if (event.target.closest('[data-viewer-like]')) {
+        const card = feed.querySelector('[data-post-id="' + CSS.escape(viewerPostId || '') + '"]');
+        const originalLike = card?.querySelector('[data-action="like"]');
+        if (originalLike) originalLike.click();
+        window.setTimeout(() => {
+          const post = postsById.get(viewerPostId);
+          if (!post || !card) return;
+          const button = card.querySelector('[data-action="like"]');
+          const total = Number((card.querySelector('[data-reaction-total]')?.textContent || '0').replace(/\D/g, '')) || 0;
+          post.minhaCurtida = button?.getAttribute('aria-pressed') === 'true';
+          post.reacoes = total ? [{ emoji: '❤️', total }] : [];
+          const like = postViewer.querySelector('[data-viewer-like]');
+          like.classList.toggle('liked', post.minhaCurtida);
+          like.setAttribute('aria-pressed', String(post.minhaCurtida));
+          like.querySelector('[data-viewer-like-count]').textContent = total.toLocaleString('pt-BR');
+        }, 80);
+        return;
+      }
+      if (event.target.closest('[data-viewer-save]')) {
+        const post = postsById.get(viewerPostId);
+        const save = postViewer.querySelector('[data-viewer-save]');
+        if (!post || save.disabled) return;
+        save.disabled = true;
+        api('/api/publicacoes/' + encodeURIComponent(viewerPostId) + '/salvar', {
+          method: post.minhaSalva ? 'DELETE' : 'POST'
+        }).then(result => {
+          post.minhaSalva = Boolean(result.salva);
+          save.classList.toggle('is-saved', post.minhaSalva);
+          save.setAttribute('aria-pressed', String(post.minhaSalva));
+          save.innerHTML = '<i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span>';
+          toast(post.minhaSalva ? 'Publicação salva.' : 'Publicação removida dos salvos.');
+        }).catch(error => toast(error.message)).finally(() => { save.disabled = false; });
+      }
+    });
+    postViewer.addEventListener('close', () => {
+      document.body.classList.remove('publication-viewer-open');
+      viewerPostId = null;
+      postViewer.querySelector('.publication-viewer-media').innerHTML = '';
+    });
+  }
+
   feed.addEventListener('click', async event => {
+    const clickedPost = event.target.closest('.publication-card');
+    if (clickedPost && !event.target.closest('button, a, video, audio, input, [data-publication-carousel]')) {
+      const post = postsById.get(String(clickedPost.dataset.postId));
+      if (post) renderViewer(post);
+      return;
+    }
     const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
     if (carouselControl) {
       const carousel = carouselControl.closest('[data-publication-carousel]');
