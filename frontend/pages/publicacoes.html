@@ -54,7 +54,12 @@
     </section>
   </main>
 
-  <main class="publicacoes-main">
+  <div class="publicacoes-layout">
+    <aside class="feed-profile-sidebar" id="feed-profile-sidebar" aria-label="Seu perfil" hidden>
+      <section class="feed-profile-card" id="feed-profile-card" aria-live="polite"></section>
+      <section class="feed-profile-extra"><span class="feed-sidebar-kicker">CONECTATRABALHO</span><strong>Seu espaço profissional</strong><p>Mantenha seu perfil atualizado para apresentar melhor sua trajetória.</p><a href="/pages/meu-perfil.html" id="feed-profile-edit">Completar perfil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
+    </aside>
+    <main class="publicacoes-main">
     <section class="publicacoes-heading">
       <div>
         <span class="eyebrow">COMUNIDADE CONECTATRABALHO</span>
@@ -127,6 +132,23 @@
     </section>
   </main>
 
+    </main>
+    <aside class="feed-right-sidebar" aria-label="Informações do ConectaTrabalho">      <footer class="site-footer site-footer-simple">
+    <nav class="footer-simple-links" aria-label="Links institucionais">
+      <a href="/pages/sobre.html" class="footer-simple-link">Sobre</a>
+      <a href="/pages/acessibilidade.html" class="footer-simple-link">Acessibilidade</a>
+      <a href="/pages/central-ajuda.html" class="footer-simple-link">Central de Ajuda</a>
+      <a href="/pages/termos-privacidade.html" class="footer-simple-link">Termos e Privacidade</a>
+      <a href="/pages/publicidade.html" class="footer-simple-link">Publicidade</a>
+      <a href="/pages/solucoes-corporativas.html" class="footer-simple-link">Soluções corporativas</a>
+      <a href="/pages/aplicativo.html" class="footer-simple-link">Baixe o aplicativo</a>
+      <a href="/pages/mais.html" class="footer-simple-link">Mais</a>
+    </nav>
+    <div class="footer-simple-copyright"><a class="footer-simple-brand" href="/">ConectaTrabalho</a><span>ConectaTrabalho © <span class="current-year"></span></span></div>
+      </footer>
+    </aside>
+  </div>
+
   <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-title">
     <form id="report-form" method="dialog">
       <div class="report-dialog-heading"><div><span class="eyebrow">AJUDE A MANTER A COMUNIDADE SEGURA</span><h2 id="report-title">Denunciar publicação</h2></div><button class="dialog-close" type="button" id="report-close" aria-label="Fechar">×</button></div>
@@ -147,19 +169,7 @@
     </form>
   </dialog>
 
-  <footer class="site-footer site-footer-simple">
-    <nav class="footer-simple-links" aria-label="Links institucionais">
-      <a href="/pages/sobre.html" class="footer-simple-link">Sobre</a>
-      <a href="/pages/acessibilidade.html" class="footer-simple-link">Acessibilidade</a>
-      <a href="/pages/central-ajuda.html" class="footer-simple-link">Central de Ajuda</a>
-      <a href="/pages/termos-privacidade.html" class="footer-simple-link">Termos e Privacidade</a>
-      <a href="/pages/publicidade.html" class="footer-simple-link">Publicidade</a>
-      <a href="/pages/solucoes-corporativas.html" class="footer-simple-link">Soluções corporativas</a>
-      <a href="/pages/aplicativo.html" class="footer-simple-link">Baixe o aplicativo</a>
-      <a href="/pages/mais.html" class="footer-simple-link">Mais</a>
-    </nav>
-    <div class="footer-simple-copyright"><a class="footer-simple-brand" href="/">ConectaTrabalho</a><span>ConectaTrabalho © <span class="current-year"></span></span></div>
-  </footer>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
