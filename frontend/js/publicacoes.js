@@ -101,14 +101,14 @@
 
   function formatPublicationText(value) {
     const source = String(value || '');
-    const tokenPattern = /(https?:\\/\\/[^\\s]+|#[\\p{L}\\p{N}_]{2,})/giu;
+    const tokenPattern = /(https?:\/\/[^\s]+|#[\p{L}\p{N}_]{2,})/giu;
     let output = '';
     let lastIndex = 0;
     for (const match of source.matchAll(tokenPattern)) {
       const start = match.index;
       const token = match[0];
       output += escapeHTML(source.slice(lastIndex, start));
-      if (/^https?:\\/\\//i.test(token)) {
+      if (/^https?:\/\//i.test(token)) {
         const cleanUrl = token.replace(/[.,!?;:)]*$/, '');
         const trailing = token.slice(cleanUrl.length);
         let safeUrl = '';
@@ -126,7 +126,7 @@
       lastIndex = start + token.length;
     }
     output += escapeHTML(source.slice(lastIndex));
-    return output.replace(/\\r?\\n/g, '<br>');
+    return output.replace(/\r?\n/g, '<br>');
   }
 
   const initials = name => String(name || 'CT').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
@@ -733,7 +733,7 @@
       await api('/api/publicacoes', {
         method: 'POST',
         body: JSON.stringify({
-          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('\\n\\n'),
+          descricao: [titleInput.value.trim(), descriptionInput.value.trim()].filter(Boolean).join('\n\n'),
           midias: mediaIds
         })
       });
