@@ -93,7 +93,7 @@
       const user = session.usuario;
       if (!user) return window.location.href = '/pages/login.html';
       const preferencesResult = await Conecta.api('/api/preferencias');
-      const preferences = preferencesResult.preferencias || {};
+      let preferences = preferencesResult.preferencias || {};
       locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
       videoAudio.checked = Boolean(preferences.videosComAudio);
       locationConsent.disabled = false;
@@ -108,8 +108,9 @@
         preferencesStatus.textContent = 'Salvando suas preferências...';
         try {
           const saved = await Conecta.api('/api/preferencias', { method: 'PUT', body: JSON.stringify({ compartilharLocalizacao: locationConsent.checked, videosComAudio: videoAudio.checked }) });
-          locationConsent.checked = Boolean(saved.preferencias.compartilharLocalizacao);
-          videoAudio.checked = Boolean(saved.preferencias.videosComAudio);
+          preferences = saved.preferencias;
+          locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
+          videoAudio.checked = Boolean(preferences.videosComAudio);
           preferencesStatus.textContent = 'Preferências atualizadas com sucesso.';
           window.dispatchEvent(new CustomEvent('conecta:preferences-change', { detail: saved.preferencias }));
           Conecta.toast('Preferências de privacidade atualizadas.');
