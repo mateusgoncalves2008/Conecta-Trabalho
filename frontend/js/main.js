@@ -988,6 +988,7 @@
         const result = await api('/api/preferencias');
         if (result.preferencias?.compartilharLocalizacao !== true) {
           localStorage.removeItem(pendingKey);
+          localStorage.removeItem(requestedKey);
           return;
         }
         await savePendingLocation();
