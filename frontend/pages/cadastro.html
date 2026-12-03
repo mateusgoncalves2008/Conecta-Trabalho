@@ -91,6 +91,13 @@
             <input name="confirmarSenha" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Digite a senha novamente">
           </label>
 
+          <section class="signup-consents" aria-labelledby="signup-consents-title">
+            <h3 id="signup-consents-title">Termos e preferências</h3>
+            <label class="signup-consent signup-consent-required"><input type="checkbox" name="termosAceitos" id="signup-terms" required><span>Li e aceito os <a href="termos-privacidade.html" target="_blank" rel="noopener noreferrer">Termos de Uso e a Política de Privacidade</a>. <strong>(Obrigatório)</strong></span></label>
+            <input type="hidden" name="termosVersao" value="2026-12-03">
+            <label class="signup-consent"><input type="checkbox" name="compartilharLocalizacao" id="signup-location-consent"><span><strong>Permitir uso da minha localização</strong><small>Usaremos sua localização quando você solicitar recursos como encontrar oportunidades próximas. O navegador também pedirá permissão para acessar a localização.</small></span></label>
+            <label class="signup-consent"><input type="checkbox" name="videosComAudio" id="signup-audio-consent"><span><strong>Tentar iniciar vídeos com áudio</strong><small>Os vídeos tentarão reproduzir com som quando o navegador permitir. Caso contrário, começarão sem áudio.</small></span></label>
+          </section>
           <button class="button button-primary button-full" id="register-submit" type="submit">Criar conta</button>
         </div>
 
