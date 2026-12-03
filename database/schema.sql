@@ -9,7 +9,12 @@ CREATE TABLE IF NOT EXISTS usuarios (
   estado VARCHAR(100),
   nome_empresa VARCHAR(160),
   descricao TEXT,
-  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  termos_versao_aceita VARCHAR(30),
+  termos_aceitos_em TIMESTAMPTZ,
+  compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE,
+  videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE,
+  preferencias_atualizadas_em TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS vagas (
