@@ -174,8 +174,18 @@
     };
     if (icon) icon.className = 'fa-solid ' + (video.paused || video.ended ? 'fa-play' : 'fa-pause');
     if (play) play.setAttribute('aria-label', video.paused || video.ended ? 'Reproduzir vídeo' : 'Pausar vídeo');
-    if (soundIcon) soundIcon.className = 'fa-solid ' + (video.muted ? 'fa-volume-xmark' : 'fa-volume-high');
-    if (sound) sound.setAttribute('aria-label', video.muted ? 'Ativar áudio' : 'Silenciar vídeo');
+    const volume = video.muted ? 0 : video.volume;
+    const volumeIcon = video.muted || volume === 0 ? 'fa-volume-xmark' : volume < 0.35 ? 'fa-volume-low' : volume < 0.7 ? 'fa-volume-low' : 'fa-volume-high';
+    if (soundIcon) soundIcon.className = 'fa-solid ' + volumeIcon;
+    if (sound) sound.setAttribute('aria-label', 'Abrir controle de volume');
+    const volumeSlider = player.querySelector('[data-video-volume]');
+    if (volumeSlider) {
+      volumeSlider.value = String(volume);
+      volumeSlider.style.setProperty('--volume-level', (volume * 100) + '%');
+    }
+    const volumePopover = player.querySelector('.publication-video-volume-popover');
+    const volumeButton = player.querySelector('[data-video-action="volume-panel"]');
+    if (volumeButton) volumeButton.setAttribute('aria-expanded', String(Boolean(volumePopover && !volumePopover.hidden)));
     player.classList.toggle('is-muted', video.muted);
     player.classList.toggle('is-playing', !video.paused && !video.ended);
     if (seek) {
@@ -197,7 +207,7 @@
   }
 
   function handleCustomVideoControl(event, root) {
-    const control = event.target.closest('[data-video-action], [data-video-speed], [data-video-seek]');
+    const control = event.target.closest('[data-video-action], [data-video-speed], [data-video-seek], [data-video-volume]');
     if (!control || !root.contains(control)) return false;
     const player = control.closest('.publication-video-player');
     const video = player?.querySelector('video');
@@ -209,14 +219,25 @@
       else video.pause();
       return true;
     }
-    if (control.matches('[data-video-action="mute"]')) {
+    if (control.matches('[data-video-action="volume-panel"]')) {
       event.preventDefault();
       event.stopPropagation();
-      const enablingAudio = video.muted;
-      video.muted = !video.muted;
-      if (enablingAudio) void enableAccountAudioPreference();
+      const popover = player.querySelector('.publication-video-volume-popover');
+      if (popover) {
+        const willOpen = popover.hidden;
+        player.querySelectorAll('.publication-video-volume-popover').forEach(panel => { panel.hidden = true; });
+        popover.hidden = !willOpen;
+        updateCustomVideoControls(video, player);
+      }
+      return true;
+    }
+    if (control.matches('[data-video-volume]')) {
+      const nextVolume = Math.max(0, Math.min(1, Number(control.value)));
+      video.volume = nextVolume;
+      video.muted = nextVolume === 0;
+      if (nextVolume > 0) void enableAccountAudioPreference();
       updateCustomVideoControls(video, player);
-      if (!video.paused) video.play().catch(() => {});
+      event.stopPropagation();
       return true;
     }
     if (control.matches('[data-video-action="captions"]')) {
@@ -273,10 +294,7 @@
       const player = video.closest('.publication-video-player');
       const update = () => updateCustomVideoControls(video, player);
       ['loadedmetadata', 'timeupdate', 'durationchange', 'play', 'pause', 'ratechange', 'ended', 'seeking'].forEach(type => video.addEventListener(type, update));
-      video.addEventListener('volumechange', () => {
-        update();
-        if (!video.muted && video.volume > 0) void enableAccountAudioPreference();
-      });
+      video.addEventListener('volumechange', update);
       update();
     });
     if (videoPlaybackObserver) {
@@ -484,10 +502,21 @@
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
         return '<div class="publication-media-slide" data-media-slide="' + index + '"><div class="publication-video-player">' +
-          '<video controls playsinline muted preload="metadata" data-media-index="' + index + '" ' +
+          '<video playsinline muted preload="metadata" data-media-index="' + index + '" ' +
           (prioritize ? 'fetchpriority="high" ' : '') +
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video>' +
-          '</div></div>';
+          '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
+            '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
+            '<span class="publication-video-time" data-video-time>0:00 / 0:00</span>' +
+            '<input class="publication-video-progress" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">' +
+            '<label class="publication-video-speed-label"><select data-video-speed aria-label="Velocidade de reprodução"><option value="0.5">0,5x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option></select></label>' +
+            '<button type="button" class="publication-video-caption" data-video-action="captions" aria-label="Legendas" aria-pressed="false" disabled>CC</button>' +
+            '<div class="publication-video-volume">' +
+              '<button type="button" class="publication-video-sound" data-video-action="volume-panel" aria-label="Abrir controle de volume" aria-expanded="false"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>' +
+              '<div class="publication-video-volume-popover" hidden><input type="range" min="0" max="1" step="0.01" value="0" data-video-volume aria-label="Volume do vídeo"></div>' +
+            '</div>' +
+            '<button type="button" class="publication-video-fullscreen" data-video-action="fullscreen" aria-label="Ativar tela cheia"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>' +
+          '</div></div></div>';
       }
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="' + (prioritize ? 'eager' : 'lazy') + '" ' +
         (prioritize ? 'fetchpriority="high" ' : '') +
