@@ -980,15 +980,27 @@
       }
     };
 
-    // Se a localização foi obtida antes do login, sincroniza assim que houver uma conta ativa.
-    savePendingLocation();
+    // A localização só é solicitada quando a pessoa autorizou esse uso na conta.
+    const initializeWithConsent = async () => {
+      try {
+        const session = await api('/api/me');
+        if (!session.usuario) return;
+        const result = await api('/api/preferencias');
+        if (result.preferencias?.compartilharLocalizacao !== true) {
+          localStorage.removeItem(pendingKey);
+          return;
+        }
+        await savePendingLocation();
+      } catch (_) {
+        return;
+      }
 
-    if (localStorage.getItem(requestedKey) === '1') return;
-    if (!window.isSecureContext || !navigator.geolocation) return;
+      if (localStorage.getItem(requestedKey) === '1') return;
+      if (!window.isSecureContext || !navigator.geolocation) return;
 
-    // Marca antes de abrir a solicitação para não repetir em cada navegação.
-    localStorage.setItem(requestedKey, '1');
-    navigator.geolocation.getCurrentPosition(async position => {
+      // Marca antes de abrir a solicitação para não repetir em cada navegação.
+      localStorage.setItem(requestedKey, '1');
+      navigator.geolocation.getCurrentPosition(async position => {
       try {
         const params = new URLSearchParams({
           latitude: String(position.coords.latitude),
@@ -1011,11 +1023,13 @@
     }, error => {
       // A pessoa pode continuar usando o site mesmo se negar ou não disponibilizar a localização.
       console.info('Localização não compartilhada:', error.message);
-    }, {
-      enableHighAccuracy: false,
-      timeout: 12000,
-      maximumAge: 3600000
-    });
+      }, {
+        enableHighAccuracy: false,
+        timeout: 12000,
+        maximumAge: 3600000
+      });
+    };
+    initializeWithConsent();
   };
 
   document.addEventListener('DOMContentLoaded', initializeSavedLocation);
