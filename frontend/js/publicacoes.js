@@ -52,17 +52,59 @@
   const postViewer = document.getElementById('publication-viewer');
   let viewerPostId = null;
 
+  function ensureVideoSource(video) {
+    if (!video || video.currentSrc || video.getAttribute('src')) return;
+    const source = video.dataset.lazySrc;
+    if (!source) return;
+    video.src = source;
+    video.removeAttribute('data-lazy-src');
+    video.load();
+  }
+
+  function startFeedVideo(video) {
+    if (!video || video.dataset.autoplayPending === 'true' || !video.paused) return;
+    ensureVideoSource(video);
+    if (!video.currentSrc && !video.getAttribute('src')) return;
+
+    video.dataset.autoplayPending = 'true';
+    const player = video.closest('.publication-video-player');
+    const cleanup = () => {
+      delete video.dataset.autoplayPending;
+      video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
+      video.removeEventListener('error', onError);
+    };
+    const onError = () => {
+      cleanup();
+      updateCustomVideoControls(video, player);
+      console.warn('Não foi possível carregar o vídeo da publicação:', video.currentSrc || video.src);
+    };
+    const tryPlay = () => {
+      if (video.readyState < 2) return;
+      cleanup();
+      video.play().catch(() => {
+        // Se o navegador bloquear autoplay com som, tenta novamente sem áudio.
+        if (!video.muted) {
+          video.muted = true;
+          updateCustomVideoControls(video, player);
+          video.play().catch(error => console.warn('A reprodução automática foi bloqueada pelo navegador:', error));
+        }
+      });
+    };
+
+    video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('canplay', tryPlay);
+    video.addEventListener('error', onError);
+    if (video.readyState >= 2) tryPlay();
+  }
+
   const videoLoader = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           const video = entry.target;
           videoLoader.unobserve(video);
-          const source = video.dataset.lazySrc;
-          if (!source) return;
-          video.src = source;
-          video.removeAttribute('data-lazy-src');
-          video.load();
+          ensureVideoSource(video);
         });
       }, { rootMargin: '1000px 0px' })
     : null;
@@ -83,15 +125,8 @@
               if (other !== video) other.pause();
             });
             video.muted = !feedAudioPreference;
-            const start = () => video.play().catch(() => {
-              if (!video.muted) {
-                video.muted = true;
-                updateCustomVideoControls(video, video.closest('.publication-video-player'));
-                video.play().catch(error => console.warn('A reprodução automática foi bloqueada pelo navegador:', error));
-              }
-            });
-            if (video.readyState >= 2) start();
-            else video.addEventListener('canplay', start, { once: true });
+            ensureVideoSource(video);
+            startFeedVideo(video);
           } else if (!entry.isIntersecting || entry.intersectionRatio < 0.25) {
             video.pause();
           }
