@@ -129,7 +129,7 @@
       if (!feedAudioPreference) throw new Error('A preferência de áudio não foi confirmada.');
     } catch (error) {
       feedAudioPreference = false;
-      toast('Não foi possível salvar a preferência de áudio na sua conta. Você pode ativá-la novamente nas configurações.');
+      toast(error?.message || 'Não foi possível salvar a preferência de áudio na sua conta.');
       console.warn('Falha ao salvar a preferência de áudio:', error);
     } finally {
       accountAudioPreferenceSaving = false;
@@ -273,6 +273,10 @@
       const player = video.closest('.publication-video-player');
       const update = () => updateCustomVideoControls(video, player);
       ['loadedmetadata', 'timeupdate', 'durationchange', 'play', 'pause', 'ratechange', 'ended', 'seeking'].forEach(type => video.addEventListener(type, update));
+      video.addEventListener('volumechange', () => {
+        update();
+        if (!video.muted && video.volume > 0) void enableAccountAudioPreference();
+      });
       update();
     });
     if (videoPlaybackObserver) {
@@ -480,18 +484,10 @@
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
         return '<div class="publication-media-slide" data-media-slide="' + index + '"><div class="publication-video-player">' +
-          '<video playsinline muted preload="metadata" data-media-index="' + index + '" ' +
+          '<video controls playsinline muted preload="metadata" data-media-index="' + index + '" ' +
           (prioritize ? 'fetchpriority="high" ' : '') +
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video>' +
-          '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
-            '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
-            '<input class="publication-video-progress" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">' +
-            '<span class="publication-video-time" data-video-time>0:00</span>' +
-            '<label class="publication-video-speed-label"><select data-video-speed aria-label="Velocidade de reprodução"><option value="0.5">0,5x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option></select></label>' +
-            '<button type="button" class="publication-video-caption" data-video-action="captions" aria-label="Legendas" aria-pressed="false" disabled>CC</button>' +
-            '<button type="button" class="publication-video-sound" data-video-action="mute" aria-label="Ativar áudio"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>' +
-            '<button type="button" class="publication-video-fullscreen" data-video-action="fullscreen" aria-label="Ativar tela cheia"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>' +
-          '</div></div></div>';
+          '</div></div>';
       }
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="' + (prioritize ? 'eager' : 'lazy') + '" ' +
         (prioritize ? 'fetchpriority="high" ' : '') +
