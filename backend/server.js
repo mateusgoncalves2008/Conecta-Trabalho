@@ -211,6 +211,15 @@ const publicUser = user => Usuario.fromDatabase(user).toSessionUser({
 
 const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS estado VARCHAR(100);
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias_atualizadas_em TIMESTAMPTZ;
+  ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
+  ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
+  ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
+  ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_perfil TEXT;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS visibilidade_foto VARCHAR(20) NOT NULL DEFAULT 'todos';
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS perfil_publico BOOLEAN NOT NULL DEFAULT FALSE;
@@ -284,6 +293,46 @@ const profileSchemaReady = pool.query(`
   );
 `);
 const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ erro: 'Faça login para continuar.' });
+const CURRENT_TERMS_VERSION = '2026-12-03';
+const validateSignupConsents = body => {
+  if (body.termosAceitos !== true) return 'É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.';
+  if (body.termosVersao !== CURRENT_TERMS_VERSION) return 'Os termos foram atualizados. Recarregue a página e revise a versão atual.';
+  return null;
+};
+
+app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const result = await pool.query(
+    `SELECT compartilhar_localizacao, videos_com_audio, termos_versao_aceita, termos_aceitos_em
+     FROM usuarios WHERE id=$1`, [req.session.user.id]
+  );
+  if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
+  const row = result.rows[0];
+  res.json({ preferencias: {
+    compartilharLocalizacao: row.compartilhar_localizacao === true,
+    videosComAudio: row.videos_com_audio === true,
+    termosVersao: row.termos_versao_aceita || null,
+    termosAceitosEm: row.termos_aceitos_em || null
+  }});
+}));
+
+app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  if (typeof req.body.compartilharLocalizacao !== 'boolean' || typeof req.body.videosComAudio !== 'boolean') {
+    return res.status(400).json({ erro: 'Informe as duas preferências usando valores válidos.' });
+  }
+  const result = await pool.query(
+    `UPDATE usuarios SET compartilhar_localizacao=$1, videos_com_audio=$2,
+      preferencias_atualizadas_em=NOW() WHERE id=$3
+     RETURNING compartilhar_localizacao, videos_com_audio`,
+    [req.body.compartilharLocalizacao, req.body.videosComAudio, req.session.user.id]
+  );
+  if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
+  res.json({ sucesso: true, preferencias: {
+    compartilharLocalizacao: result.rows[0].compartilhar_localizacao,
+    videosComAudio: result.rows[0].videos_com_audio
+  }});
+}));
 
 app.put('/api/localizacao', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
@@ -474,6 +523,8 @@ app.post('/api/cadastro/empresa/solicitar-codigo', limitCompanySignup, asyncRout
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
   const telefone = normalizeBrazilPhone(req.body.telefone);
   let cnpj = normalizeCnpj(req.body.cnpj);
+  const consentError = validateSignupConsents(req.body);
+  if (consentError) return res.status(400).json({ erro: consentError });
   if (nome.length < 3) return res.status(400).json({ erro: 'Informe o nome completo do responsável.' });
   if (!validEmail(email)) return res.status(400).json({ erro: 'Informe um e-mail válido.' });
   if (senha.length < 8 || senha.length > 72) return res.status(400).json({ erro: 'A senha deve ter entre 8 e 72 caracteres.' });
@@ -519,9 +570,11 @@ app.post('/api/cadastro/empresa/solicitar-codigo', limitCompanySignup, asyncRout
   await pool.query('DELETE FROM cadastros_empresa_pendentes WHERE email=$1', [email]);
   await pool.query(
     `INSERT INTO cadastros_empresa_pendentes
-      (nome,email,senha_hash,telefone,cidade,cnpj,razao_social,nome_fantasia,codigo_hash,expira_em,tentativas)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW() + INTERVAL '10 minutes',0)`,
-    [nome,email,senhaHash,telefone,cidade,cnpj,razaoSocial,nomeFantasia,codigoHash]
+      (nome,email,senha_hash,telefone,cidade,cnpj,razao_social,nome_fantasia,codigo_hash,expira_em,tentativas,
+       termos_versao_aceita,termos_aceitos_em,compartilhar_localizacao,videos_com_audio)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW() + INTERVAL '10 minutes',0,$10,NOW(),$11,$12)`,
+    [nome,email,senhaHash,telefone,cidade,cnpj,razaoSocial,nomeFantasia,codigoHash,CURRENT_TERMS_VERSION,
+     req.body.compartilharLocalizacao === true,req.body.videosComAudio === true]
   );
   try {
     await sendCompanyVerificationEmail(email, codigo, nomeEmpresa);
@@ -571,11 +624,13 @@ app.post('/api/cadastro/empresa/confirmar-codigo', limitCompanySignup, asyncRout
 
     const inserted = await client.query(
       `INSERT INTO usuarios
-        (nome,email,senha_hash,tipo,telefone,cidade,nome_empresa,cnpj,razao_social,nome_fantasia,email_verificado)
-       VALUES ($1,$2,$3,'empresa',$4,$5,$6,$7,$8,$9,TRUE) RETURNING *`,
+        (nome,email,senha_hash,tipo,telefone,cidade,nome_empresa,cnpj,razao_social,nome_fantasia,email_verificado,
+         termos_versao_aceita,termos_aceitos_em,compartilhar_localizacao,videos_com_audio)
+       VALUES ($1,$2,$3,'empresa',$4,$5,$6,$7,$8,$9,TRUE,$10,$11,$12,$13) RETURNING *`,
       [registration.nome,registration.email,registration.senha_hash,registration.telefone,
        registration.cidade,registration.nome_fantasia || registration.razao_social,registration.cnpj,
-       registration.razao_social,registration.nome_fantasia]
+       registration.razao_social,registration.nome_fantasia,registration.termos_versao_aceita,
+       registration.termos_aceitos_em,registration.compartilhar_localizacao,registration.videos_com_audio]
     );
     user = inserted.rows[0];
     await client.query('DELETE FROM cadastros_empresa_pendentes WHERE email=$1', [email]);
@@ -607,6 +662,8 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
   const telefone = telefoneInformado ? normalizeBrazilPhone(telefoneInformado) : '';
   const cidade = clean(req.body.cidade, 100) || 'Capelinha';
   const nomeEmpresa = clean(req.body.nomeEmpresa, 160);
+  const consentError = validateSignupConsents(req.body);
+  if (consentError) return res.status(400).json({ erro: consentError });
   if (nome.length < 3) return res.status(400).json({ erro: 'Informe seu nome completo.' });
   if (!validEmail(email)) return res.status(400).json({ erro: 'Informe um e-mail válido.' });
   if (senha.length < 8 || senha.length > 72) return res.status(400).json({ erro: 'A senha deve ter entre 8 e 72 caracteres.' });
@@ -616,8 +673,11 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
   const hash = await bcrypt.hash(senha, 12);
   try {
     const result = await pool.query(
-      'INSERT INTO usuarios (nome,email,senha_hash,tipo,telefone,cidade,nome_empresa) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
-      [nome,email,hash,tipo,telefone || null,cidade,tipo === 'empresa' ? nomeEmpresa : null]
+      `INSERT INTO usuarios
+       (nome,email,senha_hash,tipo,telefone,cidade,nome_empresa,termos_versao_aceita,termos_aceitos_em,compartilhar_localizacao,videos_com_audio)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,$10) RETURNING *`,
+      [nome,email,hash,tipo,telefone || null,cidade,tipo === 'empresa' ? nomeEmpresa : null,
+       CURRENT_TERMS_VERSION,req.body.compartilharLocalizacao === true,req.body.videosComAudio === true]
     );
     req.session.regenerate(error => {
       if (error) return res.status(500).json({ erro: 'Conta criada, mas não foi possível iniciar sua sessão. Faça login.' });
