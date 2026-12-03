@@ -318,14 +318,21 @@ app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
 
 app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
-  if (typeof req.body.compartilharLocalizacao !== 'boolean' || typeof req.body.videosComAudio !== 'boolean') {
-    return res.status(400).json({ erro: 'Informe as duas preferências usando valores válidos.' });
+  const hasLocation = typeof req.body.compartilharLocalizacao === 'boolean';
+  const hasVideoAudio = typeof req.body.videosComAudio === 'boolean';
+  if (!hasLocation && !hasVideoAudio) {
+    return res.status(400).json({ erro: 'Informe ao menos uma preferência usando um valor válido.' });
   }
   const result = await pool.query(
-    `UPDATE usuarios SET compartilhar_localizacao=$1, videos_com_audio=$2,
-      preferencias_atualizadas_em=NOW() WHERE id=$3
+    `UPDATE usuarios SET
+      compartilhar_localizacao=COALESCE($1, compartilhar_localizacao),
+      videos_com_audio=COALESCE($2, videos_com_audio),
+      preferencias_atualizadas_em=NOW()
+     WHERE id=$3
      RETURNING compartilhar_localizacao, videos_com_audio`,
-    [req.body.compartilharLocalizacao, req.body.videosComAudio, req.session.user.id]
+    [hasLocation ? req.body.compartilharLocalizacao : null,
+     hasVideoAudio ? req.body.videosComAudio : null,
+     req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
   res.json({ sucesso: true, preferencias: {
