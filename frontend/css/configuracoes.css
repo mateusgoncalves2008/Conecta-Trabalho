@@ -110,3 +110,7 @@ html[data-theme="dark"] .settings-demographics-field select{background:#172538;b
 html[data-theme="dark"] .settings-theme-intro h3,html[data-theme="dark"] .settings-theme-option strong{color:#e7edf5}
 html[data-theme="dark"] .settings-theme-option{border-color:#354255}
 @media(max-width:650px){.settings-theme-intro{padding:21px 18px 17px}.settings-theme-options{padding:0 18px 8px}}
+
+
+#privacy-preferences-card .settings-status{padding-top:12px}
+#settings-terms-status{padding-top:0}
