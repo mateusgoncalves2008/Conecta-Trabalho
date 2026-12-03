@@ -776,13 +776,14 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 }
 .publication-video-volume-popover input{
   display:block;
-  width:4px;
+  width:28px;
   height:116px;
+  margin:0;
   padding:0;
   border:0;
   border-radius:99px;
   outline:0;
-  background:linear-gradient(to top,#f4f4f4 0 var(--volume-level,0%),rgba(255,255,255,.24) var(--volume-level,0%) 100%);
+  background:transparent;
   cursor:pointer;
   writing-mode:vertical-lr;
   direction:rtl;
@@ -793,6 +794,7 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 .publication-video-volume-popover input::-webkit-slider-runnable-track{
   width:4px;
   height:100%;
+  margin:0 auto;
   border:0;
   border-radius:99px;
   background:transparent;
