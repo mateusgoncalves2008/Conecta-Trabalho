@@ -111,6 +111,30 @@
 
   let viewerVideoSession = null;
   let feedAudioPreference = false;
+  let accountAudioPreferenceSaving = false;
+
+  async function enableAccountAudioPreference() {
+    if (feedAudioPreference || accountAudioPreferenceSaving || !currentUser) return;
+    feedAudioPreference = true;
+    accountAudioPreferenceSaving = true;
+    try {
+      const result = await api('/api/preferencias', {
+        method: 'PUT',
+        body: JSON.stringify({ videosComAudio: true })
+      });
+      feedAudioPreference = result.preferencias?.videosComAudio === true;
+      window.dispatchEvent(new CustomEvent('conecta:preferences-change', {
+        detail: result.preferencias || { videosComAudio: feedAudioPreference }
+      }));
+      if (!feedAudioPreference) throw new Error('A preferência de áudio não foi confirmada.');
+    } catch (error) {
+      feedAudioPreference = false;
+      toast('Não foi possível salvar a preferência de áudio na sua conta. Você pode ativá-la novamente nas configurações.');
+      console.warn('Falha ao salvar a preferência de áudio:', error);
+    } finally {
+      accountAudioPreferenceSaving = false;
+    }
+  }
 
   const videoPlaybackObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
@@ -188,7 +212,9 @@
     if (control.matches('[data-video-action="mute"]')) {
       event.preventDefault();
       event.stopPropagation();
+      const enablingAudio = video.muted;
       video.muted = !video.muted;
+      if (enablingAudio) void enableAccountAudioPreference();
       updateCustomVideoControls(video, player);
       if (!video.paused) video.play().catch(() => {});
       return true;
