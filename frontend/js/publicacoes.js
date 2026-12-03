@@ -279,6 +279,52 @@
     return false;
   }
 
+  function attachCaptionTrack(video, url) {
+    if (!video || !url || video.querySelector('track[data-auto-captions]')) return;
+    const track = document.createElement('track');
+    track.kind = 'captions';
+    track.srclang = 'und';
+    track.label = 'Legendas automáticas';
+    track.src = url;
+    track.dataset.autoCaptions = 'true';
+    track.addEventListener('load', () => {
+      track.track.mode = 'disabled';
+      updateCustomVideoControls(video, video.closest('.publication-video-player'));
+    }, { once: true });
+    video.appendChild(track);
+    video.textTracks?.addEventListener?.('addtrack', () => {
+      updateCustomVideoControls(video, video.closest('.publication-video-player'));
+    }, { once: true });
+  }
+
+  function pollVideoCaptions(video) {
+    if (!video || video.dataset.captionPollStarted === 'true' || !video.dataset.mediaId) return;
+    video.dataset.captionPollStarted = 'true';
+    const mediaId = encodeURIComponent(video.dataset.mediaId);
+    let attempts = 0;
+    const check = async () => {
+      attempts += 1;
+      try {
+        const result = await api('/api/publicacoes/midia/' + mediaId + '/legendas-status');
+        video.dataset.captionStatus = result.status || 'erro';
+        if (result.status === 'pronta' && result.url) {
+          attachCaptionTrack(video, result.url);
+          updateCustomVideoControls(video, video.closest('.publication-video-player'));
+          return;
+        }
+        if (['sem_fala', 'erro'].includes(result.status)) return;
+      } catch (error) {
+        if (attempts >= 30) console.warn('Não foi possível consultar o status das legendas:', error);
+      }
+      if (attempts < 30) window.setTimeout(check, 4000);
+    };
+    if (video.dataset.captionStatus === 'pronta' && video.dataset.captionsUrl) {
+      attachCaptionTrack(video, video.dataset.captionsUrl);
+    } else if (['pendente', 'processando', 'nao_solicitada'].includes(video.dataset.captionStatus)) {
+      window.setTimeout(check, 2500);
+    }
+  }
+
   function observeLazyVideos(root) {
     const videos = root.querySelectorAll('video[data-lazy-src]');
     videos.forEach(video => {
@@ -289,6 +335,7 @@
       }
     });
     root.querySelectorAll('.publication-video-player video').forEach(video => {
+      pollVideoCaptions(video);
       if (video.dataset.controlsBound === 'true') return;
       video.dataset.controlsBound = 'true';
       const player = video.closest('.publication-video-player');
@@ -502,9 +549,12 @@
       const prioritize = prioritizeFirstPost && index === 0;
       if (item.tipo === 'video') {
         return '<div class="publication-media-slide" data-media-slide="' + index + '"><div class="publication-video-player">' +
-          '<video playsinline muted preload="metadata" data-media-index="' + index + '" ' +
+          '<video playsinline muted preload="metadata" data-media-index="' + index + '" data-media-id="' + escapeHTML(item.id) + '" data-caption-status="' + escapeHTML(item.legendasStatus || 'nao_solicitada') + '" ' +
+          (item.legendasUrl ? 'data-captions-url="' + escapeHTML(item.legendasUrl) + '" ' : '') +
           (prioritize ? 'fetchpriority="high" ' : '') +
-          'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video>' +
+          'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado">' +
+          (item.legendasStatus === 'pronta' && item.legendasUrl ? '<track kind="captions" srclang="und" label="Legendas automáticas" src="' + escapeHTML(item.legendasUrl) + '">' : '') +
+          '</video>' +
           '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
             '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
             '<span class="publication-video-time" data-video-time>0:00 / 0:00</span>' +
