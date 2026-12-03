@@ -241,3 +241,15 @@ button:disabled,
     transition: none;
   }
 }
+
+
+.signup-consents{display:grid;gap:13px;margin:5px 0 20px;padding:16px;border:1px solid var(--line,#dfe4ea);border-radius:10px;background:var(--surface-soft,#f7f8fa)}
+.signup-consents h3{margin:0 0 2px;color:var(--ink,#192b3e);font-size:14px}
+.signup-consent{display:flex;align-items:flex-start;gap:10px;color:var(--ink,#24364b);font-size:12px;line-height:1.55;cursor:pointer}
+.signup-consent>input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#c95730}
+.signup-consent span{display:grid;gap:3px}
+.signup-consent a{color:var(--orange,#c95730);text-decoration:underline}
+.signup-consent strong{font-weight:700}
+.signup-consent small{color:var(--muted,#667487);font-size:11px;line-height:1.55}
+html[data-theme="dark"] .signup-consents{background:#1c2838;border-color:#354255}
+html[data-theme="dark"] .signup-consent{color:#e7edf5}
