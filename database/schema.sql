@@ -124,7 +124,11 @@ CREATE TABLE IF NOT EXISTS cadastros_empresa_pendentes (
   codigo_hash CHAR(64) NOT NULL,
   expira_em TIMESTAMPTZ NOT NULL,
   tentativas SMALLINT NOT NULL DEFAULT 0 CHECK (tentativas >= 0 AND tentativas <= 5),
-  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  termos_versao_aceita VARCHAR(30),
+  termos_aceitos_em TIMESTAMPTZ,
+  compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE,
+  videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE INDEX IF NOT EXISTS idx_cadastros_empresa_pendentes_expira
