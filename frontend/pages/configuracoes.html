@@ -131,10 +131,13 @@
       </section>
 
       <section class="settings-panel" data-settings-panel="privacy" hidden>
-        <article class="settings-card">
-          <div class="settings-card-heading"><h3>Privacidade dos dados</h3><p>Informações sobre o tratamento e a privacidade dos dados da sua conta.</p></div>
-          <div class="settings-unavailable"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Os controles de privacidade de dados ainda não estão disponíveis nesta área.</span></div>
+        <article class="settings-card" id="privacy-preferences-card">
+          <div class="settings-card-heading"><h3>Privacidade e preferências</h3><p>Controle como o ConectaTrabalho pode usar sua localização e como os vídeos devem tentar reproduzir o áudio.</p></div>
+          <label class="settings-toggle-row" for="settings-location-consent"><span class="settings-toggle-copy"><strong>Permitir uso da minha localização</strong><small>Autoriza o ConectaTrabalho a solicitar sua localização quando você utilizar recursos que dependam dela. O navegador ainda controla a permissão técnica.</small></span><input type="checkbox" id="settings-location-consent" disabled></label>
+          <label class="settings-toggle-row" for="settings-video-audio"><span class="settings-toggle-copy"><strong>Tentar iniciar vídeos com áudio</strong><small>Os vídeos tentarão começar com som quando o navegador permitir. Se a reprodução automática com áudio for bloqueada, o vídeo começará sem som.</small></span><input type="checkbox" id="settings-video-audio" disabled></label>
+          <p class="settings-status" id="settings-preferences-status" role="status">Carregando suas preferências...</p>
         </article>
+        <article class="settings-card"><div class="settings-card-heading"><h3>Termos aceitos</h3><p>Consulte a versão dos termos registrada quando sua conta foi criada.</p></div><a class="settings-row" href="termos-privacidade.html" target="_blank" rel="noopener noreferrer"><span>Termos de Uso e Política de Privacidade</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><p class="settings-status" id="settings-terms-status">Carregando registro...</p></article>
       </section>
 
       <section class="settings-panel" data-settings-panel="notifications" hidden>
