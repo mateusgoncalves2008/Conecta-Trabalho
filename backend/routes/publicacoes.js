@@ -317,13 +317,13 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     if (!posts.rowCount) return res.json({ publicacoes: [] });
     const ids = posts.rows.map(post => post.id);
     const media = await pool.query(
-      'SELECT id,publicacao_id,tipo,mime_type,ordem FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id',
+      'SELECT id,publicacao_id,tipo,mime_type,ordem,legendas_status FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id',
       [ids]
     );
     const mediaByPost = new Map();
     for (const item of media.rows) {
       if (!mediaByPost.has(item.publicacao_id)) mediaByPost.set(item.publicacao_id, []);
-      mediaByPost.get(item.publicacao_id).push({ id: item.id, tipo: item.tipo, mimeType: item.mime_type, ordem: item.ordem, url: mediaUrl(item.id) });
+      mediaByPost.get(item.publicacao_id).push({ id: item.id, tipo: item.tipo, mimeType: item.mime_type, ordem: item.ordem, legendasStatus: item.legendas_status, legendasUrl: item.legendas_status === 'pronta' ? mediaUrl(item.id) + '/legendas' : null, url: mediaUrl(item.id) });
     }
     res.json({ publicacoes: posts.rows.map(post => ({
       id: post.id, descricao: post.descricao, criadaEm: post.criada_em,
@@ -344,6 +344,42 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     );
     const total = await pool.query('SELECT COUNT(*)::int AS total FROM publicacao_visualizacoes WHERE publicacao_id=$1', [id]);
     res.json({ sucesso: true, registrada: result.rowCount > 0, visualizacoes: Number(total.rows[0]?.total || 0) });
+  }));
+
+  const getCaptionMedia = async id => pool.query(
+    "SELECT m.legendas_status,m.legendas_vtt,u.tipo AS autor_tipo FROM publicacao_midias m JOIN publicacoes p ON p.id=m.publicacao_id JOIN usuarios u ON u.id=p.autor_id WHERE m.id=$1 AND m.tipo='video'",
+    [id]
+  );
+  const canReadCaptionMedia = (req, media) => {
+    if (!req.session.user && media.autor_tipo !== 'empresa') return false;
+    if (req.session.user && (!['candidato', 'empresa'].includes(req.session.user.tipo) ||
+      (req.session.user.tipo === 'empresa' && !req.session.user.emailVerificado))) return false;
+    return true;
+  };
+
+  router.get('/midia/:id/legendas-status', asyncRoute(async (req, res) => {
+    await schemaReady;
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(404).end();
+    const result = await getCaptionMedia(id);
+    if (!result.rowCount || !canReadCaptionMedia(req, result.rows[0])) return res.status(404).end();
+    res.json({
+      status: result.rows[0].legendas_status,
+      url: result.rows[0].legendas_status === 'pronta' ? mediaUrl(id) + '/legendas' : null
+    });
+  }));
+
+  router.get('/midia/:id/legendas', asyncRoute(async (req, res) => {
+    await schemaReady;
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(404).end();
+    const result = await getCaptionMedia(id);
+    if (!result.rowCount || !canReadCaptionMedia(req, result.rows[0]) || result.rows[0].legendas_status !== 'pronta' || !result.rows[0].legendas_vtt) {
+      return res.status(404).end();
+    }
+    res.type('text/vtt; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.send(result.rows[0].legendas_vtt);
   }));
 
   router.get('/midia/:id', asyncRoute(async (req, res) => {
@@ -410,7 +446,7 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     if (!rows.length) return res.json({ publicacoes: [], proximoCursor: null });
     const ids = rows.map(post => post.id);
     const [mediaResult, reactionResult, myReactionResult, mySavedResult] = await Promise.all([
-      pool.query('SELECT id,publicacao_id,tipo,mime_type,tamanho_bytes,duracao_segundos,ordem FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id', [ids]),
+      pool.query('SELECT id,publicacao_id,tipo,mime_type,tamanho_bytes,duracao_segundos,ordem,legendas_status FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id', [ids]),
       pool.query('SELECT publicacao_id,emoji,COUNT(*)::int AS total FROM publicacao_reacoes WHERE publicacao_id=ANY($1::bigint[]) GROUP BY publicacao_id,emoji ORDER BY emoji', [ids]),
       req.session.user ? pool.query('SELECT publicacao_id FROM publicacao_reacoes WHERE usuario_id=$1 AND publicacao_id=ANY($2::bigint[])', [req.session.user.id, ids]) : Promise.resolve({ rows: [] }),
       req.session.user ? pool.query('SELECT publicacao_id FROM publicacoes_salvas WHERE usuario_id=$1 AND publicacao_id=ANY($2::bigint[])', [req.session.user.id, ids]) : Promise.resolve({ rows: [] })
@@ -422,7 +458,7 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
         id: media.id, tipo: media.tipo, mimeType: media.mime_type,
         tamanhoBytes: Number(media.tamanho_bytes),
         duracaoSegundos: media.duracao_segundos ? Number(media.duracao_segundos) : null,
-        ordem: media.ordem, url: mediaUrl(media.id)
+        ordem: media.ordem, legendasStatus: media.legendas_status, legendasUrl: media.legendas_status === 'pronta' ? mediaUrl(media.id) + '/legendas' : null, url: mediaUrl(media.id)
       });
     }
     const reactionsByPost = new Map();
