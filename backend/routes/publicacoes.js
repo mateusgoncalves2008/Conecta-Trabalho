@@ -129,9 +129,9 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
       Number(segment.end) > Number(segment.start) && String(segment.text || '').trim()
     ).map(segment => {
       const text = String(segment.text).trim().replace(/-->/g, '—>').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return formatVttTime(segment.start) + ' --> ' + formatVttTime(segment.end) + '\\n' + text;
+      return formatVttTime(segment.start) + ' --> ' + formatVttTime(segment.end) + '\n' + text;
     });
-    return cues.length ? 'WEBVTT\\n\\n' + cues.join('\\n\\n') + '\\n' : '';
+    return cues.length ? 'WEBVTT\n\n' + cues.join('\n\n') + '\n' : '';
   };
 
   let captionWorkerRunning = false;
