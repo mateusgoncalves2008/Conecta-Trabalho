@@ -377,7 +377,7 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     if (!result.rowCount || !canReadCaptionMedia(req, result.rows[0]) || result.rows[0].legendas_status !== 'pronta' || !result.rows[0].legendas_vtt) {
       return res.status(404).end();
     }
-    res.type('text/vtt; charset=utf-8');
+    res.set('Content-Type', 'text/vtt; charset=utf-8');
     res.set('Cache-Control', 'public, max-age=3600');
     res.send(result.rows[0].legendas_vtt);
   }));
