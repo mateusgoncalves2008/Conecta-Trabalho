@@ -154,7 +154,15 @@ document.addEventListener('DOMContentLoaded', () => {
   phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
   phoneInput.addEventListener('input', () => { phoneInput.value = formatBrazilPhone(phoneInput.value); });
   const detectLocationButton = document.getElementById('detect-signup-location');
-  detectLocationButton?.addEventListener('click', () => detectAndFillCity(cityInput, detectLocationButton, document.getElementById('signup-location-feedback')));
+  detectLocationButton?.addEventListener('click', () => {
+    const locationConsent = document.getElementById('signup-location-consent');
+    const locationFeedback = document.getElementById('signup-location-feedback');
+    if (!locationConsent?.checked) {
+      locationFeedback.textContent = 'Marque a autorização de uso da localização nos Termos e Preferências antes de solicitar sua localização.';
+      return;
+    }
+    detectAndFillCity(cityInput, detectLocationButton, locationFeedback);
+  });
 
   cnpjInput.addEventListener('input', () => {
     const cursor = cnpjInput.selectionStart;
