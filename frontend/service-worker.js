@@ -1,4 +1,4 @@
-const CACHE_NAME = 'conectatrabalho-pwa-v24';
+const CACHE_NAME = 'conectatrabalho-pwa-v25';
 const APP_SHELL = [
   '/',
   '/pages/aplicativo.html',
