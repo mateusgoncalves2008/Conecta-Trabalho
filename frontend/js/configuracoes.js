@@ -26,6 +26,10 @@
     const nav = document.getElementById('settings-nav');
     const title = document.getElementById('settings-section-title');
     const description = document.getElementById('settings-section-description');
+    const locationConsent = document.getElementById('settings-location-consent');
+    const videoAudio = document.getElementById('settings-video-audio');
+    const preferencesStatus = document.getElementById('settings-preferences-status');
+    const termsStatus = document.getElementById('settings-terms-status');
 
     const activateTab = key => {
       if (!sections[key]) return;
@@ -88,6 +92,35 @@
       const session = await Conecta.api('/api/me');
       const user = session.usuario;
       if (!user) return window.location.href = '/pages/login.html';
+      const preferencesResult = await Conecta.api('/api/preferencias');
+      const preferences = preferencesResult.preferencias || {};
+      locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
+      videoAudio.checked = Boolean(preferences.videosComAudio);
+      locationConsent.disabled = false;
+      videoAudio.disabled = false;
+      preferencesStatus.textContent = 'Suas preferências estão salvas na sua conta.';
+      termsStatus.textContent = preferences.termosVersao
+        ? 'Versão aceita: ' + preferences.termosVersao + (preferences.termosAceitosEm ? ' · Data: ' + new Date(preferences.termosAceitosEm).toLocaleDateString('pt-BR') : '')
+        : 'Não há registro de aceite desta versão para esta conta.';
+      const savePreferences = async () => {
+        locationConsent.disabled = true;
+        videoAudio.disabled = true;
+        preferencesStatus.textContent = 'Salvando suas preferências...';
+        try {
+          const saved = await Conecta.api('/api/preferencias', { method: 'PUT', body: JSON.stringify({ compartilharLocalizacao: locationConsent.checked, videosComAudio: videoAudio.checked }) });
+          locationConsent.checked = Boolean(saved.preferencias.compartilharLocalizacao);
+          videoAudio.checked = Boolean(saved.preferencias.videosComAudio);
+          preferencesStatus.textContent = 'Preferências atualizadas com sucesso.';
+          window.dispatchEvent(new CustomEvent('conecta:preferences-change', { detail: saved.preferencias }));
+          Conecta.toast('Preferências de privacidade atualizadas.');
+        } catch (error) {
+          locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
+          videoAudio.checked = Boolean(preferences.videosComAudio);
+          preferencesStatus.textContent = error.message || 'Não foi possível salvar as preferências.';
+        } finally { locationConsent.disabled = false; videoAudio.disabled = false; }
+      };
+      locationConsent.addEventListener('change', savePreferences);
+      videoAudio.addEventListener('change', savePreferences);
       const isCompany = user.tipo === 'empresa';
       const name = isCompany ? (user.nomeEmpresa || user.nome) : user.nome;
       userName.textContent = name || 'Sua conta';
