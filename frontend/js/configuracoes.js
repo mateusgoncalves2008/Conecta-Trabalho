@@ -108,7 +108,11 @@
         preferencesStatus.textContent = 'Salvando suas preferências...';
         try {
           const saved = await Conecta.api('/api/preferencias', { method: 'PUT', body: JSON.stringify({ compartilharLocalizacao: locationConsent.checked, videosComAudio: videoAudio.checked }) });
+          const locationWasEnabled = preferences.compartilharLocalizacao === true;
           preferences = saved.preferencias;
+          if (!locationWasEnabled && preferences.compartilharLocalizacao === true) {
+            localStorage.removeItem('conecta-location-requested-v1');
+          }
           locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
           videoAudio.checked = Boolean(preferences.videosComAudio);
           preferencesStatus.textContent = 'Preferências atualizadas com sucesso.';
