@@ -68,6 +68,7 @@
     : null;
 
   let viewerVideoSession = null;
+  let feedAudioPreference = false;
 
   const videoPlaybackObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
@@ -81,8 +82,10 @@
             document.querySelectorAll('#publication-feed video').forEach(other => {
               if (other !== video) other.pause();
             });
-            video.muted = true;
-            const start = () => video.play().catch(() => {});
+            video.muted = !feedAudioPreference;
+            const start = () => video.play().catch(() => {
+              if (!video.muted) { video.muted = true; updateCustomVideoControls(video, video.closest('.publication-video-player')); }
+            });
             if (video.readyState >= 2) start();
             else video.addEventListener('canplay', start, { once: true });
           } else if (!entry.isIntersecting || entry.intersectionRatio < 0.25) {
@@ -359,6 +362,8 @@
       clearTimeout(timeout);
     }
     if (currentUser) {
+      try { const prefs = await api('/api/preferencias'); feedAudioPreference = prefs.preferencias?.videosComAudio === true; }
+      catch (_) { feedAudioPreference = false; }
       createEntry.hidden = false;
       composer.hidden = true;
       const accountName = currentUser.nomeEmpresa || currentUser.nome || currentUser.nome_empresa || 'Minha conta';
