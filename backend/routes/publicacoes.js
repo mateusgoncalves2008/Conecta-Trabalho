@@ -93,7 +93,12 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     'CREATE TABLE IF NOT EXISTS publicacoes (id BIGSERIAL PRIMARY KEY, autor_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, descricao TEXT NOT NULL DEFAULT \'\', criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW())',
     'CREATE INDEX IF NOT EXISTS idx_publicacoes_data ON publicacoes (criada_em DESC)',
     'CREATE INDEX IF NOT EXISTS idx_publicacoes_autor_data ON publicacoes (autor_id, criada_em DESC)',
-    'CREATE TABLE IF NOT EXISTS publicacao_midias (id BIGSERIAL PRIMARY KEY, publicacao_id BIGINT REFERENCES publicacoes(id) ON DELETE CASCADE, autor_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, storage_key TEXT NOT NULL UNIQUE, tipo VARCHAR(10) NOT NULL CHECK (tipo IN (\'image\',\'video\')), mime_type VARCHAR(40) NOT NULL, tamanho_bytes BIGINT NOT NULL CHECK (tamanho_bytes > 0), duracao_segundos NUMERIC(6,2), ordem SMALLINT NOT NULL DEFAULT 0, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW())',
+    'CREATE TABLE IF NOT EXISTS publicacao_midias (id BIGSERIAL PRIMARY KEY, publicacao_id BIGINT REFERENCES publicacoes(id) ON DELETE CASCADE, autor_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, storage_key TEXT NOT NULL UNIQUE, tipo VARCHAR(10) NOT NULL CHECK (tipo IN (\'image\',\'video\')), mime_type VARCHAR(40) NOT NULL, tamanho_bytes BIGINT NOT NULL CHECK (tamanho_bytes > 0), duracao_segundos NUMERIC(6,2), ordem SMALLINT NOT NULL DEFAULT 0, legendas_status VARCHAR(20) NOT NULL DEFAULT \'nao_solicitada\', legendas_vtt TEXT, legendas_erro TEXT, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW())',
+    'ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_status VARCHAR(20) NOT NULL DEFAULT \'nao_solicitada\'',
+    'ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_vtt TEXT',
+    'ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_erro TEXT',
+    'CREATE TABLE IF NOT EXISTS publicacao_legendas_jobs (id BIGSERIAL PRIMARY KEY, midia_id BIGINT NOT NULL UNIQUE REFERENCES publicacao_midias(id) ON DELETE CASCADE, status VARCHAR(20) NOT NULL DEFAULT \'pendente\' CHECK (status IN (\'pendente\',\'processando\',\'concluida\',\'erro\')), tentativas SMALLINT NOT NULL DEFAULT 0, disponivel_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), iniciado_em TIMESTAMPTZ, erro TEXT, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW())',
+    'CREATE INDEX IF NOT EXISTS idx_publicacao_legendas_jobs_fila ON publicacao_legendas_jobs (status, disponivel_em, id)',
     'CREATE INDEX IF NOT EXISTS idx_publicacao_midias_post ON publicacao_midias (publicacao_id, ordem)',
     'CREATE INDEX IF NOT EXISTS idx_publicacao_midias_staging ON publicacao_midias (autor_id, criada_em) WHERE publicacao_id IS NULL',
     'CREATE TABLE IF NOT EXISTS publicacao_reacoes (publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE, usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, emoji VARCHAR(16) NOT NULL, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (publicacao_id, usuario_id))',
@@ -107,6 +112,141 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     'CREATE INDEX IF NOT EXISTS idx_publicacoes_salvas_usuario_data ON publicacoes_salvas (usuario_id, salva_em DESC)'
   ].join(';'));
   const schemaReady = profileSchemaReady ? Promise.all([profileSchemaReady, publicationSchemaReady]) : publicationSchemaReady;
+
+  const formatVttTime = seconds => {
+    const totalMs = Math.max(0, Math.round(Number(seconds || 0) * 1000));
+    const hours = Math.floor(totalMs / 3600000);
+    const minutes = Math.floor((totalMs % 3600000) / 60000);
+    const secs = Math.floor((totalMs % 60000) / 1000);
+    const millis = totalMs % 1000;
+    return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' +
+      String(secs).padStart(2, '0') + '.' + String(millis).padStart(3, '0');
+  };
+
+  const buildWebVtt = segments => {
+    const cues = (Array.isArray(segments) ? segments : []).filter(segment =>
+      Number.isFinite(Number(segment.start)) && Number.isFinite(Number(segment.end)) &&
+      Number(segment.end) > Number(segment.start) && String(segment.text || '').trim()
+    ).map(segment => {
+      const text = String(segment.text).trim().replace(/-->/g, '—>').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return formatVttTime(segment.start) + ' --> ' + formatVttTime(segment.end) + '\\n' + text;
+    });
+    return cues.length ? 'WEBVTT\\n\\n' + cues.join('\\n\\n') + '\\n' : '';
+  };
+
+  let captionWorkerRunning = false;
+  const processCaptionJob = async () => {
+    if (captionWorkerRunning || !process.env.OPENAI_API_KEY || !s3) return;
+    captionWorkerRunning = true;
+    let tempDir = null;
+    let job = null;
+    try {
+      await schemaReady;
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(
+          "UPDATE publicacao_legendas_jobs SET status='pendente', iniciado_em=NULL, disponivel_em=NOW(), atualizada_em=NOW() WHERE status='processando' AND iniciado_em < NOW() - INTERVAL '10 minutes'"
+        );
+        const claimed = await client.query(
+          "SELECT id,midia_id,tentativas FROM publicacao_legendas_jobs WHERE status='pendente' AND disponivel_em<=NOW() AND tentativas<3 ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1"
+        );
+        if (claimed.rowCount) {
+          job = claimed.rows[0];
+          await client.query(
+            "UPDATE publicacao_legendas_jobs SET status='processando',tentativas=tentativas+1,iniciado_em=NOW(),atualizada_em=NOW() WHERE id=$1",
+            [job.id]
+          );
+          await client.query("UPDATE publicacao_midias SET legendas_status='processando',legendas_erro=NULL WHERE id=$1", [job.midia_id]);
+        }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+      if (!job) return;
+
+      const mediaResult = await pool.query(
+        "SELECT id,storage_key,duracao_segundos FROM publicacao_midias WHERE id=$1 AND tipo='video'",
+        [job.midia_id]
+      );
+      if (!mediaResult.rowCount) throw new Error('O vídeo não foi encontrado para gerar legendas.');
+      tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'conecta-legendas-'));
+      const videoPath = path.join(tempDir, 'video.mp4');
+      const audioPath = path.join(tempDir, 'audio.mp3');
+      const stored = await s3.send(new GetObjectCommand({ Bucket: storageBucket, Key: mediaResult.rows[0].storage_key }));
+      if (!stored.Body) throw new Error('Não foi possível baixar o vídeo do armazenamento.');
+      await pipeline(stored.Body, fs.createWriteStream(videoPath, { flags: 'wx' }));
+      try {
+        await runFfmpeg([
+          '-hide_banner','-loglevel','error','-y','-i',videoPath,'-map','0:a:0',
+          '-vn','-ac','1','-ar','16000','-b:a','48k','-f','mp3',audioPath
+        ], 60000);
+      } catch (error) {
+        if (/matches no streams|does not contain any stream|does not contain any audio/i.test(String(error.ffmpegDetails || error.message))) {
+          await pool.query("UPDATE publicacao_midias SET legendas_status='sem_fala',legendas_vtt=NULL,legendas_erro=NULL WHERE id=$1", [job.midia_id]);
+          await pool.query("UPDATE publicacao_legendas_jobs SET status='concluida',erro=NULL,atualizada_em=NOW() WHERE id=$1", [job.id]);
+          return;
+        }
+        throw error;
+      }
+      const audio = await fs.promises.readFile(audioPath);
+      if (!audio.length) {
+        await pool.query("UPDATE publicacao_midias SET legendas_status='sem_fala',legendas_vtt=NULL WHERE id=$1", [job.midia_id]);
+        await pool.query("UPDATE publicacao_legendas_jobs SET status='concluida',atualizada_em=NOW() WHERE id=$1", [job.id]);
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', new Blob([audio], { type: 'audio/mpeg' }), 'audio.mp3');
+      formData.append('model', 'gpt-transcribe');
+      formData.append('response_format', 'verbose_json');
+      formData.append('timestamp_granularities[]', 'segment');
+      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY },
+        body: formData,
+        signal: AbortSignal.timeout(120000)
+      });
+      if (!response.ok) {
+        const details = await response.text();
+        throw new Error('Serviço de legendas retornou HTTP ' + response.status + ': ' + details.slice(0, 500));
+      }
+      const transcript = await response.json();
+      const vtt = buildWebVtt(transcript.segments);
+      if (!vtt) {
+        await pool.query("UPDATE publicacao_midias SET legendas_status='sem_fala',legendas_vtt=NULL,legendas_erro=NULL WHERE id=$1", [job.midia_id]);
+        await pool.query("UPDATE publicacao_legendas_jobs SET status='concluida',atualizada_em=NOW() WHERE id=$1", [job.id]);
+        return;
+      }
+      await pool.query(
+        "UPDATE publicacao_midias SET legendas_status='pronta',legendas_vtt=$1,legendas_erro=NULL WHERE id=$2",
+        [vtt, job.midia_id]
+      );
+      await pool.query("UPDATE publicacao_legendas_jobs SET status='concluida',erro=NULL,atualizada_em=NOW() WHERE id=$1", [job.id]);
+    } catch (error) {
+      console.error('Falha ao gerar legendas automáticas:', error.message);
+      if (job) {
+        const attempts = Number(job.tentativas || 0) + 1;
+        const final = attempts >= 3;
+        await pool.query(
+          "UPDATE publicacao_legendas_jobs SET status=$1,disponivel_em=NOW()+INTERVAL '30 seconds',iniciado_em=NULL,erro=$2,atualizada_em=NOW() WHERE id=$3",
+          [final ? 'erro' : 'pendente', String(error.message).slice(0, 1000), job.id]
+        ).catch(() => {});
+        if (final) await pool.query(
+          "UPDATE publicacao_midias SET legendas_status='erro',legendas_erro=$1 WHERE id=$2",
+          [String(error.message).slice(0, 500), job.midia_id]
+        ).catch(() => {});
+      }
+    } finally {
+      if (tempDir) await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+      captionWorkerRunning = false;
+    }
+  };
+  const captionWorkerTimer = setInterval(() => { void processCaptionJob(); }, 5000);
+  captionWorkerTimer.unref?.();
+  void schemaReady.then(() => processCaptionJob()).catch(error => console.error('Não foi possível iniciar a fila de legendas:', error.message));
   const member = (req, res, next) => {
     const user = req.session.user;
     if (!user) return res.status(401).json({ erro: 'Faça login para continuar.' });
@@ -508,6 +648,14 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
       await client.query(
         'UPDATE publicacao_midias SET publicacao_id=$1,ordem=ordered.ordem_numero FROM (SELECT id,(ROW_NUMBER() OVER (ORDER BY array_position($2::bigint[],id))-1)::smallint AS ordem_numero FROM publicacao_midias WHERE id=ANY($2::bigint[])) ordered WHERE publicacao_midias.id=ordered.id',
         [post.id, mediaIds]
+      );
+      await client.query(
+        "INSERT INTO publicacao_legendas_jobs (midia_id) SELECT id FROM publicacao_midias WHERE id=ANY($1::bigint[]) AND tipo='video' ON CONFLICT (midia_id) DO NOTHING",
+        [mediaIds]
+      );
+      await client.query(
+        "UPDATE publicacao_midias SET legendas_status='pendente' WHERE id=ANY($1::bigint[]) AND tipo='video' AND legendas_status='nao_solicitada'",
+        [mediaIds]
       );
       await client.query('COMMIT');
     } catch (error) {
