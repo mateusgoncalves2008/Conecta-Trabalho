@@ -739,3 +739,26 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 .publication-video-player:fullscreen>video{width:100%;height:100%;object-fit:contain}
 .publication-video-player:fullscreen .publication-video-controls{opacity:1;visibility:visible}
 @media(max-width:520px){.publication-video-controls{gap:5px;padding:13px 7px 7px}.publication-video-controls button{min-width:22px;width:22px}.publication-video-time{font-size:9px;min-width:27px}.publication-video-speed-label select{max-width:38px;font-size:10px}}
+
+
+/* Controle de volume vertical expansível, no estilo da referência enviada. */
+.publication-video-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:50px;padding:17px 12px 9px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.84))}
+.publication-video-controls .publication-video-progress{position:static;flex:1 1 auto;min-width:35px;width:auto;height:4px;margin:0}
+.publication-video-time{font-size:11px;order:1}
+.publication-video-progress{order:2}
+.publication-video-speed-label{order:3;margin-left:0}
+.publication-video-caption{order:4}
+.publication-video-volume{position:relative;order:5;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.publication-video-controls .publication-video-sound{position:static!important;width:30px!important;height:30px!important;min-width:30px!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;font-size:16px!important}
+.publication-video-volume-popover{position:absolute;bottom:39px;left:50%;z-index:8;display:flex;align-items:center;justify-content:center;width:42px;height:112px;padding:10px 0;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(15,17,20,.96);box-shadow:0 5px 20px rgba(0,0,0,.35);transform:translateX(-50%)}
+.publication-video-volume-popover[hidden]{display:none}
+.publication-video-volume-popover input{width:86px;height:4px;margin:0;accent-color:#fff;cursor:pointer;writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;-webkit-appearance:slider-vertical}
+.publication-video-fullscreen{order:6}
+.publication-video-caption{font-weight:700;font-size:11px}
+.publication-video-controls button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){
+ .publication-video-controls{gap:4px;padding-left:6px;padding-right:6px}
+ .publication-video-time{font-size:9px}
+ .publication-video-speed-label select{max-width:48px;padding:4px 2px}
+ .publication-video-volume-popover{height:104px}
+}
