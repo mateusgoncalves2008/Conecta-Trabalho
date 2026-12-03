@@ -235,7 +235,15 @@
       const nextVolume = Math.max(0, Math.min(1, Number(control.value)));
       video.volume = nextVolume;
       video.muted = nextVolume === 0;
-      if (nextVolume > 0) void enableAccountAudioPreference();
+      if (nextVolume > 0) {
+        // Remove também o estado muted inicial do elemento, para o áudio
+        // voltar imediatamente após o usuário mover o controle.
+        video.defaultMuted = false;
+        video.removeAttribute('muted');
+        video.muted = false;
+        void enableAccountAudioPreference();
+      }
+      updateCustomVideoControls(video, player);
       updateCustomVideoControls(video, player);
       event.stopPropagation();
       return true;
