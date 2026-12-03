@@ -96,6 +96,8 @@
     if (!video || !player) return;
     const play = player.querySelector('[data-video-action="toggle"]');
     const icon = play?.querySelector('i');
+    const sound = player.querySelector('[data-video-action="mute"]');
+    const soundIcon = sound?.querySelector('i');
     const seek = player.querySelector('[data-video-seek]');
     const time = player.querySelector('[data-video-time]');
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -106,6 +108,9 @@
     };
     if (icon) icon.className = 'fa-solid ' + (video.paused || video.ended ? 'fa-play' : 'fa-pause');
     if (play) play.setAttribute('aria-label', video.paused || video.ended ? 'Reproduzir vídeo' : 'Pausar vídeo');
+    if (soundIcon) soundIcon.className = 'fa-solid ' + (video.muted ? 'fa-volume-xmark' : 'fa-volume-high');
+    if (sound) sound.setAttribute('aria-label', video.muted ? 'Ativar áudio' : 'Silenciar vídeo');
+    player.classList.toggle('is-muted', video.muted);
     player.classList.toggle('is-playing', !video.paused && !video.ended);
     if (seek) {
       seek.value = String(duration ? Math.round((current / duration) * 1000) : 0);
@@ -127,6 +132,14 @@
       event.stopPropagation();
       if (video.paused) video.play().catch(() => {});
       else video.pause();
+      return true;
+    }
+    if (control.matches('[data-video-action="mute"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      video.muted = !video.muted;
+      updateCustomVideoControls(video, player);
+      if (!video.paused) video.play().catch(() => {});
       return true;
     }
     if (control.matches('[data-video-action="forward"]')) {
@@ -378,6 +391,7 @@
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado"></video>' +
           '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
             '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
+            '<button type="button" class="publication-video-sound" data-video-action="mute" aria-label="Ativar áudio"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>' +
             '<button type="button" class="publication-video-forward" data-video-action="forward" aria-label="Avançar 10 segundos"><i class="fa-solid fa-forward-step" aria-hidden="true"></i><span>10s</span></button>' +
             '<span class="publication-video-time" data-video-time>0:00 / 0:00</span>' +
             '<label class="publication-video-speed-label"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><select data-video-speed aria-label="Velocidade de reprodução"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>' +
