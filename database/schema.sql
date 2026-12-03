@@ -154,8 +154,26 @@ CREATE TABLE IF NOT EXISTS publicacao_midias (
   tamanho_bytes BIGINT NOT NULL CHECK (tamanho_bytes > 0),
   duracao_segundos NUMERIC(6,2),
   ordem SMALLINT NOT NULL DEFAULT 0,
+  legendas_status VARCHAR(20) NOT NULL DEFAULT 'nao_solicitada',
+  legendas_vtt TEXT,
+  legendas_erro TEXT,
   criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_status VARCHAR(20) NOT NULL DEFAULT 'nao_solicitada';
+ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_vtt TEXT;
+ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_erro TEXT;
+CREATE TABLE IF NOT EXISTS publicacao_legendas_jobs (
+  id BIGSERIAL PRIMARY KEY,
+  midia_id BIGINT NOT NULL UNIQUE REFERENCES publicacao_midias(id) ON DELETE CASCADE,
+  status VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','processando','concluida','erro')),
+  tentativas SMALLINT NOT NULL DEFAULT 0,
+  disponivel_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  iniciado_em TIMESTAMPTZ,
+  erro TEXT,
+  criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_publicacao_legendas_jobs_fila ON publicacao_legendas_jobs (status, disponivel_em, id);
 CREATE INDEX IF NOT EXISTS idx_publicacao_midias_post ON publicacao_midias (publicacao_id, ordem);
 CREATE INDEX IF NOT EXISTS idx_publicacao_midias_staging ON publicacao_midias (autor_id, criada_em) WHERE publicacao_id IS NULL;
 
