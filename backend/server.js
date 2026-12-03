@@ -336,6 +336,11 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
 
 app.put('/api/localizacao', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
+  const permission = await pool.query('SELECT compartilhar_localizacao FROM usuarios WHERE id=$1', [req.session.user.id]);
+  if (!permission.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
+  if (permission.rows[0].compartilhar_localizacao !== true) {
+    return res.status(403).json({ erro: 'Ative a autorização de localização nas configurações da sua conta antes de salvar sua localização.' });
+  }
   const cidade = clean(req.body.cidade, 100);
   const estado = clean(req.body.estado, 100);
   if (cidade.length < 2 || estado.length < 2) {
