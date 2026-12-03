@@ -553,7 +553,7 @@
           (item.legendasUrl ? 'data-captions-url="' + escapeHTML(item.legendasUrl) + '" ' : '') +
           (prioritize ? 'fetchpriority="high" ' : '') +
           'data-lazy-src="' + escapeHTML(item.url) + '" aria-label="Vídeo publicado">' +
-          (item.legendasStatus === 'pronta' && item.legendasUrl ? '<track kind="captions" srclang="und" label="Legendas automáticas" src="' + escapeHTML(item.legendasUrl) + '">' : '') +
+          (item.legendasStatus === 'pronta' && item.legendasUrl ? '<track data-auto-captions="true" kind="captions" srclang="und" label="Legendas automáticas" src="' + escapeHTML(item.legendasUrl) + '">' : '') +
           '</video>' +
           '<div class="publication-video-controls" aria-label="Controles do vídeo">' +
             '<button type="button" class="publication-video-play" data-video-action="toggle" aria-label="Reproduzir vídeo"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
