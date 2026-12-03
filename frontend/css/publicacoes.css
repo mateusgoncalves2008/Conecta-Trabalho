@@ -718,3 +718,24 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 @media(hover:none){.publication-video-controls{opacity:1;visibility:visible}}
 @media(max-width:520px){.publication-video-controls{gap:5px;padding-left:8px;padding-right:8px}.publication-video-time{font-size:9px}.publication-video-speed-label select{max-width:54px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.publication-video-controls,.publication-video-controls button,.publication-video-progress{transition:none}}
+
+
+/* Controles compactos do player, no padrão da referência enviada. */
+.publication-video-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:9px;min-height:48px;padding:15px 12px 8px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
+.publication-video-controls button{min-width:25px;width:25px;height:28px;padding:0;border-radius:5px}
+.publication-video-play{font-size:16px}
+.publication-video-progress{position:static;flex:1 1 auto;width:auto;min-width:28px;height:3px;margin:0;background:linear-gradient(to right,#f4f4f4 0 var(--video-progress,0%),rgba(255,255,255,.32) var(--video-progress,0%) 100%);touch-action:pan-y}
+.publication-video-progress:hover,.publication-video-progress:focus-visible{height:4px}
+.publication-video-progress::-webkit-slider-thumb{width:9px;height:9px;background:#f5f5f5;box-shadow:none;opacity:1}
+.publication-video-progress::-moz-range-thumb{width:9px;height:9px;background:#f5f5f5;box-shadow:none;opacity:1}
+.publication-video-time{font-size:11px;min-width:31px}
+.publication-video-speed-label{margin-left:0}
+.publication-video-speed-label select{max-width:43px;padding:3px 1px;border:0;background:transparent;color:#fff;font-size:11px}
+.publication-video-caption{font-size:12px;font-weight:700;letter-spacing:.2px}
+.publication-video-controls button:disabled{opacity:.45;cursor:not-allowed}
+.publication-video-controls button:disabled:hover{background:transparent;transform:none}
+.publication-video-fullscreen{font-size:15px}
+.publication-video-player:fullscreen{width:100vw;height:100vh;background:#000}
+.publication-video-player:fullscreen>video{width:100%;height:100%;object-fit:contain}
+.publication-video-player:fullscreen .publication-video-controls{opacity:1;visibility:visible}
+@media(max-width:520px){.publication-video-controls{gap:5px;padding:13px 7px 7px}.publication-video-controls button{min-width:22px;width:22px}.publication-video-time{font-size:9px;min-width:27px}.publication-video-speed-label select{max-width:38px;font-size:10px}}
