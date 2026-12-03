@@ -762,3 +762,73 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
  .publication-video-speed-label select{max-width:48px;padding:4px 2px}
  .publication-video-volume-popover{height:104px}
 }
+
+
+/* Volume vertical no estilo da referência em vídeo: cápsula escura e trilha preenchida. */
+.publication-video-volume-popover{
+  width:42px;
+  height:146px;
+  padding:13px 0;
+  border:0;
+  border-radius:24px;
+  background:rgba(39,36,34,.97);
+  box-shadow:0 5px 18px rgba(0,0,0,.32);
+}
+.publication-video-volume-popover input{
+  display:block;
+  width:4px;
+  height:116px;
+  padding:0;
+  border:0;
+  border-radius:99px;
+  outline:0;
+  background:linear-gradient(to top,#f4f4f4 0 var(--volume-level,0%),rgba(255,255,255,.24) var(--volume-level,0%) 100%);
+  cursor:pointer;
+  writing-mode:vertical-lr;
+  direction:rtl;
+  appearance:none;
+  -webkit-appearance:none;
+  accent-color:transparent;
+}
+.publication-video-volume-popover input::-webkit-slider-runnable-track{
+  width:4px;
+  height:100%;
+  border:0;
+  border-radius:99px;
+  background:transparent;
+}
+.publication-video-volume-popover input::-webkit-slider-thumb{
+  width:14px;
+  height:14px;
+  margin:0;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.publication-video-volume-popover input::-moz-range-track{
+  width:4px;
+  height:100%;
+  border:0;
+  border-radius:99px;
+  background:transparent;
+}
+.publication-video-volume-popover input::-moz-range-progress{
+  width:4px;
+  border-radius:99px;
+  background:transparent;
+}
+.publication-video-volume-popover input::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);
+}
+@media(max-width:520px){
+  .publication-video-volume-popover{height:146px;padding:13px 0}
+  .publication-video-volume-popover input{height:116px}
+}
