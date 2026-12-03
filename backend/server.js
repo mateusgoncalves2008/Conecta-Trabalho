@@ -518,6 +518,7 @@ app.get('/api/empresa/consultar-cnpj/:cnpj', limitCnpj, asyncRoute(async (req, r
 }));
 
 app.post('/api/cadastro/empresa/solicitar-codigo', limitCompanySignup, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
   const nome = clean(req.body.nome, 120);
   const email = normalizeEmail(req.body.email);
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
@@ -586,6 +587,7 @@ app.post('/api/cadastro/empresa/solicitar-codigo', limitCompanySignup, asyncRout
 }));
 
 app.post('/api/cadastro/empresa/confirmar-codigo', limitCompanySignup, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
   const email = normalizeEmail(req.body.email);
   const codigo = clean(req.body.codigo, 6);
   if (!validEmail(email) || !/^\d{6}$/.test(codigo)) {
@@ -654,6 +656,7 @@ app.post('/api/cadastro/empresa/confirmar-codigo', limitCompanySignup, asyncRout
 }));
 
 app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
   const nome = clean(req.body.nome, 120);
   const email = normalizeEmail(req.body.email);
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
