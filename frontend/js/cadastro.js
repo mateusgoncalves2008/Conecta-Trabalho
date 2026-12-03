@@ -215,6 +215,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isCompany && !companyCodeSent) {
         if (!cnpjTestMode && !cnpjValidated) throw new Error('Consulte e valide o CNPJ antes de continuar.');
         const values = Object.fromEntries(new FormData(form));
+        values.termosAceitos = document.getElementById('signup-terms').checked;
+        values.termosVersao = '2026-12-03';
+        values.compartilharLocalizacao = document.getElementById('signup-location-consent').checked;
+        values.videosComAudio = document.getElementById('signup-audio-consent').checked;
         values.email = normalizeEmail(values.email);
         if (values.senha !== values.confirmarSenha) throw new Error('As senhas não são iguais.');
         if (values.senha.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
@@ -265,6 +269,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const values = Object.fromEntries(new FormData(form));
+      values.termosAceitos = document.getElementById('signup-terms').checked;
+      values.termosVersao = '2026-12-03';
+      values.compartilharLocalizacao = document.getElementById('signup-location-consent').checked;
+      values.videosComAudio = document.getElementById('signup-audio-consent').checked;
       values.email = normalizeEmail(values.email);
       values.telefone = values.telefone ? normalizeBrazilPhone(values.telefone) : '';
       if (values.senha !== values.confirmarSenha) {
