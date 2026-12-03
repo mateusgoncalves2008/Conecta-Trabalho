@@ -99,6 +99,8 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     'ALTER TABLE publicacao_midias ADD COLUMN IF NOT EXISTS legendas_erro TEXT',
     'CREATE TABLE IF NOT EXISTS publicacao_legendas_jobs (id BIGSERIAL PRIMARY KEY, midia_id BIGINT NOT NULL UNIQUE REFERENCES publicacao_midias(id) ON DELETE CASCADE, status VARCHAR(20) NOT NULL DEFAULT \'pendente\' CHECK (status IN (\'pendente\',\'processando\',\'concluida\',\'erro\')), tentativas SMALLINT NOT NULL DEFAULT 0, disponivel_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), iniciado_em TIMESTAMPTZ, erro TEXT, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW())',
     'CREATE INDEX IF NOT EXISTS idx_publicacao_legendas_jobs_fila ON publicacao_legendas_jobs (status, disponivel_em, id)',
+    "UPDATE publicacao_midias SET legendas_status='pendente' WHERE tipo='video' AND publicacao_id IS NOT NULL AND legendas_status='nao_solicitada'",
+    "INSERT INTO publicacao_legendas_jobs (midia_id) SELECT id FROM publicacao_midias WHERE tipo='video' AND publicacao_id IS NOT NULL AND legendas_status='pendente' ON CONFLICT (midia_id) DO NOTHING",
     'CREATE INDEX IF NOT EXISTS idx_publicacao_midias_post ON publicacao_midias (publicacao_id, ordem)',
     'CREATE INDEX IF NOT EXISTS idx_publicacao_midias_staging ON publicacao_midias (autor_id, criada_em) WHERE publicacao_id IS NULL',
     'CREATE TABLE IF NOT EXISTS publicacao_reacoes (publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE, usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, emoji VARCHAR(16) NOT NULL, criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (publicacao_id, usuario_id))',
