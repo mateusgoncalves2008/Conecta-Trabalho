@@ -84,7 +84,11 @@
             });
             video.muted = !feedAudioPreference;
             const start = () => video.play().catch(() => {
-              if (!video.muted) { video.muted = true; updateCustomVideoControls(video, video.closest('.publication-video-player')); }
+              if (!video.muted) {
+                video.muted = true;
+                updateCustomVideoControls(video, video.closest('.publication-video-player'));
+                video.play().catch(error => console.warn('A reprodução automática foi bloqueada pelo navegador:', error));
+              }
             });
             if (video.readyState >= 2) start();
             else video.addEventListener('canplay', start, { once: true });
