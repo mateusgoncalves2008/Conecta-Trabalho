@@ -1268,3 +1268,47 @@ html[data-theme="dark"] .job-intro-close{border-color:#40536a;color:#b8c6d6}
 #candidate-academic-form footer{display:flex;justify-content:flex-end;gap:10px}
 body.candidate-academic-open{overflow:hidden}
 @media(max-width:600px){.candidate-academic-section{padding:22px 18px}.candidate-academic-section .section-heading h2{font-size:21px}.candidate-academic-section .section-heading p{font-size:13px}.candidate-academic-item{align-items:flex-start}.candidate-academic-icon{width:48px;height:48px;flex-basis:48px;font-size:18px}.candidate-academic-copy h3{font-size:14px}.candidate-academic-copy p,.candidate-academic-copy span{font-size:12px}.candidate-academic-actions{opacity:1}.candidate-academic-years{grid-template-columns:1fr}.candidate-academic-dialog{padding:20px}}
+
+
+/* Modal de formação acadêmica */
+.candidate-academic-dialog{width:min(720px,100%);max-height:92vh;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:10px}
+.candidate-academic-modal-header{flex:none;margin:0;padding:16px 22px;border-bottom:1px solid #e5e7eb;align-items:center}
+.candidate-academic-modal-header h2{margin:0;color:#242a31;font-size:19px;font-weight:650}
+.candidate-academic-modal-header>button{border:0;background:transparent;font-size:22px}
+#candidate-academic-form{min-height:0;overflow:auto;display:grid;gap:18px;padding:20px 22px 0}
+.candidate-academic-notify{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px;background:#edf5f8;border-radius:4px}
+.candidate-academic-notify strong{display:block;color:#263744;font-size:13px}
+.candidate-academic-notify p{margin:6px 0 0;color:#61717d;font-size:11px;line-height:1.5;max-width:520px}
+.candidate-academic-switch{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11px;color:#52616c}
+.candidate-academic-switch input{position:absolute;opacity:0}
+.candidate-academic-switch span{width:38px;height:22px;border-radius:20px;background:#9aa5ad;position:relative;cursor:pointer}
+.candidate-academic-switch span:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .18s}
+.candidate-academic-switch input:checked+span{background:#16845e}
+.candidate-academic-switch input:checked+span:after{transform:translateX(16px)}
+.candidate-academic-required-note{margin:-5px 0 0;color:#7b858d;font-size:11px}
+.candidate-academic-field{display:grid;gap:6px;color:#39434c;font-size:12px;font-weight:600}
+.candidate-academic-field input,.candidate-academic-field textarea,.candidate-academic-date-grid select{width:100%;min-height:39px;padding:8px 10px;border:1px solid #aeb6bd;border-radius:3px;background:#fff;color:#28323a;font:inherit;font-size:13px;font-weight:400}
+.candidate-academic-field textarea{resize:vertical;min-height:68px}
+.candidate-academic-date-group{display:grid;gap:8px}
+.candidate-academic-date-group>strong{font-size:12px;color:#39434c;font-weight:600}
+.candidate-academic-date-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.candidate-academic-date-grid label{display:grid;gap:5px;color:#59636c;font-size:11px}
+.candidate-academic-current{display:flex;align-items:center;gap:8px;color:#58636c;font-size:11px}
+.candidate-academic-current input{accent-color:#0b8060}
+.candidate-academic-counter{justify-self:end;margin-top:-4px;color:#a0a7ad;font-size:10px}
+.candidate-academic-extra{display:grid;gap:8px}
+.candidate-academic-extra h3{margin:0;color:#323b43;font-size:16px}
+.candidate-academic-extra p{margin:0;color:#5f6a73;font-size:11px;line-height:1.5}
+.candidate-academic-outline-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:5px 11px;border:1px solid #4384b5;border-radius:20px;background:#fff;color:#276f9f;font-size:12px;font-weight:600;cursor:pointer}
+.candidate-academic-outline-button:disabled{opacity:.45;cursor:not-allowed}
+.candidate-academic-skills,.candidate-academic-media-list{display:grid;gap:7px}
+.candidate-academic-skill-row,.candidate-academic-media-item{display:flex;align-items:center;gap:8px}
+.candidate-academic-skill-row input{flex:1;min-width:0;min-height:36px;padding:7px 10px;border:1px solid #c6cdd3;border-radius:4px}
+.candidate-academic-skill-row button,.candidate-academic-media-item button{border:0;background:transparent;color:#a33d3d;cursor:pointer}
+.candidate-academic-media-item{justify-content:space-between;padding:8px 10px;border:1px solid #e0e5e9;border-radius:5px;color:#48545d;font-size:12px;overflow-wrap:anywhere}
+.candidate-academic-media-link{margin-top:6px}
+.candidate-academic-media-link .candidate-academic-outline-button{margin-top:0}
+.candidate-academic-feedback{margin:0;color:#b42318;font-size:12px;min-height:16px}
+.candidate-academic-modal-footer{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 22px;border-top:1px solid #e2e5e8;background:#fff;margin:0 -22px}
+.candidate-academic-modal-footer .button{min-width:92px}
+@media(max-width:600px){.candidate-academic-modal{padding:8px}.candidate-academic-dialog{max-height:96vh}.candidate-academic-modal-header{padding:14px 16px}#candidate-academic-form{padding:15px 16px 0}.candidate-academic-date-grid{gap:8px}.candidate-academic-modal-footer{padding:10px 16px;margin:0 -16px}.candidate-academic-notify{align-items:flex-start;flex-direction:column}.candidate-academic-switch{align-self:flex-end}}
