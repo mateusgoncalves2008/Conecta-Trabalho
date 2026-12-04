@@ -1312,3 +1312,14 @@ body.candidate-academic-open{overflow:hidden}
 .candidate-academic-modal-footer{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 22px;border-top:1px solid #e2e5e8;background:#fff;margin:0 -22px}
 .candidate-academic-modal-footer .button{min-width:92px}
 @media(max-width:600px){.candidate-academic-modal{padding:8px}.candidate-academic-dialog{max-height:96vh}.candidate-academic-modal-header{padding:14px 16px}#candidate-academic-form{padding:15px 16px 0}.candidate-academic-date-grid{gap:8px}.candidate-academic-modal-footer{padding:10px 16px;margin:0 -16px}.candidate-academic-notify{align-items:flex-start;flex-direction:column}.candidate-academic-switch{align-self:flex-end}}
+
+
+/* Espaçamento compacto entre os cartões do perfil do candidato */
+.candidate-profile-main-column > .candidate-profile-card,
+.candidate-profile-side > .candidate-profile-card {
+  margin-top: 0;
+}
+.candidate-profile-main-column,
+.candidate-profile-side {
+  gap: 8px;
+}
