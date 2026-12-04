@@ -959,7 +959,8 @@ const academicPayload = async (req, previousMedia = []) => {
 app.get('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req,res)=>{
   await profileSchemaReady;
   const result=await pool.query('SELECT * FROM formacoes_academicas WHERE candidato_id=$1 ORDER BY ano_inicio DESC,mes_inicio DESC,criada_em DESC',[req.session.user.id]);
-  res.json({formacoes:result.rows});
+  const formacoes=result.rows.map(row=>({...row,midias:(row.midias||[]).map((item,index)=>({...item,download_url:item.storage_key?'/api/perfil/formacoes-academicas/'+row.id+'/midia/'+index:null}))}));
+  res.json({formacoes});
 }));
 app.post('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async(req,res)=>{
   await profileSchemaReady;
