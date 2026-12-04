@@ -380,13 +380,13 @@
       return;
     }
     list.innerHTML = candidateAcademicItems.map(item => {
-      const period = item.ano_fim ? item.ano_inicio + ' - ' + item.ano_fim : item.ano_inicio + ' - o momento';
-      const durationEnd = item.ano_fim || new Date().getFullYear();
-      const duration = Math.max(1, durationEnd - Number(item.ano_inicio) + 1);
-      const durationLabel = duration + (duration === 1 ? ' ano' : ' anos');
+      const monthNames = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+      const start = (item.mes_inicio ? monthNames[Number(item.mes_inicio)] + ' ' : '') + item.ano_inicio;
+      const finish = item.em_andamento ? 'o momento' : ((item.mes_fim ? monthNames[Number(item.mes_fim)] + ' ' : '') + (item.ano_fim || ''));
+      const course = [item.diploma, item.area_estudo].filter(Boolean).join(' · ');
       return '<article class="candidate-academic-item" data-academic-id="' + Number(item.id) + '">' +
         '<span class="candidate-academic-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>' +
-        '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(item.curso) + '</p><span>' + escapeHTML(period) + ' · ' + durationLabel + '</span></div>' +
+        '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(course || 'Formação acadêmica') + '</p><span>' + escapeHTML(start + (finish ? ' - ' + finish : '')) + '</span></div>' +
         '<div class="candidate-academic-actions"><button type="button" data-academic-edit="' + Number(item.id) + '" aria-label="Editar formação"><i class="fa-solid fa-pen"></i></button><button type="button" data-academic-delete="' + Number(item.id) + '" aria-label="Excluir formação"><i class="fa-regular fa-trash-can"></i></button></div>' +
       '</article>';
     }).join('');
@@ -396,95 +396,142 @@
     const form = document.getElementById('candidate-academic-form');
     const list = document.getElementById('candidate-academic-list');
     if (!modal || !form || !list) return;
-    const title = document.getElementById('candidate-academic-modal-title');
-    const feedback = document.getElementById('candidate-academic-feedback');
-    const submit = document.getElementById('candidate-academic-submit');
-    const current = document.getElementById('candidate-academic-current');
-    const endInput = document.getElementById('candidate-academic-end');
+    const $ = id => document.getElementById(id);
+    const feedback = $('candidate-academic-feedback');
+    const submit = $('candidate-academic-submit');
+    const current = $('candidate-academic-current');
+    const mediaItems = [];
     let editingId = null;
+    const months = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    ['candidate-academic-start-year','candidate-academic-end-year'].forEach(id => {
+      const select = $(id);
+      for (let year = new Date().getFullYear() + 10; year >= 1950; year--) {
+        const option = document.createElement('option'); option.value = String(year); option.textContent = String(year); select.appendChild(option);
+      }
+    });
+    const updateCounters = () => {
+      [['grade',200],['activities',500],['description',1000]].forEach(([field]) => {
+        const input = $('candidate-academic-' + field);
+        $('candidate-academic-' + field + '-count').textContent = String(input.value.length);
+      });
+    };
+    ['grade','activities','description'].forEach(field => $('candidate-academic-' + field).addEventListener('input', updateCounters));
+    $('candidate-academic-notify').addEventListener('change', event => {
+      $('candidate-academic-notify-label').textContent = event.target.checked ? 'Ativada' : 'Desativada';
+    });
+    const renderSkills = values => {
+      const container = $('candidate-academic-skills');
+      container.innerHTML = '';
+      (values || []).slice(0,5).forEach((value,index) => {
+        const row = document.createElement('div'); row.className = 'candidate-academic-skill-row';
+        const input = document.createElement('input'); input.maxLength = 60; input.value = value; input.placeholder = 'Ex.: Comunicação';
+        input.setAttribute('aria-label','Competência ' + (index + 1));
+        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label','Remover competência');
+        remove.addEventListener('click', () => { row.remove(); updateSkillButton(); });
+        row.append(input,remove); container.appendChild(row);
+      });
+      updateSkillButton();
+    };
+    const updateSkillButton = () => { $('candidate-academic-add-skill').disabled = $('candidate-academic-skills').children.length >= 5; };
+    $('candidate-academic-add-skill').addEventListener('click', () => {
+      const values = [...$('candidate-academic-skills').querySelectorAll('input')].map(input => input.value);
+      values.push(''); renderSkills(values); $('candidate-academic-skills').lastElementChild?.querySelector('input').focus();
+    });
+    const renderMedia = () => {
+      const container = $('candidate-academic-media-list'); container.innerHTML = '';
+      mediaItems.forEach((item,index) => {
+        const row = document.createElement('div'); row.className = 'candidate-academic-media-item';
+        const label = document.createElement('span'); label.textContent = item.nome || item.url || 'Arquivo de mídia';
+        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remover'; remove.addEventListener('click', () => { mediaItems.splice(index,1); renderMedia(); });
+        row.append(label,remove); container.appendChild(row);
+      });
+      $('candidate-academic-add-media').disabled = mediaItems.length >= 5;
+      $('candidate-academic-add-link').disabled = mediaItems.length >= 5;
+    };
+    $('candidate-academic-add-media').addEventListener('click', () => $('candidate-academic-media-input').click());
+    $('candidate-academic-media-input').addEventListener('change', async event => {
+      const files = [...event.target.files || []];
+      for (const file of files) {
+        if (mediaItems.length >= 5) { feedback.textContent = 'Você pode adicionar até 5 itens de mídia.'; break; }
+        if (file.size > 5 * 1024 * 1024) { feedback.textContent = 'Cada arquivo deve ter no máximo 5 MB.'; continue; }
+        const allowed = ['image/png','image/jpeg','image/webp','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+        if (!allowed.includes(file.type)) { feedback.textContent = 'Formato de arquivo não compatível.'; continue; }
+        const content = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+        mediaItems.push({ nome:file.name, tipo:file.type, tamanho:file.size, conteudo:content });
+      }
+      event.target.value = ''; renderMedia();
+    });
+    $('candidate-academic-add-link').addEventListener('click', () => {
+      const input = $('candidate-academic-media-url'); const url = input.value.trim();
+      if (!url) return;
+      try { const parsed = new URL(url); if (!['http:','https:'].includes(parsed.protocol)) throw new Error(); }
+      catch { feedback.textContent = 'Informe um link válido começando com https://'; return; }
+      if (mediaItems.length >= 5) { feedback.textContent = 'Você pode adicionar até 5 itens de mídia.'; return; }
+      mediaItems.push({ nome:url, url }); input.value=''; feedback.textContent=''; renderMedia();
+    });
     const close = () => {
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true');
       document.body.classList.remove('candidate-academic-open');
     };
     const open = item => {
       editingId = item ? Number(item.id) : null;
-      form.reset();
-      feedback.textContent = '';
-      title.textContent = item ? 'Editar formação acadêmica' : 'Adicionar formação acadêmica';
-      submit.textContent = item ? 'Salvar alterações' : 'Salvar formação';
-      document.getElementById('candidate-academic-institution').value = item?.instituicao || '';
-      document.getElementById('candidate-academic-course').value = item?.curso || '';
-      document.getElementById('candidate-academic-start').value = item?.ano_inicio || '';
-      endInput.value = item?.ano_fim || '';
-      current.checked = Boolean(item && !item.ano_fim);
-      endInput.disabled = current.checked;
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('candidate-academic-open');
-      document.getElementById('candidate-academic-institution').focus();
+      form.reset(); feedback.textContent = ''; mediaItems.splice(0,mediaItems.length);
+      $('candidate-academic-modal-title').textContent = item ? 'Editar formação acadêmica' : 'Adicionar formação acadêmica';
+      $('candidate-academic-notify').checked = item ? item.notificar_rede !== false : true;
+      $('candidate-academic-notify-label').textContent = $('candidate-academic-notify').checked ? 'Ativada' : 'Desativada';
+      $('candidate-academic-institution').value = item?.instituicao || '';
+      $('candidate-academic-degree').value = item?.diploma || '';
+      $('candidate-academic-area').value = item?.area_estudo || '';
+      $('candidate-academic-start-month').value = item?.mes_inicio || '';
+      $('candidate-academic-start-year').value = item?.ano_inicio || '';
+      $('candidate-academic-end-month').value = item?.mes_fim || '';
+      $('candidate-academic-end-year').value = item?.ano_fim || '';
+      current.checked = Boolean(item?.em_andamento);
+      ['grade','activities','description'].forEach(field => $('candidate-academic-' + field).value = item?.[field === 'grade' ? 'nota' : field === 'activities' ? 'atividades' : 'descricao'] || '');
+      renderSkills(item?.competencias || []);
+      (item?.midias || []).forEach(media => mediaItems.push({...media}));
+      renderMedia(); updateCounters();
+      modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false'); document.body.classList.add('candidate-academic-open');
+      $('candidate-academic-institution').focus();
     };
-    document.getElementById('candidate-academic-add').addEventListener('click', () => open(null));
-    ['candidate-academic-close','candidate-academic-cancel'].forEach(id => document.getElementById(id).addEventListener('click', close));
-    modal.addEventListener('click', event => { if (event.target === modal) close(); });
-    current.addEventListener('change', () => {
-      endInput.disabled = current.checked;
-      if (current.checked) endInput.value = '';
+    $('candidate-academic-add').addEventListener('click', () => open(null));
+    ['candidate-academic-close'].forEach(id => $(id).addEventListener('click',close));
+    modal.addEventListener('click',event => { if(event.target===modal) close(); });
+    current.addEventListener('change',() => {
+      ['candidate-academic-end-month','candidate-academic-end-year'].forEach(id => { $(id).disabled=current.checked; if(current.checked) $(id).value=''; });
     });
-    list.addEventListener('click', async event => {
-      const editButton = event.target.closest('[data-academic-edit]');
-      const deleteButton = event.target.closest('[data-academic-delete]');
-      if (editButton) {
-        const item = candidateAcademicItems.find(entry => Number(entry.id) === Number(editButton.dataset.academicEdit));
-        if (item) open(item);
-      }
-      if (deleteButton) {
-        const id = Number(deleteButton.dataset.academicDelete);
-        if (!window.confirm('Deseja excluir esta formação acadêmica?')) return;
-        deleteButton.disabled = true;
-        try {
-          await Conecta.api('/api/perfil/formacoes-academicas/' + id, { method: 'DELETE' });
-          await loadCandidateEducation();
-          Conecta.toast('Formação acadêmica excluída.');
-        } catch (error) {
-          Conecta.toast(error.message || 'Não foi possível excluir a formação.');
-          deleteButton.disabled = false;
-        }
+    list.addEventListener('click',async event => {
+      const edit=event.target.closest('[data-academic-edit]'), remove=event.target.closest('[data-academic-delete]');
+      if(edit){const item=candidateAcademicItems.find(entry=>Number(entry.id)===Number(edit.dataset.academicEdit));if(item)open(item);}
+      if(remove){
+        if(!window.confirm('Deseja excluir esta formação acadêmica?'))return;
+        remove.disabled=true;
+        try{await Conecta.api('/api/perfil/formacoes-academicas/'+Number(remove.dataset.academicDelete),{method:'DELETE'});await loadCandidateEducation();Conecta.toast('Formação acadêmica excluída.');}
+        catch(error){Conecta.toast(error.message||'Não foi possível excluir a formação.');remove.disabled=false;}
       }
     });
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      const start = Number(document.getElementById('candidate-academic-start').value);
-      const end = current.checked ? null : Number(endInput.value || 0) || null;
-      if (end && end < start) {
-        feedback.textContent = 'O ano de conclusão não pode ser anterior ao ano de início.';
-        return;
-      }
-      const payload = {
-        instituicao: document.getElementById('candidate-academic-institution').value.trim(),
-        curso: document.getElementById('candidate-academic-course').value.trim(),
-        ano_inicio: start,
-        ano_fim: end,
-        em_andamento: current.checked
+    form.addEventListener('submit',async event=>{
+      event.preventDefault(); if(!form.reportValidity())return;
+      const startYear=Number($('candidate-academic-start-year').value), startMonth=Number($('candidate-academic-start-month').value);
+      const endYear=current.checked?null:Number($('candidate-academic-end-year').value)||null, endMonth=current.checked?null:Number($('candidate-academic-end-month').value)||null;
+      if(!startYear||!startMonth){feedback.textContent='Informe o mês e o ano de início.';return;}
+      if(!current.checked&&endYear&&(!endMonth||endYear<startYear||(endYear===startYear&&endMonth<startMonth))){feedback.textContent='Confira a data de término.';return;}
+      const skills=[...$('candidate-academic-skills').querySelectorAll('input')].map(input=>input.value.trim()).filter(Boolean);
+      const payload={
+        instituicao:$('candidate-academic-institution').value.trim(), diploma:$('candidate-academic-degree').value.trim(),
+        area_estudo:$('candidate-academic-area').value.trim(), mes_inicio:startMonth, ano_inicio:startYear,
+        mes_fim:endMonth, ano_fim:endYear, em_andamento:current.checked, nota:$('candidate-academic-grade').value.trim(),
+        atividades:$('candidate-academic-activities').value.trim(), descricao:$('candidate-academic-description').value.trim(),
+        competencias:skills, notificar_rede:$('candidate-academic-notify').checked, midias:mediaItems
       };
-      submit.disabled = true;
-      submit.textContent = 'Salvando...';
-      feedback.textContent = '';
-      try {
-        await Conecta.api(editingId ? '/api/perfil/formacoes-academicas/' + editingId : '/api/perfil/formacoes-academicas', {
-          method: editingId ? 'PUT' : 'POST',
-          body: JSON.stringify(payload)
+      submit.disabled=true; submit.textContent='Salvando...'; feedback.textContent='';
+      try{
+        await Conecta.api(editingId?'/api/perfil/formacoes-academicas/'+editingId:'/api/perfil/formacoes-academicas',{
+          method:editingId?'PUT':'POST',body:JSON.stringify(payload)
         });
-        await loadCandidateEducation();
-        close();
-        Conecta.toast(editingId ? 'Formação acadêmica atualizada.' : 'Formação acadêmica adicionada.');
-      } catch (error) {
-        feedback.textContent = error.message || 'Não foi possível salvar a formação.';
-      } finally {
-        submit.disabled = false;
-        submit.textContent = editingId ? 'Salvar alterações' : 'Salvar formação';
-      }
+        await loadCandidateEducation(); close(); Conecta.toast(editingId?'Formação acadêmica atualizada.':'Formação acadêmica adicionada.');
+      }catch(error){feedback.textContent=error.message||'Não foi possível salvar a formação.';}
+      finally{submit.disabled=false;submit.textContent='Salvar';}
     });
   }
 
