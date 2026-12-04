@@ -162,7 +162,7 @@
     if (!video || !player) return;
     const play = player.querySelector('[data-video-action="toggle"]');
     const icon = play?.querySelector('i');
-    const sound = player.querySelector('[data-video-action="mute"]');
+    const sound = player.querySelector('[data-video-action="volume-panel"]');
     const soundIcon = sound?.querySelector('i');
     const seek = player.querySelector('[data-video-seek]');
     const time = player.querySelector('[data-video-time]');
@@ -175,7 +175,13 @@
     if (icon) icon.className = 'fa-solid ' + (video.paused || video.ended ? 'fa-play' : 'fa-pause');
     if (play) play.setAttribute('aria-label', video.paused || video.ended ? 'Reproduzir vídeo' : 'Pausar vídeo');
     const volume = video.muted ? 0 : video.volume;
-    const volumeIcon = video.muted || volume === 0 ? 'fa-volume-xmark' : volume < 0.35 ? 'fa-volume-low' : volume < 0.7 ? 'fa-volume-low' : 'fa-volume-high';
+    const volumeIcon = video.muted || volume === 0
+      ? 'fa-volume-xmark'
+      : volume < 0.34
+        ? 'fa-volume-low'
+        : volume < 0.67
+          ? 'fa-volume-low'
+          : 'fa-volume-high';
     if (soundIcon) soundIcon.className = 'fa-solid ' + volumeIcon;
     if (sound) sound.setAttribute('aria-label', 'Abrir controle de volume');
     const volumeSlider = player.querySelector('[data-video-volume]');
