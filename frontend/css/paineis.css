@@ -1460,3 +1460,40 @@ html[data-theme="dark"] .candidate-text-toggle { color: var(--ink); }
 .candidate-profile-card p.candidate-text-collapsed.is-expanded {
   display:block; -webkit-line-clamp:unset; overflow:visible;
 }
+
+
+/* Recomendações no painel do candidato */
+.candidate-recommendations-card{padding:20px 18px}
+.candidate-recommendations-card h2{font-size:17px;line-height:1.35}
+.candidate-recommendations-kicker{margin:0 0 12px;font-size:12px}
+.candidate-recommendations-list{display:grid;gap:0}
+.candidate-recommendation-item{display:grid;gap:8px;padding:13px 0;border-top:1px solid var(--line);min-width:0}
+.candidate-recommendation-person{display:flex;align-items:flex-start;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:8px}
+.candidate-recommendation-person:hover strong,.candidate-suggestion-person:hover strong{color:var(--orange-dark);text-decoration:underline}
+.candidate-recommendation-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--page)}
+.candidate-recommendation-avatar.company{border-radius:10px;object-fit:contain;padding:3px;background:#fff}
+.recommendation-avatar-fallback{display:grid;place-items:center;color:var(--navy);font-size:12px;font-weight:700}
+.candidate-recommendation-person>span:last-child{display:grid;gap:3px;min-width:0}
+.candidate-recommendation-person strong{color:var(--ink);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.candidate-recommendation-person small{color:var(--muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.candidate-follow-action{justify-self:start;border:0;padding:3px 0;background:transparent;color:var(--navy);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.candidate-follow-action:hover{color:var(--orange-dark);text-decoration:underline}
+.candidate-follow-action.is-following{color:var(--muted)}
+.candidate-recommendations-show-all{width:calc(100% + 36px);margin:8px -18px -20px;padding:14px 18px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--navy);text-align:left;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.candidate-recommendations-show-all:hover{background:var(--page)}
+.candidate-suggestions-backdrop{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,18,31,.62)}
+.candidate-suggestions-backdrop.is-open{display:flex}
+.candidate-suggestions-dialog{width:min(620px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.candidate-suggestions-dialog>header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.candidate-suggestions-dialog h2{margin:5px 0 0;font-size:20px}
+.candidate-suggestions-dialog [data-close-suggestions]{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-size:25px;cursor:pointer}
+.candidate-suggestions-modal-list{overflow:auto;padding:0 22px}
+.candidate-suggestion-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.candidate-suggestion-person{display:flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}
+.candidate-suggestion-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--page)}
+.candidate-suggestion-person>span:last-child{display:grid;gap:4px;min-width:0}
+.candidate-suggestion-person strong{color:var(--ink);font-size:14px}
+.candidate-suggestion-person small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.candidate-suggestions-open{overflow:hidden}
+@media(max-width:760px){.candidate-recommendations-card{padding:18px}.candidate-suggestions-backdrop{padding:10px}.candidate-suggestions-dialog>header{padding:16px}.candidate-suggestions-modal-list{padding:0 16px}}
+html[data-theme="dark"] .candidate-recommendations-show-all,html[data-theme="dark"] .candidate-follow-action{color:var(--ink)}
