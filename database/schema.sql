@@ -231,6 +231,7 @@ CREATE TABLE IF NOT EXISTS formacoes_academicas (
   id BIGSERIAL PRIMARY KEY,
   candidato_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   instituicao VARCHAR(180) NOT NULL,
+  curso VARCHAR(180),
   diploma VARCHAR(180),
   area_estudo VARCHAR(180),
   mes_inicio SMALLINT,
