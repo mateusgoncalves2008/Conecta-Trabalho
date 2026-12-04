@@ -229,6 +229,28 @@
     }
   }
 
+
+  function setupCandidateExpandableText(element) {
+    if (!element || element.dataset.expandableReady === 'true') return;
+    element.dataset.expandableReady = 'true';
+    if (element.textContent.trim().length < 190) return;
+    element.classList.add('candidate-text-collapsed');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'candidate-text-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = 'Exibir tudo <span aria-hidden="true">→</span>';
+    toggle.addEventListener('click', () => {
+      const expanded = element.classList.toggle('is-expanded');
+      element.classList.toggle('candidate-text-collapsed', !expanded);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.innerHTML = expanded
+        ? 'Diminuir tudo <span aria-hidden="true">↑</span>'
+        : 'Exibir tudo <span aria-hidden="true">→</span>';
+    });
+    element.insertAdjacentElement('afterend', toggle);
+  }
+
   async function loadCandidate() {
     const container = document.getElementById('candidate-applications');
     const [data, profileData] = await Promise.all([
@@ -336,6 +358,9 @@
     const legacyEducation = document.getElementById('candidate-profile-education');
     if (legacyEducation) legacyEducation.textContent = profile.formacao || 'Adicione sua formação e cursos.';
     document.getElementById('candidate-profile-skills').textContent = profile.competencias || 'Adicione suas habilidades e conhecimentos.';
+    ['candidate-profile-summary','candidate-profile-objective','candidate-profile-experience','candidate-profile-skills'].forEach(id => {
+      setupCandidateExpandableText(document.getElementById(id));
+    });
     const cv = document.getElementById('candidate-profile-cv');
     cv.hidden = !profile.curriculo_url;
     cv.href = profile.curriculo_url || '#';
