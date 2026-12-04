@@ -285,14 +285,35 @@ const profileSchemaReady = pool.query(`
     id BIGSERIAL PRIMARY KEY,
     candidato_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     instituicao VARCHAR(180) NOT NULL,
-    curso VARCHAR(180) NOT NULL,
+    diploma VARCHAR(180),
+    area_estudo VARCHAR(180),
+    mes_inicio SMALLINT,
     ano_inicio SMALLINT NOT NULL CHECK (ano_inicio BETWEEN 1900 AND 2100),
-    ano_fim SMALLINT CHECK (ano_fim BETWEEN 1900 AND 2100),
+    mes_fim SMALLINT,
+    ano_fim SMALLINT,
     em_andamento BOOLEAN NOT NULL DEFAULT FALSE,
+    nota VARCHAR(200),
+    atividades VARCHAR(500),
+    descricao VARCHAR(1000),
+    competencias JSONB NOT NULL DEFAULT '[]'::jsonb,
+    midias JSONB NOT NULL DEFAULT '[]'::jsonb,
+    notificar_rede BOOLEAN NOT NULL DEFAULT TRUE,
     criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (mes_inicio IS NULL OR mes_inicio BETWEEN 1 AND 12),
+    CHECK (mes_fim IS NULL OR mes_fim BETWEEN 1 AND 12),
     CHECK (ano_fim IS NULL OR ano_fim >= ano_inicio)
   );
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS diploma VARCHAR(180);
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS area_estudo VARCHAR(180);
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS mes_inicio SMALLINT;
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS mes_fim SMALLINT;
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS nota VARCHAR(200);
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS atividades VARCHAR(500);
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS descricao VARCHAR(1000);
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS competencias JSONB NOT NULL DEFAULT '[]'::jsonb;
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS midias JSONB NOT NULL DEFAULT '[]'::jsonb;
+  ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS notificar_rede BOOLEAN NOT NULL DEFAULT TRUE;
   CREATE INDEX IF NOT EXISTS idx_formacoes_academicas_candidato
     ON formacoes_academicas (candidato_id, ano_inicio DESC, criada_em DESC);
   CREATE TABLE IF NOT EXISTS empresa_onboarding (
@@ -886,63 +907,107 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
   }
 }));
 
-app.get('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req, res) => {
+const academicMediaTypes = {
+  'image/png':'png','image/jpeg':'jpg','image/webp':'webp','application/pdf':'pdf',
+  'application/msword':'doc','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx',
+  'application/vnd.ms-powerpoint':'ppt','application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx'
+};
+const saveAcademicMedia = async (userId, items, previous = []) => {
+  if (!Array.isArray(items) || items.length > 5) throw Object.assign(new Error('Você pode adicionar até 5 itens de mídia.'),{statusCode:400});
+  const saved = [];
+  for (const item of items) {
+    if (item && typeof item.url === 'string') {
+      const parsed = new URL(item.url);
+      if (!['http:','https:'].includes(parsed.protocol)) throw Object.assign(new Error('Link de mídia inválido.'),{statusCode:400});
+      saved.push({nome:clean(item.nome,255),url:parsed.toString()});
+      continue;
+    }
+    if (item && typeof item.storage_key === 'string' && item.storage_key.startsWith('formacoes/')) {
+      saved.push({nome:clean(item.nome,255),tipo:clean(item.tipo,120),tamanho:Number(item.tamanho)||0,storage_key:item.storage_key});
+      continue;
+    }
+    if (!item || typeof item.conteudo !== 'string') throw Object.assign(new Error('Arquivo de mídia inválido.'),{statusCode:400});
+    const match = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(item.conteudo);
+    if (!match || !academicMediaTypes[match[1]]) throw Object.assign(new Error('Formato de mídia não permitido.'),{statusCode:400});
+    const body = Buffer.from(match[2],'base64');
+    if (!body.length || body.length > 5*1024*1024) throw Object.assign(new Error('Cada arquivo de mídia deve ter até 5 MB.'),{statusCode:400});
+    if (!s3) throw Object.assign(new Error('O armazenamento de arquivos está indisponível.'),{statusCode:503});
+    const ext = academicMediaTypes[match[1]];
+    const key = 'formacoes/' + userId + '/' + crypto.randomUUID() + '.' + ext;
+    await s3.send(new PutObjectCommand({Bucket:storageBucket,Key:key,Body:body,ContentType:match[1],CacheControl:'private, no-store'}));
+    saved.push({nome:clean(item.nome,255)||('arquivo.'+ext),tipo:match[1],tamanho:body.length,storage_key:key});
+  }
+  const retained = new Set(saved.map(item=>item.storage_key).filter(Boolean));
+  for (const item of previous) if (item.storage_key && !retained.has(item.storage_key)) {
+    await s3?.send(new DeleteObjectCommand({Bucket:storageBucket,Key:item.storage_key})).catch(()=>{});
+  }
+  return saved;
+};
+const academicPayload = async (req, previousMedia = []) => {
+  const b=req.body||{};
+  const institution=clean(b.instituicao,180), diploma=clean(b.diploma,180), area=clean(b.area_estudo,180);
+  const startMonth=Number(b.mes_inicio), startYear=Number(b.ano_inicio);
+  const endMonth=b.em_andamento?null:(Number(b.mes_fim)||null), endYear=b.em_andamento?null:(Number(b.ano_fim)||null);
+  const currentYear=new Date().getFullYear();
+  if(!institution) throw Object.assign(new Error('Informe a instituição de ensino.'),{statusCode:400});
+  if(!Number.isInteger(startMonth)||startMonth<1||startMonth>12||!Number.isInteger(startYear)||startYear<1900||startYear>currentYear+10) throw Object.assign(new Error('Informe um mês e ano de início válidos.'),{statusCode:400});
+  if(!b.em_andamento && endYear!==null && (!Number.isInteger(endMonth)||endMonth<1||endMonth>12||endYear<startYear||(endYear===startYear&&endMonth<startMonth))) throw Object.assign(new Error('Confira a data de término.'),{statusCode:400});
+  const skills=Array.isArray(b.competencias)?b.competencias.map(v=>clean(v,60)).filter(Boolean).slice(0,5):[];
+  const media=await saveAcademicMedia(req.session.user.id,Array.isArray(b.midias)?b.midias:[],previousMedia);
+  return {instituicao:institution,diploma,area_estudo:area,mes_inicio:startMonth,ano_inicio:startYear,mes_fim:endMonth,ano_fim:endYear,em_andamento:Boolean(b.em_andamento),nota:clean(b.nota,200),atividades:clean(b.atividades,500),descricao:clean(b.descricao,1000),competencias:JSON.stringify(skills),midias:JSON.stringify(media),notificar_rede:b.notificar_rede!==false};
+};
+app.get('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req,res)=>{
   await profileSchemaReady;
-  const result = await pool.query(
-    'SELECT id,instituicao,curso,ano_inicio,ano_fim,em_andamento FROM formacoes_academicas WHERE candidato_id=$1 ORDER BY ano_inicio DESC, criada_em DESC',
-    [req.session.user.id]
-  );
-  res.json({ formacoes: result.rows });
+  const result=await pool.query('SELECT * FROM formacoes_academicas WHERE candidato_id=$1 ORDER BY ano_inicio DESC,mes_inicio DESC,criada_em DESC',[req.session.user.id]);
+  res.json({formacoes:result.rows});
 }));
-
-app.post('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req, res) => {
+app.post('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async(req,res)=>{
   await profileSchemaReady;
-  const institution = clean(req.body.instituicao, 180);
-  const course = clean(req.body.curso, 180);
-  const startYear = Number(req.body.ano_inicio);
-  const inProgress = req.body.em_andamento === true;
-  const endYear = inProgress ? null : (Number(req.body.ano_fim) || null);
-  const currentYear = new Date().getFullYear();
-  if (!institution || !course) return res.status(400).json({ erro: 'Informe a instituição e o diploma, curso ou área de estudo.' });
-  if (!Number.isInteger(startYear) || startYear < 1900 || startYear > currentYear + 10) return res.status(400).json({ erro: 'Informe um ano de início válido.' });
-  if (endYear !== null && (!Number.isInteger(endYear) || endYear < startYear || endYear > currentYear + 10)) return res.status(400).json({ erro: 'Informe um ano de conclusão válido.' });
-  const count = await pool.query('SELECT COUNT(*)::int AS total FROM formacoes_academicas WHERE candidato_id=$1', [req.session.user.id]);
-  if (count.rows[0].total >= 20) return res.status(400).json({ erro: 'Você pode cadastrar até 20 formações acadêmicas.' });
-  const result = await pool.query(
-    'INSERT INTO formacoes_academicas (candidato_id,instituicao,curso,ano_inicio,ano_fim,em_andamento) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,instituicao,curso,ano_inicio,ano_fim,em_andamento',
-    [req.session.user.id,institution,course,startYear,endYear,inProgress]
+  const count=await pool.query('SELECT COUNT(*)::int AS total FROM formacoes_academicas WHERE candidato_id=$1',[req.session.user.id]);
+  if(count.rows[0].total>=20)return res.status(400).json({erro:'Você pode cadastrar até 20 formações acadêmicas.'});
+  const p=await academicPayload(req,[]);
+  const result=await pool.query(
+    'INSERT INTO formacoes_academicas (candidato_id,instituicao,diploma,area_estudo,mes_inicio,ano_inicio,mes_fim,ano_fim,em_andamento,nota,atividades,descricao,competencias,midias,notificar_rede) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14::jsonb,$15) RETURNING *',
+    [req.session.user.id,p.instituicao,p.diploma,p.area_estudo,p.mes_inicio,p.ano_inicio,p.mes_fim,p.ano_fim,p.em_andamento,p.nota,p.atividades,p.descricao,p.competencias,p.midias,p.notificar_rede]
   );
-  res.status(201).json({ formacao: result.rows[0] });
+  res.status(201).json({formacao:result.rows[0]});
 }));
-
-app.put('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async (req, res) => {
+app.put('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async(req,res)=>{
   await profileSchemaReady;
-  const id = Number(req.params.id);
-  const institution = clean(req.body.instituicao, 180);
-  const course = clean(req.body.curso, 180);
-  const startYear = Number(req.body.ano_inicio);
-  const inProgress = req.body.em_andamento === true;
-  const endYear = inProgress ? null : (Number(req.body.ano_fim) || null);
-  const currentYear = new Date().getFullYear();
-  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: 'Formação inválida.' });
-  if (!institution || !course) return res.status(400).json({ erro: 'Informe a instituição e o diploma, curso ou área de estudo.' });
-  if (!Number.isInteger(startYear) || startYear < 1900 || startYear > currentYear + 10) return res.status(400).json({ erro: 'Informe um ano de início válido.' });
-  if (endYear !== null && (!Number.isInteger(endYear) || endYear < startYear || endYear > currentYear + 10)) return res.status(400).json({ erro: 'Informe um ano de conclusão válido.' });
-  const result = await pool.query(
-    'UPDATE formacoes_academicas SET instituicao=$1,curso=$2,ano_inicio=$3,ano_fim=$4,em_andamento=$5,atualizada_em=NOW() WHERE id=$6 AND candidato_id=$7 RETURNING id,instituicao,curso,ano_inicio,ano_fim,em_andamento',
-    [institution,course,startYear,endYear,inProgress,id,req.session.user.id]
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({erro:'Formação inválida.'});
+  const existing=await pool.query('SELECT * FROM formacoes_academicas WHERE id=$1 AND candidato_id=$2',[id,req.session.user.id]);
+  if(!existing.rowCount)return res.status(404).json({erro:'Formação acadêmica não encontrada.'});
+  const p=await academicPayload(req,existing.rows[0].midias||[]);
+  const result=await pool.query(
+    'UPDATE formacoes_academicas SET instituicao=$1,diploma=$2,area_estudo=$3,mes_inicio=$4,ano_inicio=$5,mes_fim=$6,ano_fim=$7,em_andamento=$8,nota=$9,atividades=$10,descricao=$11,competencias=$12::jsonb,midias=$13::jsonb,notificar_rede=$14,atualizada_em=NOW() WHERE id=$15 AND candidato_id=$16 RETURNING *',
+    [p.instituicao,p.diploma,p.area_estudo,p.mes_inicio,p.ano_inicio,p.mes_fim,p.ano_fim,p.em_andamento,p.nota,p.atividades,p.descricao,p.competencias,p.midias,p.notificar_rede,id,req.session.user.id]
   );
-  if (!result.rowCount) return res.status(404).json({ erro: 'Formação acadêmica não encontrada.' });
-  res.json({ formacao: result.rows[0] });
+  res.json({formacao:result.rows[0]});
 }));
-
-app.delete('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async (req, res) => {
+app.delete('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async(req,res)=>{
   await profileSchemaReady;
-  const id = Number(req.params.id);
-  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: 'Formação inválida.' });
-  const result = await pool.query('DELETE FROM formacoes_academicas WHERE id=$1 AND candidato_id=$2', [id,req.session.user.id]);
-  if (!result.rowCount) return res.status(404).json({ erro: 'Formação acadêmica não encontrada.' });
-  res.json({ sucesso: true });
+  const id=Number(req.params.id);
+  const result=await pool.query('DELETE FROM formacoes_academicas WHERE id=$1 AND candidato_id=$2 RETURNING midias',[id,req.session.user.id]);
+  if(!result.rowCount)return res.status(404).json({erro:'Formação acadêmica não encontrada.'});
+  for(const item of result.rows[0].midias||[])if(item.storage_key&&s3)await s3.send(new DeleteObjectCommand({Bucket:storageBucket,Key:item.storage_key})).catch(()=>{});
+  res.json({sucesso:true});
+}));
+app.get('/api/perfil/formacoes-academicas/:id/midia/:index', auth, asyncRoute(async(req,res)=>{
+  await profileSchemaReady;
+  const id=Number(req.params.id), index=Number(req.params.index);
+  if(!Number.isSafeInteger(id)||id<1||!Number.isSafeInteger(index)||index<0||index>4)return res.status(400).end();
+  const result=await pool.query('SELECT f.midias,f.candidato_id,u.perfil_publico FROM formacoes_academicas f JOIN usuarios u ON u.id=f.candidato_id WHERE f.id=$1',[id]);
+  if(!result.rowCount)return res.status(404).end();
+  const row=result.rows[0], user=req.session.user;
+  if(Number(user.id)!==Number(row.candidato_id)&&!(user.tipo==='empresa'&&row.perfil_publico))return res.status(403).end();
+  const item=(row.midias||[])[index];
+  if(!item?.storage_key||!s3)return res.status(404).end();
+  const object=await s3.send(new GetObjectCommand({Bucket:storageBucket,Key:item.storage_key}));
+  res.set({'Content-Type':item.tipo||'application/octet-stream','Content-Disposition':'inline; filename="'+encodeURIComponent(clean(item.nome,255)||'midia')+'"','Cache-Control':'private, no-store'});
+  if(object.Body&&typeof object.Body.pipe==='function')return object.Body.pipe(res);
+  if(object.Body&&typeof object.Body.transformToByteArray==='function')return res.send(Buffer.from(await object.Body.transformToByteArray()));
+  return res.status(502).end();
 }));
 
 app.put('/api/perfil/visibilidade-publica', role('candidato'), asyncRoute(async (req, res) => {
