@@ -858,3 +858,68 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
   border-radius:99px;
   background:#fff;
 }
+
+
+/* Controle minimalista conforme a gravação enviada: trilha fina, sem cápsula. */
+.publication-video-volume-popover{
+  width:30px;
+  height:166px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.publication-video-volume-popover input{
+  width:24px;
+  height:160px;
+  margin:0;
+  padding:0;
+  background:transparent;
+  writing-mode:vertical-lr;
+  direction:rtl;
+}
+.publication-video-volume-popover input::-webkit-slider-runnable-track{
+  width:3px;
+  height:100%;
+  margin:0 auto;
+  border:0;
+  border-radius:2px;
+  background:linear-gradient(to top,#fff 0 var(--volume-level,0%),rgba(255,255,255,.22) var(--volume-level,0%) 100%);
+}
+.publication-video-volume-popover input::-webkit-slider-thumb{
+  width:15px;
+  height:15px;
+  margin:0;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.publication-video-volume-popover input::-moz-range-track{
+  width:3px;
+  height:100%;
+  border:0;
+  border-radius:2px;
+  background:rgba(255,255,255,.22);
+}
+.publication-video-volume-popover input::-moz-range-progress{
+  width:3px;
+  border:0;
+  border-radius:2px;
+  background:#fff;
+}
+.publication-video-volume-popover input::-moz-range-thumb{
+  width:15px;
+  height:15px;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+@media(max-width:520px){
+  .publication-video-volume-popover{height:166px}
+  .publication-video-volume-popover input{height:160px}
+}
