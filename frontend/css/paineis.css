@@ -1407,3 +1407,56 @@ body.candidate-academic-open{overflow:hidden}
 .candidate-text-toggle:hover { color: var(--orange-dark); }
 .candidate-text-toggle span { font-size: 17px; line-height: 1; }
 html[data-theme="dark"] .candidate-text-toggle { color: var(--ink); }
+
+
+/* Alinhamento consistente dos cartões das listas do painel do candidato */
+#vagas-salvas .dashboard-list,
+#empresas-seguidas .dashboard-list,
+#notificacoes-empresas .dashboard-list,
+#minhas-candidaturas .dashboard-list { width:100%; min-width:0; }
+#vagas-salvas .dashboard-item,
+#empresas-seguidas .dashboard-item,
+#notificacoes-empresas .dashboard-item,
+#minhas-candidaturas .dashboard-item {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:16px; box-sizing:border-box; width:100%; min-width:0;
+}
+#vagas-salvas .dashboard-item > div:first-child,
+#empresas-seguidas .dashboard-item > div:first-child,
+#notificacoes-empresas .dashboard-item > div:first-child,
+#minhas-candidaturas .dashboard-item > div:first-child { min-width:0; overflow-wrap:anywhere; }
+#empresas-seguidas .followed-company-identity {
+  display:grid; grid-template-columns:46px minmax(0,1fr); align-items:center;
+  gap:12px; min-width:0;
+}
+#empresas-seguidas .followed-company-identity > div { min-width:0; }
+#empresas-seguidas .followed-company-identity p { overflow-wrap:anywhere; word-break:break-word; }
+#vagas-salvas .dashboard-item-actions,
+#empresas-seguidas .dashboard-item-actions,
+#notificacoes-empresas .dashboard-item-actions,
+#minhas-candidaturas .dashboard-item-actions {
+  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap;
+  gap:8px; min-width:0; max-width:100%;
+}
+#vagas-salvas .dashboard-item-actions .button,
+#empresas-seguidas .dashboard-item-actions .button,
+#notificacoes-empresas .dashboard-item-actions .button,
+#minhas-candidaturas .dashboard-item-actions .button { white-space:nowrap; }
+@media (max-width:650px) {
+  #vagas-salvas .dashboard-item,
+  #empresas-seguidas .dashboard-item,
+  #notificacoes-empresas .dashboard-item,
+  #minhas-candidaturas .dashboard-item { grid-template-columns:minmax(0,1fr); align-items:start; gap:12px; }
+  #vagas-salvas .dashboard-item-actions,
+  #empresas-seguidas .dashboard-item-actions,
+  #notificacoes-empresas .dashboard-item-actions,
+  #minhas-candidaturas .dashboard-item-actions { justify-content:flex-start; }
+}
+
+/* Expansão real quando o texto ultrapassa três linhas visíveis */
+.candidate-profile-card p.candidate-text-collapsed {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+}
+.candidate-profile-card p.candidate-text-collapsed.is-expanded {
+  display:block; -webkit-line-clamp:unset; overflow:visible;
+}
