@@ -242,6 +242,7 @@
     document.getElementById('candidate-active').textContent = active;
     document.getElementById('candidate-interviews').textContent = interviews;
     renderCandidateProfile(profileData.perfil || {});
+    await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
     if (publicProfileToggle) {
       publicProfileToggle.checked = Boolean(profileData.perfil?.perfil_publico);
@@ -355,6 +356,136 @@
       'candidate-edit-cv': profile.curriculo_url || ''
     };
     Object.entries(values).forEach(([id, value]) => { document.getElementById(id).value = value; });
+  }
+
+
+  let candidateAcademicItems = [];
+  async function loadCandidateEducation() {
+    const list = document.getElementById('candidate-academic-list');
+    if (!list) return;
+    try {
+      const data = await Conecta.api('/api/perfil/formacoes-academicas');
+      candidateAcademicItems = Array.isArray(data.formacoes) ? data.formacoes : [];
+      renderCandidateEducation();
+    } catch (error) {
+      list.innerHTML = '<div class="candidate-academic-empty">Não foi possível carregar suas formações acadêmicas.</div>';
+      console.warn('Falha ao carregar formações acadêmicas:', error.message);
+    }
+  }
+  function renderCandidateEducation() {
+    const list = document.getElementById('candidate-academic-list');
+    if (!list) return;
+    if (!candidateAcademicItems.length) {
+      list.innerHTML = '<div class="candidate-academic-empty">Adicione sua formação acadêmica para apresentar suas qualificações às empresas.</div>';
+      return;
+    }
+    list.innerHTML = candidateAcademicItems.map(item => {
+      const period = item.ano_fim ? item.ano_inicio + ' - ' + item.ano_fim : item.ano_inicio + ' - o momento';
+      const durationEnd = item.ano_fim || new Date().getFullYear();
+      const duration = Math.max(1, durationEnd - Number(item.ano_inicio) + 1);
+      const durationLabel = duration + (duration === 1 ? ' ano' : ' anos');
+      return '<article class="candidate-academic-item" data-academic-id="' + Number(item.id) + '">' +
+        '<span class="candidate-academic-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>' +
+        '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(item.curso) + '</p><span>' + escapeHTML(period) + ' · ' + durationLabel + '</span></div>' +
+        '<div class="candidate-academic-actions"><button type="button" data-academic-edit="' + Number(item.id) + '" aria-label="Editar formação"><i class="fa-solid fa-pen"></i></button><button type="button" data-academic-delete="' + Number(item.id) + '" aria-label="Excluir formação"><i class="fa-regular fa-trash-can"></i></button></div>' +
+      '</article>';
+    }).join('');
+  }
+  function setupCandidateEducation() {
+    const modal = document.getElementById('candidate-academic-modal');
+    const form = document.getElementById('candidate-academic-form');
+    const list = document.getElementById('candidate-academic-list');
+    if (!modal || !form || !list) return;
+    const title = document.getElementById('candidate-academic-modal-title');
+    const feedback = document.getElementById('candidate-academic-feedback');
+    const submit = document.getElementById('candidate-academic-submit');
+    const current = document.getElementById('candidate-academic-current');
+    const endInput = document.getElementById('candidate-academic-end');
+    let editingId = null;
+    const close = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('candidate-academic-open');
+    };
+    const open = item => {
+      editingId = item ? Number(item.id) : null;
+      form.reset();
+      feedback.textContent = '';
+      title.textContent = item ? 'Editar formação acadêmica' : 'Adicionar formação acadêmica';
+      submit.textContent = item ? 'Salvar alterações' : 'Salvar formação';
+      document.getElementById('candidate-academic-institution').value = item?.instituicao || '';
+      document.getElementById('candidate-academic-course').value = item?.curso || '';
+      document.getElementById('candidate-academic-start').value = item?.ano_inicio || '';
+      endInput.value = item?.ano_fim || '';
+      current.checked = Boolean(item && !item.ano_fim);
+      endInput.disabled = current.checked;
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('candidate-academic-open');
+      document.getElementById('candidate-academic-institution').focus();
+    };
+    document.getElementById('candidate-academic-add').addEventListener('click', () => open(null));
+    ['candidate-academic-close','candidate-academic-cancel'].forEach(id => document.getElementById(id).addEventListener('click', close));
+    modal.addEventListener('click', event => { if (event.target === modal) close(); });
+    current.addEventListener('change', () => {
+      endInput.disabled = current.checked;
+      if (current.checked) endInput.value = '';
+    });
+    list.addEventListener('click', async event => {
+      const editButton = event.target.closest('[data-academic-edit]');
+      const deleteButton = event.target.closest('[data-academic-delete]');
+      if (editButton) {
+        const item = candidateAcademicItems.find(entry => Number(entry.id) === Number(editButton.dataset.academicEdit));
+        if (item) open(item);
+      }
+      if (deleteButton) {
+        const id = Number(deleteButton.dataset.academicDelete);
+        if (!window.confirm('Deseja excluir esta formação acadêmica?')) return;
+        deleteButton.disabled = true;
+        try {
+          await Conecta.api('/api/perfil/formacoes-academicas/' + id, { method: 'DELETE' });
+          await loadCandidateEducation();
+          Conecta.toast('Formação acadêmica excluída.');
+        } catch (error) {
+          Conecta.toast(error.message || 'Não foi possível excluir a formação.');
+          deleteButton.disabled = false;
+        }
+      }
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const start = Number(document.getElementById('candidate-academic-start').value);
+      const end = current.checked ? null : Number(endInput.value || 0) || null;
+      if (end && end < start) {
+        feedback.textContent = 'O ano de conclusão não pode ser anterior ao ano de início.';
+        return;
+      }
+      const payload = {
+        instituicao: document.getElementById('candidate-academic-institution').value.trim(),
+        curso: document.getElementById('candidate-academic-course').value.trim(),
+        ano_inicio: start,
+        ano_fim: end,
+        em_andamento: current.checked
+      };
+      submit.disabled = true;
+      submit.textContent = 'Salvando...';
+      feedback.textContent = '';
+      try {
+        await Conecta.api(editingId ? '/api/perfil/formacoes-academicas/' + editingId : '/api/perfil/formacoes-academicas', {
+          method: editingId ? 'PUT' : 'POST',
+          body: JSON.stringify(payload)
+        });
+        await loadCandidateEducation();
+        close();
+        Conecta.toast(editingId ? 'Formação acadêmica atualizada.' : 'Formação acadêmica adicionada.');
+      } catch (error) {
+        feedback.textContent = error.message || 'Não foi possível salvar a formação.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = editingId ? 'Salvar alterações' : 'Salvar formação';
+      }
+    });
   }
 
   function updatePublicProfileStatus(isPublic) {
@@ -2093,6 +2224,7 @@
       fontButtons.forEach(button => button.addEventListener('click', () => applyFontSize(button.dataset.fontSize)));
     }
     setupCandidateProfileEditor();
+    setupCandidateEducation();
     setupCompanyProfileEditor();
     initPanel();
   });
