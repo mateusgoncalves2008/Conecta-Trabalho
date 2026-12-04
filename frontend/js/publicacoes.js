@@ -1313,7 +1313,7 @@
   }
 
   function showPublicationLikeEffect(card) {
-    const media = card.querySelector('.publication-media, [data-publication-carousel], video') || card;
+    const media = card.querySelector('.publication-video-player, .publication-media-slide, .publication-media') || card;
     const effect = document.createElement('div');
     effect.className = 'publication-like-burst';
     effect.setAttribute('aria-hidden', 'true');
