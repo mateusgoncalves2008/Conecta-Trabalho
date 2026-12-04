@@ -834,3 +834,27 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
   .publication-video-volume-popover{height:146px;padding:13px 0}
   .publication-video-volume-popover input{height:116px}
 }
+
+
+/* Preenchimento branco proporcional ao volume, como na referência. */
+.publication-video-volume-popover input::-webkit-slider-runnable-track{
+  width:4px;
+  height:100%;
+  margin:0 auto;
+  border:0;
+  border-radius:99px;
+  background:linear-gradient(to top,#fff 0 var(--volume-level,0%),rgba(255,255,255,.28) var(--volume-level,0%) 100%);
+}
+.publication-video-volume-popover input::-moz-range-track{
+  width:4px;
+  height:100%;
+  border:0;
+  border-radius:99px;
+  background:rgba(255,255,255,.28);
+}
+.publication-video-volume-popover input::-moz-range-progress{
+  width:4px;
+  border:0;
+  border-radius:99px;
+  background:#fff;
+}
