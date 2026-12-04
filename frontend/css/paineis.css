@@ -1339,3 +1339,71 @@ body.candidate-academic-open{overflow:hidden}
 .candidate-academic-suggestion-details small{color:#75818b;font-size:10px;font-weight:400}
 .candidate-academic-suggestion>span{font-size:12px;font-weight:500}
 .candidate-academic-suggestion-empty{padding:12px;color:#687681;font-size:11px;font-weight:400}
+
+
+/* Cards alinhados e ações sempre contidas no próprio cartão */
+.dashboard-list { min-width: 0; }
+.dashboard-item {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  align-items: center;
+}
+.dashboard-item > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-item-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 48%;
+  justify-content: flex-end;
+}
+.dashboard-item-actions > * { max-width: 100%; }
+.followed-company-identity { flex: 1 1 auto; min-width: 0; }
+.followed-company-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.followed-company-identity p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 650px) {
+  .dashboard-item { align-items: flex-start; }
+  .dashboard-item-actions { max-width: 100%; justify-content: flex-start; }
+}
+
+/* Textos longos do perfil com expansão sob demanda */
+.candidate-profile-card p.candidate-text-collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.candidate-profile-card p.candidate-text-collapsed.is-expanded {
+  display: block;
+  overflow: visible;
+}
+.candidate-text-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  margin: 13px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: center;
+}
+.candidate-text-toggle:hover { color: var(--orange-dark); }
+.candidate-text-toggle span { font-size: 17px; line-height: 1; }
+html[data-theme="dark"] .candidate-text-toggle { color: var(--ink); }
