@@ -1308,14 +1308,6 @@
   feed.addEventListener('change', event => handleCustomVideoControl(event, feed));
   feed.addEventListener('click', async event => {
     if (handleCustomVideoControl(event, feed)) return;
-    const clickedPost = event.target.closest('.publication-card');
-    const clickedVideo = event.target.closest('video');
-    const clickedVideoControls = clickedVideo && event.offsetY >= clickedVideo.clientHeight - 48;
-    if (clickedPost && !clickedVideoControls && !event.target.closest('button, a, audio, input')) {
-      const post = postsById.get(String(clickedPost.dataset.postId));
-      if (post) renderViewer(post, clickedVideo);
-      return;
-    }
     const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
     if (carouselControl) {
       const carousel = carouselControl.closest('[data-publication-carousel]');
