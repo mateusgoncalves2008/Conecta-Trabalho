@@ -332,7 +332,8 @@
     document.getElementById('candidate-profile-opportunity').textContent = profile.tipo_oportunidade || 'Tipo de oportunidade não informado';
     document.getElementById('candidate-profile-modality').textContent = profile.modalidade_preferida || 'Modalidade não informada';
     document.getElementById('candidate-profile-experience').textContent = profile.experiencias || 'Adicione suas experiências profissionais.';
-    document.getElementById('candidate-profile-education').textContent = profile.formacao || 'Adicione sua formação e cursos.';
+    const legacyEducation = document.getElementById('candidate-profile-education');
+    if (legacyEducation) legacyEducation.textContent = profile.formacao || 'Adicione sua formação e cursos.';
     document.getElementById('candidate-profile-skills').textContent = profile.competencias || 'Adicione suas habilidades e conhecimentos.';
     const cv = document.getElementById('candidate-profile-cv');
     cv.hidden = !profile.curriculo_url;
