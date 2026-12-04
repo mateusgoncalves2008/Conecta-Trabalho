@@ -441,7 +441,9 @@
       const container = $('candidate-academic-media-list'); container.innerHTML = '';
       mediaItems.forEach((item,index) => {
         const row = document.createElement('div'); row.className = 'candidate-academic-media-item';
-        const label = document.createElement('span'); label.textContent = item.nome || item.url || 'Arquivo de mídia';
+        const label = item.download_url || item.url ? document.createElement('a') : document.createElement('span');
+        label.textContent = item.nome || item.url || 'Arquivo de mídia';
+        if (item.download_url || item.url) { label.href = item.download_url || item.url; label.target = '_blank'; label.rel = 'noopener noreferrer'; }
         const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remover'; remove.addEventListener('click', () => { mediaItems.splice(index,1); renderMedia(); });
         row.append(label,remove); container.appendChild(row);
       });
@@ -487,6 +489,7 @@
       $('candidate-academic-end-month').value = item?.mes_fim || '';
       $('candidate-academic-end-year').value = item?.ano_fim || '';
       current.checked = Boolean(item?.em_andamento);
+      ['candidate-academic-end-month','candidate-academic-end-year'].forEach(id => { $(id).disabled = current.checked; });
       ['grade','activities','description'].forEach(field => $('candidate-academic-' + field).value = item?.[field === 'grade' ? 'nota' : field === 'activities' ? 'atividades' : 'descricao'] || '');
       renderSkills(item?.competencias || []);
       (item?.midias || []).forEach(media => mediaItems.push({...media}));
