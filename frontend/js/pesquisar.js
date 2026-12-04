@@ -35,13 +35,19 @@
       const count = people.length + companies.length;
       summary.textContent = count + (count === 1 ? ' resultado encontrado' : ' resultados encontrados');
       const cards = [];
-      people.forEach(person => {
+      const renderPersonCard = person => {
         const description = person.titulo_profissional || 'Profissional';
         const profileUrl = 'candidato-perfil.html?id=' + encodeURIComponent(person.id);
-        cards.push('<article class="directory-card"><div class="directory-card-identity"><a class="directory-profile-link directory-avatar-link" href="' + profileUrl + '" aria-label="Ver perfil de ' + escapeHTML(person.nome) + '">' + avatar(person.foto_perfil, person.nome) + '</a>' +
+        return '<article class="directory-card"><div class="directory-card-identity"><a class="directory-profile-link directory-avatar-link" href="' + profileUrl + '" aria-label="Ver perfil de ' + escapeHTML(person.nome) + '">' + avatar(person.foto_perfil, person.nome) + '</a>' +
           '<div class="directory-card-copy"><span class="directory-card-type">Pessoa</span><h2><a class="directory-profile-link" href="' + profileUrl + '">' + escapeHTML(person.nome) + '</a></h2><p>' + escapeHTML(description) + '</p><small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(person.cidade || 'Localização não informada') + '</small></div></div>' +
-          '<a class="button button-outline button-small" href="' + profileUrl + '">Ver perfil</a></article>');
-      });
+          '<a class="button button-outline button-small" href="' + profileUrl + '">Ver perfil</a></article>';
+      };
+      people.forEach(person => cards.push(renderPersonCard(person)));
+      const relatedPeople = data.pessoas_relacionadas || [];
+      if (!people.length && relatedPeople.length) {
+        cards.push('<section class="directory-related-section" aria-label="Perfis relacionados à pesquisa"><div class="directory-related-heading"><h2>Alguns perfis relacionados à pesquisa</h2><p>Não encontramos um perfil com esse nome exato, mas estes profissionais têm informações relacionadas ao que você pesquisou.</p></div>' +
+          relatedPeople.map(renderPersonCard).join('') + '</section>');
+      }
       companies.forEach(company => {
         const name = company.nome || 'Empresa';
         const description = company.empresa_descricao_curta || company.empresa_setor || 'Empresa cadastrada';
@@ -53,7 +59,11 @@
           '<div class="directory-card-copy"><span class="directory-card-type">Empresa</span><h2><a class="directory-profile-link" href="' + profileUrl + '">' + escapeHTML(name) + '</a></h2><p>' + escapeHTML(description) + '</p><small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(company.cidade || 'Localização não informada') + '</small><small>' + Number(company.total_seguidores || 0).toLocaleString('pt-BR') + ' seguidores · ' + Number(company.vagas_abertas || 0).toLocaleString('pt-BR') + ' vagas abertas</small></div></div>' +
           '<div class="directory-card-actions"><a class="button button-outline button-small" href="' + profileUrl + '">Ver empresa</a>' + followAction + '</div></article>');
       });
-      resultsNode.innerHTML = cards.length ? cards.join('') : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>Nenhum resultado encontrado</h2><p>Tente pesquisar por outro nome, profissão, setor ou cidade.</p></div>';
+      const emptyTitle = filter === 'empresas' ? 'Nenhuma empresa encontrada' : 'Perfil não encontrado';
+      const emptyDescription = query
+        ? 'Não encontramos resultados para "' + escapeHTML(query) + '". Confira a escrita ou tente pesquisar por outro nome, profissão, setor ou cidade.'
+        : 'Digite um nome, profissão, setor ou cidade para começar sua pesquisa.';
+      resultsNode.innerHTML = cards.length ? cards.join('') : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>' + emptyTitle + '</h2><p>' + emptyDescription + '</p></div>';
       resultsNode.classList.remove('ct-skeleton-container');
       resultsNode.removeAttribute('aria-busy');
       resultsNode.querySelectorAll('[data-follow-company]').forEach(button => button.addEventListener('click', async () => {
