@@ -266,7 +266,6 @@
     }
   }
 
-  let candidatePhotoData = null;
   let candidateProfileCache = {};
 
   async function prepareCandidateImage(file, maxDimension) {
@@ -356,12 +355,6 @@
       'candidate-edit-cv': profile.curriculo_url || ''
     };
     Object.entries(values).forEach(([id, value]) => { document.getElementById(id).value = value; });
-    const preview = document.getElementById('candidate-photo-preview');
-    const placeholder = document.getElementById('candidate-photo-placeholder');
-    if (candidatePhotoData === null) {
-      if (profile.foto_perfil) { preview.src = profile.foto_perfil; preview.hidden = false; placeholder.hidden = true; }
-      else { preview.removeAttribute('src'); preview.hidden = true; placeholder.hidden = false; }
-    }
   }
 
   function updatePublicProfileStatus(isPublic) {
@@ -424,7 +417,7 @@
     const modal = document.getElementById('candidate-edit-modal');
     const form = document.getElementById('candidate-profile-form');
     if (!modal || !form) return;
-    const open = () => { candidatePhotoData = null; renderCandidateProfile(candidateProfileCache); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('candidate-edit-open'); };
+    const open = () => { renderCandidateProfile(candidateProfileCache); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('candidate-edit-open'); };
     const phoneInput = document.getElementById('candidate-edit-phone');
     phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
     phoneInput.addEventListener('input', () => { phoneInput.value = formatBrazilPhone(phoneInput.value); });
@@ -435,20 +428,6 @@
     ['candidate-edit-profile', 'candidate-edit-profile-side'].forEach(id => document.getElementById(id)?.addEventListener('click', open));
     ['candidate-edit-close', 'candidate-edit-cancel'].forEach(id => document.getElementById(id)?.addEventListener('click', close));
     modal.addEventListener('click', event => { if (event.target === modal) close(); });
-    document.getElementById('candidate-photo-input').addEventListener('change', async event => {
-      const file = event.target.files[0];
-      if (!file) return;
-      try {
-        candidatePhotoData = await prepareCandidateImage(file, 600);
-        const preview = document.getElementById('candidate-photo-preview');
-        preview.src = candidatePhotoData;
-        preview.hidden = false;
-        document.getElementById('candidate-photo-placeholder').hidden = true;
-      } catch (error) {
-        Conecta.toast(error.message || 'Não foi possível processar essa imagem.');
-        event.target.value = '';
-      }
-    });
 
     const quickPhotoInput = document.getElementById('candidate-quick-photo-input');
     const quickCoverInput = document.getElementById('candidate-quick-cover-input');
@@ -920,14 +899,6 @@
       editorInput.removeAttribute('capture');
       editorInput.click();
     });
-    const candidatePhotoInput = document.getElementById('candidate-photo-input');
-    const candidatePhotoLabel = document.querySelector('label[for="candidate-photo-input"]');
-    if (candidatePhotoLabel && candidatePhotoInput) {
-      candidatePhotoLabel.addEventListener('click', event => {
-        event.preventDefault();
-        showImageGuidelines('profile', () => candidatePhotoInput.click());
-      });
-    }
     document.getElementById('candidate-photo-delete').addEventListener('click', async () => {
       if (!window.confirm('Tem certeza de que deseja excluir sua foto de perfil?')) return;
       const button = document.getElementById('candidate-photo-delete');
@@ -990,10 +961,8 @@
       }
       delete payload.nome;
       delete payload.email;
-      if (candidatePhotoData !== null) payload.foto_perfil = candidatePhotoData;
       try {
         await Conecta.api('/api/perfil', { method: 'PUT', body: JSON.stringify(payload) });
-        candidatePhotoData = null;
         await loadCandidate();
         close();
         Conecta.toast('Perfil atualizado com sucesso.');
