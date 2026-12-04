@@ -281,6 +281,20 @@ const profileSchemaReady = pool.query(`
     UNIQUE (usuario_id, vaga_id, tipo)
   );
   CREATE INDEX IF NOT EXISTS idx_notificacoes_empresas_usuario_data ON notificacoes_empresas (usuario_id, criada_em DESC);
+  CREATE TABLE IF NOT EXISTS formacoes_academicas (
+    id BIGSERIAL PRIMARY KEY,
+    candidato_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    instituicao VARCHAR(180) NOT NULL,
+    curso VARCHAR(180) NOT NULL,
+    ano_inicio SMALLINT NOT NULL CHECK (ano_inicio BETWEEN 1900 AND 2100),
+    ano_fim SMALLINT CHECK (ano_fim BETWEEN 1900 AND 2100),
+    em_andamento BOOLEAN NOT NULL DEFAULT FALSE,
+    criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (ano_fim IS NULL OR ano_fim >= ano_inicio)
+  );
+  CREATE INDEX IF NOT EXISTS idx_formacoes_academicas_candidato
+    ON formacoes_academicas (candidato_id, ano_inicio DESC, criada_em DESC);
   CREATE TABLE IF NOT EXISTS empresa_onboarding (
     empresa_id BIGINT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
     apresentacao_vaga_vista_em TIMESTAMPTZ
@@ -870,6 +884,65 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
     await deleteStoredImage(uploadedPhoto);
     throw error;
   }
+}));
+
+app.get('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const result = await pool.query(
+    'SELECT id,instituicao,curso,ano_inicio,ano_fim,em_andamento FROM formacoes_academicas WHERE candidato_id=$1 ORDER BY ano_inicio DESC, criada_em DESC',
+    [req.session.user.id]
+  );
+  res.json({ formacoes: result.rows });
+}));
+
+app.post('/api/perfil/formacoes-academicas', role('candidato'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const institution = clean(req.body.instituicao, 180);
+  const course = clean(req.body.curso, 180);
+  const startYear = Number(req.body.ano_inicio);
+  const inProgress = req.body.em_andamento === true;
+  const endYear = inProgress ? null : (Number(req.body.ano_fim) || null);
+  const currentYear = new Date().getFullYear();
+  if (!institution || !course) return res.status(400).json({ erro: 'Informe a instituição e o diploma, curso ou área de estudo.' });
+  if (!Number.isInteger(startYear) || startYear < 1900 || startYear > currentYear + 10) return res.status(400).json({ erro: 'Informe um ano de início válido.' });
+  if (endYear !== null && (!Number.isInteger(endYear) || endYear < startYear || endYear > currentYear + 10)) return res.status(400).json({ erro: 'Informe um ano de conclusão válido.' });
+  const count = await pool.query('SELECT COUNT(*)::int AS total FROM formacoes_academicas WHERE candidato_id=$1', [req.session.user.id]);
+  if (count.rows[0].total >= 20) return res.status(400).json({ erro: 'Você pode cadastrar até 20 formações acadêmicas.' });
+  const result = await pool.query(
+    'INSERT INTO formacoes_academicas (candidato_id,instituicao,curso,ano_inicio,ano_fim,em_andamento) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,instituicao,curso,ano_inicio,ano_fim,em_andamento',
+    [req.session.user.id,institution,course,startYear,endYear,inProgress]
+  );
+  res.status(201).json({ formacao: result.rows[0] });
+}));
+
+app.put('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const id = Number(req.params.id);
+  const institution = clean(req.body.instituicao, 180);
+  const course = clean(req.body.curso, 180);
+  const startYear = Number(req.body.ano_inicio);
+  const inProgress = req.body.em_andamento === true;
+  const endYear = inProgress ? null : (Number(req.body.ano_fim) || null);
+  const currentYear = new Date().getFullYear();
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: 'Formação inválida.' });
+  if (!institution || !course) return res.status(400).json({ erro: 'Informe a instituição e o diploma, curso ou área de estudo.' });
+  if (!Number.isInteger(startYear) || startYear < 1900 || startYear > currentYear + 10) return res.status(400).json({ erro: 'Informe um ano de início válido.' });
+  if (endYear !== null && (!Number.isInteger(endYear) || endYear < startYear || endYear > currentYear + 10)) return res.status(400).json({ erro: 'Informe um ano de conclusão válido.' });
+  const result = await pool.query(
+    'UPDATE formacoes_academicas SET instituicao=$1,curso=$2,ano_inicio=$3,ano_fim=$4,em_andamento=$5,atualizada_em=NOW() WHERE id=$6 AND candidato_id=$7 RETURNING id,instituicao,curso,ano_inicio,ano_fim,em_andamento',
+    [institution,course,startYear,endYear,inProgress,id,req.session.user.id]
+  );
+  if (!result.rowCount) return res.status(404).json({ erro: 'Formação acadêmica não encontrada.' });
+  res.json({ formacao: result.rows[0] });
+}));
+
+app.delete('/api/perfil/formacoes-academicas/:id', role('candidato'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: 'Formação inválida.' });
+  const result = await pool.query('DELETE FROM formacoes_academicas WHERE id=$1 AND candidato_id=$2', [id,req.session.user.id]);
+  if (!result.rowCount) return res.status(404).json({ erro: 'Formação acadêmica não encontrada.' });
+  res.json({ sucesso: true });
 }));
 
 app.put('/api/perfil/visibilidade-publica', role('candidato'), asyncRoute(async (req, res) => {
