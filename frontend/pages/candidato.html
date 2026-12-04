@@ -7,9 +7,9 @@
   <title>Painel do candidato | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="../css/paineis.css?v=20261204-candidate-layout-fix2">
+  <link rel="stylesheet" href="../css/paineis.css?v=20261204-recommendations1">
   <script src="../js/main.js" defer></script>
-  <script src="../js/paineis.js?v=20261204-candidate-layout-fix2" defer></script>
+  <script src="../js/paineis.js?v=20261204-recommendations1" defer></script>
 </head>
 <body class="dashboard-page" data-panel="candidato">
   <header class="dashboard-header site-header">
@@ -84,6 +84,17 @@
         </section>
         <section class="dashboard-section candidate-profile-card">
           <h2>Encontre oportunidades</h2><p>Veja vagas compatíveis com seus objetivos.</p><a class="button button-outline" href="vagas.html">Explorar vagas</a>
+        </section>
+        <section class="dashboard-section candidate-profile-card candidate-recommendations-card">
+          <h2>Pessoas que talvez você conheça</h2>
+          <p class="candidate-recommendations-kicker">Do seu setor</p>
+          <div id="candidate-people-suggestions" class="candidate-recommendations-list"><p class="dashboard-empty">Carregando sugestões...</p></div>
+          <button type="button" id="candidate-people-show-all" class="candidate-recommendations-show-all" hidden>Exibir tudo <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="dashboard-section candidate-profile-card candidate-recommendations-card">
+          <h2>Você talvez goste</h2>
+          <p class="candidate-recommendations-kicker">Empresas para acompanhar</p>
+          <div id="candidate-company-suggestions" class="candidate-recommendations-list"><p class="dashboard-empty">Carregando sugestões...</p></div>
         </section>
       </aside>
     </div>
