@@ -91,19 +91,52 @@
     <div class="candidate-academic-modal" id="candidate-academic-modal" aria-hidden="true">
       <section class="candidate-academic-dialog" role="dialog" aria-modal="true" aria-labelledby="candidate-academic-modal-title">
         <header class="candidate-academic-modal-header">
-          <div><span class="eyebrow">SEUS DADOS</span><h2 id="candidate-academic-modal-title">Adicionar formação acadêmica</h2><p>Informe os detalhes da sua formação.</p></div>
+          <h2 id="candidate-academic-modal-title">Adicionar formação acadêmica</h2>
           <button type="button" id="candidate-academic-close" aria-label="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </header>
         <form id="candidate-academic-form">
-          <label>Instituição de ensino<input name="instituicao" id="candidate-academic-institution" maxlength="180" required placeholder="Ex.: Universidade Federal..."></label>
-          <label>Diploma, curso ou área de estudo<input name="curso" id="candidate-academic-course" maxlength="180" required placeholder="Ex.: Técnico em Informática"></label>
-          <div class="candidate-academic-years">
-            <label>Ano de início<input name="ano_inicio" id="candidate-academic-start" type="number" min="1900" max="2100" required placeholder="Ex.: 2023"></label>
-            <label id="candidate-academic-end-wrap">Ano de conclusão<input name="ano_fim" id="candidate-academic-end" type="number" min="1900" max="2100" placeholder="Ex.: 2026"></label>
+          <section class="candidate-academic-notify">
+            <div><strong>Notificar a rede</strong><p>Ative para indicar no seu perfil que você permite compartilhar atualizações da sua formação acadêmica com sua rede.</p></div>
+            <label class="candidate-academic-switch"><input type="checkbox" id="candidate-academic-notify" checked><span></span><small id="candidate-academic-notify-label">Ativada</small></label>
+          </section>
+          <p class="candidate-academic-required-note">* Indica item obrigatório</p>
+          <label class="candidate-academic-field">Instituição de ensino*<input id="candidate-academic-institution" maxlength="180" required placeholder="Ex.: Fundação Getúlio Vargas"></label>
+          <label class="candidate-academic-field">Diploma<input id="candidate-academic-degree" maxlength="180" placeholder="Ex.: Bacharelado em Ciências Exatas"></label>
+          <label class="candidate-academic-field">Área de estudo<input id="candidate-academic-area" maxlength="180" placeholder="Ex.: Administração"></label>
+          <div class="candidate-academic-date-group">
+            <strong>Data de início</strong>
+            <div class="candidate-academic-date-grid">
+              <label>Mês<select id="candidate-academic-start-month"><option value="">Mês</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label>
+              <label>Ano<select id="candidate-academic-start-year"><option value="">Ano</option></select></label>
+            </div>
           </div>
-          <label class="candidate-academic-current"><input type="checkbox" id="candidate-academic-current"> Ainda estou estudando nesta instituição</label>
+          <div class="candidate-academic-date-group">
+            <strong>Data de término (ou prevista)</strong>
+            <div class="candidate-academic-date-grid">
+              <label>Mês<select id="candidate-academic-end-month"><option value="">Mês</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label>
+              <label>Ano<select id="candidate-academic-end-year"><option value="">Ano</option></select></label>
+            </div>
+            <label class="candidate-academic-current"><input type="checkbox" id="candidate-academic-current"> Estou cursando atualmente</label>
+          </div>
+          <label class="candidate-academic-field">Nota<input id="candidate-academic-grade" maxlength="200"><small class="candidate-academic-counter"><span id="candidate-academic-grade-count">0</span>/200</small></label>
+          <label class="candidate-academic-field">Atividades e grupos<textarea id="candidate-academic-activities" maxlength="500" rows="3" placeholder="Ex.: teatro, dança, vôlei"></textarea><small class="candidate-academic-counter"><span id="candidate-academic-activities-count">0</span>/500</small></label>
+          <label class="candidate-academic-field">Descrição<textarea id="candidate-academic-description" maxlength="1000" rows="4"></textarea><small class="candidate-academic-counter"><span id="candidate-academic-description-count">0</span>/1000</small></label>
+          <section class="candidate-academic-extra">
+            <h3>Competências</h3>
+            <p>Recomendamos adicionar as 5 competências que você mais usa nesta experiência. Elas também serão exibidas na sua seção de Competências.</p>
+            <div id="candidate-academic-skills" class="candidate-academic-skills"></div>
+            <button type="button" class="candidate-academic-outline-button" id="candidate-academic-add-skill"><i class="fa-solid fa-plus"></i> Adicionar competência</button>
+          </section>
+          <section class="candidate-academic-extra">
+            <h3>Mídia</h3>
+            <p>Adicione conteúdos de mídia como imagens, documentos, sites ou apresentações (até 50 MB). Você pode adicionar até 5 itens.</p>
+            <div id="candidate-academic-media-list" class="candidate-academic-media-list"></div>
+            <input type="file" id="candidate-academic-media-input" accept="image/png,image/jpeg,image/webp,application/pdf,.doc,.docx,.ppt,.pptx" multiple hidden>
+            <button type="button" class="candidate-academic-outline-button" id="candidate-academic-add-media"><i class="fa-solid fa-plus"></i> Adicionar conteúdo de mídia</button>
+            <label class="candidate-academic-field candidate-academic-media-link">Adicionar link de mídia<input id="candidate-academic-media-url" type="url" placeholder="https://"><button type="button" class="candidate-academic-outline-button" id="candidate-academic-add-link">Adicionar link</button></label>
+          </section>
           <p class="candidate-academic-feedback" id="candidate-academic-feedback" role="status"></p>
-          <footer><button type="button" class="button button-outline" id="candidate-academic-cancel">Cancelar</button><button type="submit" class="button button-primary" id="candidate-academic-submit">Salvar formação</button></footer>
+          <footer class="candidate-academic-modal-footer"><button type="submit" class="button button-primary" id="candidate-academic-submit">Salvar</button></footer>
         </form>
       </section>
     </div>
