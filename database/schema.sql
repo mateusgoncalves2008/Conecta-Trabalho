@@ -250,6 +250,7 @@ CREATE TABLE IF NOT EXISTS formacoes_academicas (
   CHECK (mes_fim IS NULL OR mes_fim BETWEEN 1 AND 12),
   CHECK (ano_fim IS NULL OR ano_fim >= ano_inicio)
 );
+ALTER TABLE formacoes_academicas ALTER COLUMN curso DROP NOT NULL;
 ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS diploma VARCHAR(180);
 ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS area_estudo VARCHAR(180);
 ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS mes_inicio SMALLINT;
