@@ -1359,7 +1359,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
          FROM usuarios u
          WHERE tipo='candidato' AND perfil_publico=TRUE
            AND EXISTS (
-             SELECT 1 FROM regexp_split_to_table($1, '\\s+') AS termo
+             SELECT 1 FROM regexp_split_to_table($1, '\\s+') AS tokens(termo)
              WHERE length(termo) >= 3
                AND (u.nome ILIKE '%' || termo || '%'
                  OR COALESCE(u.titulo_profissional,'') ILIKE '%' || termo || '%'
