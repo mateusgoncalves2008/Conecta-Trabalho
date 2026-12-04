@@ -455,7 +455,8 @@
       const files = [...event.target.files || []];
       for (const file of files) {
         if (mediaItems.length >= 5) { feedback.textContent = 'Você pode adicionar até 5 itens de mídia.'; break; }
-        if (file.size > 5 * 1024 * 1024) { feedback.textContent = 'Cada arquivo deve ter no máximo 5 MB.'; continue; }
+        const usedBytes = mediaItems.reduce((total,item) => total + (Number(item.tamanho)||0),0);
+        if (usedBytes + file.size > 50 * 1024 * 1024) { feedback.textContent = 'O tamanho total dos arquivos de mídia não pode ultrapassar 50 MB.'; continue; }
         const allowed = ['image/png','image/jpeg','image/webp','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'];
         if (!allowed.includes(file.type)) { feedback.textContent = 'Formato de arquivo não compatível.'; continue; }
         const content = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
