@@ -41,7 +41,7 @@ app.use(helmet({ contentSecurityPolicy: { directives }, crossOriginEmbedderPolic
 // CSS, JavaScript, imagens e demais arquivos existentes não precisam consultar o banco.
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-app.use(express.json({ limit: '42mb' }));
+app.use(express.json({ limit: '72mb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(session({
   store: new pgSession({ pool, tableName: 'sessoes', createTableIfMissing: true }),
@@ -917,6 +917,7 @@ const academicMediaTypes = {
 const saveAcademicMedia = async (userId, items, previous = []) => {
   if (!Array.isArray(items) || items.length > 5) throw Object.assign(new Error('Você pode adicionar até 5 itens de mídia.'),{statusCode:400});
   const saved = [];
+  let totalBytes = 0;
   for (const item of items) {
     if (item && typeof item.url === 'string') {
       const parsed = new URL(item.url);
@@ -925,6 +926,8 @@ const saveAcademicMedia = async (userId, items, previous = []) => {
       continue;
     }
     if (item && typeof item.storage_key === 'string' && item.storage_key.startsWith('formacoes/')) {
+      totalBytes += Number(item.tamanho)||0;
+      if (totalBytes > 50*1024*1024) throw Object.assign(new Error('O tamanho total dos arquivos de mídia não pode ultrapassar 50 MB.'),{statusCode:400});
       saved.push({nome:clean(item.nome,255),tipo:clean(item.tipo,120),tamanho:Number(item.tamanho)||0,storage_key:item.storage_key});
       continue;
     }
@@ -932,7 +935,8 @@ const saveAcademicMedia = async (userId, items, previous = []) => {
     const match = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(item.conteudo);
     if (!match || !academicMediaTypes[match[1]]) throw Object.assign(new Error('Formato de mídia não permitido.'),{statusCode:400});
     const body = Buffer.from(match[2],'base64');
-    if (!body.length || body.length > 5*1024*1024) throw Object.assign(new Error('Cada arquivo de mídia deve ter até 5 MB.'),{statusCode:400});
+    totalBytes += body.length;
+    if (!body.length || totalBytes > 50*1024*1024) throw Object.assign(new Error('O tamanho total dos arquivos de mídia não pode ultrapassar 50 MB.'),{statusCode:400});
     if (!s3) throw Object.assign(new Error('O armazenamento de arquivos está indisponível.'),{statusCode:503});
     const ext = academicMediaTypes[match[1]];
     const key = 'formacoes/' + userId + '/' + crypto.randomUUID() + '.' + ext;
