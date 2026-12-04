@@ -404,7 +404,7 @@
       const region = String(data.principalSubdivisionCode || '').split('-').pop() || data.principalSubdivision;
       if (!city) throw new Error('Não foi possível identificar a cidade pela localização.');
       input.value = region ? city + ' - ' + region : city;
-      feedback.textContent = 'Cidade preenchida. Confira antes de salvar.';
+      feedback.textContent = '';
     } catch (error) {
       feedback.textContent = error.code === 1 ? 'Permissão de localização negada. Você pode preencher a cidade manualmente.' : error.code === 3 ? 'A localização demorou demais. Tente novamente.' : (error.message || 'Não foi possível obter sua localização.');
     } finally {
