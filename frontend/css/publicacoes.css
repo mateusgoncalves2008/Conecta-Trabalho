@@ -923,3 +923,26 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
   .publication-video-volume-popover{height:166px}
   .publication-video-volume-popover input{height:160px}
 }
+
+
+/* Centraliza o thumb no eixo da trilha: o input passa a ter a mesma largura dela. */
+.publication-video-volume-popover{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.publication-video-volume-popover input{
+  box-sizing:content-box;
+  width:3px;
+  min-width:3px;
+  max-width:3px;
+  margin-left:0;
+  margin-right:0;
+}
+.publication-video-volume-popover input::-webkit-slider-runnable-track{
+  width:3px;
+}
+.publication-video-volume-popover input::-moz-range-track,
+.publication-video-volume-popover input::-moz-range-progress{
+  width:3px;
+}
