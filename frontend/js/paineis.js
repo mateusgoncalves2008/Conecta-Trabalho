@@ -231,10 +231,17 @@
 
 
   function setupCandidateExpandableText(element) {
-    if (!element || element.dataset.expandableReady === 'true') return;
-    element.dataset.expandableReady = 'true';
-    if (element.textContent.trim().length < 190) return;
+    if (!element) return;
+    const existing = element.nextElementSibling?.classList.contains('candidate-text-toggle')
+      ? element.nextElementSibling : null;
     element.classList.add('candidate-text-collapsed');
+    element.classList.remove('is-expanded');
+    if (existing) existing.remove();
+    const hasOverflow = element.scrollHeight > element.clientHeight + 2;
+    if (!hasOverflow) {
+      element.classList.remove('candidate-text-collapsed');
+      return;
+    }
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'candidate-text-toggle';
@@ -242,7 +249,6 @@
     toggle.innerHTML = 'Exibir tudo <span aria-hidden="true">→</span>';
     toggle.addEventListener('click', () => {
       const expanded = element.classList.toggle('is-expanded');
-      element.classList.toggle('candidate-text-collapsed', !expanded);
       toggle.setAttribute('aria-expanded', String(expanded));
       toggle.innerHTML = expanded
         ? 'Diminuir tudo <span aria-hidden="true">↑</span>'
