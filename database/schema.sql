@@ -227,6 +227,21 @@ CREATE TABLE IF NOT EXISTS pesquisas_populares (
 );
 
 
+CREATE TABLE IF NOT EXISTS formacoes_academicas (
+  id BIGSERIAL PRIMARY KEY,
+  candidato_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  instituicao VARCHAR(180) NOT NULL,
+  curso VARCHAR(180) NOT NULL,
+  ano_inicio SMALLINT NOT NULL CHECK (ano_inicio BETWEEN 1900 AND 2100),
+  ano_fim SMALLINT CHECK (ano_fim BETWEEN 1900 AND 2100),
+  em_andamento BOOLEAN NOT NULL DEFAULT FALSE,
+  criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (ano_fim IS NULL OR ano_fim >= ano_inicio)
+);
+CREATE INDEX IF NOT EXISTS idx_formacoes_academicas_candidato
+  ON formacoes_academicas (candidato_id, ano_inicio DESC, criada_em DESC);
+
 CREATE TABLE IF NOT EXISTS publicacao_comentarios (
   id BIGSERIAL PRIMARY KEY,
   publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE,
