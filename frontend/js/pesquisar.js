@@ -6,13 +6,13 @@
   const resultsNode = document.getElementById('directory-results');
   const summary = document.getElementById('directory-result-summary');
   const filters = [...document.querySelectorAll('[data-directory-filter]')];
+  const initialFilter = new URLSearchParams(window.location.search).get('tipo');
+  let filter = ['pessoas','empresas'].includes(initialFilter) ? initialFilter : 'todos';
   filters.forEach(button => {
     const active = button.dataset.directoryFilter === filter;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
   });
-  const initialFilter = new URLSearchParams(window.location.search).get('tipo');
-  let filter = ['pessoas','empresas'].includes(initialFilter) ? initialFilter : 'todos';
   let currentUser = null;
   let requestId = 0;
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
