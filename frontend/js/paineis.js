@@ -222,6 +222,7 @@
         try {
           await Conecta.api('/api/notificacoes-empresas/' + encodeURIComponent(button.dataset.readCompanyNotification) + '/lida', { method: 'PATCH' });
           await loadCompanyNotifications();
+    await loadCandidateSuggestions();
         } catch (error) { Conecta.toast(error.message); button.disabled = false; }
       }));
     } catch (error) {
@@ -255,6 +256,96 @@
         : 'Exibir tudo <span aria-hidden="true">→</span>';
     });
     element.insertAdjacentElement('afterend', toggle);
+  }
+
+  function recommendationAvatar(image, name, className) {
+    const initials = String(name || 'CT').trim().split(/\\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
+    return image ? '<img class="' + className + '" src="' + escapeHTML(image) + '" alt="" loading="lazy">' :
+      '<span class="' + className + ' recommendation-avatar-fallback" aria-hidden="true">' + escapeHTML(initials || 'CT') + '</span>';
+  }
+
+  function bindSuggestionFollowButtons(root, onChange) {
+    root.querySelectorAll('[data-follow-suggestion]').forEach(button => button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const following = button.getAttribute('aria-pressed') === 'true';
+        const result = await Conecta.api('/api/perfis/' + encodeURIComponent(button.dataset.followSuggestion) + '/seguir', { method: following ? 'DELETE' : 'POST' });
+        button.textContent = result.seguindo ? 'Seguindo' : 'Seguir';
+        button.setAttribute('aria-pressed', String(Boolean(result.seguindo)));
+        button.classList.toggle('is-following', Boolean(result.seguindo));
+        if (onChange) await onChange();
+      } catch (error) { Conecta.toast(error.message); }
+      finally { button.disabled = false; }
+    }));
+  }
+
+  function openPeopleSuggestionsModal(people) {
+    let modal = document.getElementById('candidate-people-suggestions-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'candidate-people-suggestions-modal';
+      modal.className = 'candidate-suggestions-backdrop';
+      modal.setAttribute('aria-hidden', 'true');
+      modal.innerHTML = '<section class="candidate-suggestions-dialog" role="dialog" aria-modal="true" aria-labelledby="candidate-suggestions-title"><header><div><span class="eyebrow">CONECTATRABALHO</span><h2 id="candidate-suggestions-title">Pessoas que talvez você conheça</h2></div><button type="button" data-close-suggestions aria-label="Fechar">×</button></header><div class="candidate-suggestions-modal-list" data-suggestions-modal-list></div></section>';
+      document.body.appendChild(modal);
+      const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('candidate-suggestions-open'); };
+      modal.querySelector('[data-close-suggestions]').addEventListener('click', close);
+      modal.addEventListener('click', event => { if (event.target === modal) close(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('is-open')) close(); });
+    }
+    const list = modal.querySelector('[data-suggestions-modal-list]');
+    list.innerHTML = people.length ? people.map(person => {
+      const name = person.nome || 'Profissional';
+      const href = 'candidato-perfil.html?id=' + encodeURIComponent(person.id);
+      return '<article class="candidate-suggestion-row"><a class="candidate-suggestion-person" href="' + href + '">' +
+        recommendationAvatar(person.foto_perfil, name, 'candidate-suggestion-avatar') +
+        '<span><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(person.titulo_profissional || 'Profissional') + '</small><small>' + escapeHTML(person.cidade || '') + '</small></span></a>' +
+        '<button type="button" class="button button-outline button-small candidate-follow-action" data-follow-suggestion="' + escapeHTML(person.id) + '" aria-pressed="' + String(Boolean(person.seguindo)) + '">' + (person.seguindo ? 'Seguindo' : 'Seguir') + '</button></article>';
+    }).join('') : '<p class="dashboard-empty">Ainda não há pessoas públicas para sugerir.</p>';
+    bindSuggestionFollowButtons(list, () => loadCandidateSuggestions(false));
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('candidate-suggestions-open');
+    modal.querySelector('[data-close-suggestions]').focus();
+  }
+
+  async function loadCandidateSuggestions() {
+    const peopleContainer = document.getElementById('candidate-people-suggestions');
+    const companyContainer = document.getElementById('candidate-company-suggestions');
+    if (!peopleContainer || !companyContainer) return;
+    try {
+      const data = await Conecta.api('/api/sugestoes-candidato');
+      const people = data.pessoas || [];
+      const companies = data.empresas || [];
+      peopleContainer.innerHTML = people.length ? people.slice(0, 5).map(person => {
+        const name = person.nome || 'Profissional';
+        const href = 'candidato-perfil.html?id=' + encodeURIComponent(person.id);
+        return '<article class="candidate-recommendation-item"><a class="candidate-recommendation-person" href="' + href + '">' +
+          recommendationAvatar(person.foto_perfil, name, 'candidate-recommendation-avatar') +
+          '<span><strong>' + escapeHTML(name) + '</strong><small>Do seu setor</small><small>' + escapeHTML(person.titulo_profissional || 'Profissional') + '</small></span></a>' +
+          '<button type="button" class="candidate-follow-action" data-follow-suggestion="' + escapeHTML(person.id) + '" aria-pressed="' + String(Boolean(person.seguindo)) + '">' + (person.seguindo ? 'Seguindo' : 'Seguir') + '</button></article>';
+      }).join('') : '<p class="dashboard-empty">Ainda não há perfis públicos para recomendar.</p>';
+      companyContainer.innerHTML = companies.length ? companies.map(company => {
+        const name = company.nome || 'Empresa';
+        const href = 'empresa-perfil.html?id=' + encodeURIComponent(company.id);
+        const detail = company.empresa_descricao_curta || company.empresa_setor || company.cidade || 'Empresa no ConectaTrabalho';
+        return '<article class="candidate-recommendation-item candidate-recommendation-company"><a class="candidate-recommendation-person" href="' + href + '">' +
+          recommendationAvatar(company.foto_perfil, name, 'candidate-recommendation-avatar company') +
+          '<span><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(detail) + '</small></span></a>' +
+          '<button type="button" class="candidate-follow-action" data-follow-suggestion="' + escapeHTML(company.id) + '" aria-pressed="' + String(Boolean(company.seguindo)) + '">' + (company.seguindo ? 'Seguindo' : 'Seguir') + '</button></article>';
+      }).join('') : '<p class="dashboard-empty">Ainda não há empresas para recomendar.</p>';
+      bindSuggestionFollowButtons(peopleContainer, () => loadCandidateSuggestions());
+      bindSuggestionFollowButtons(companyContainer, () => loadCandidateSuggestions());
+      const showAll = document.getElementById('candidate-people-show-all');
+      if (showAll) {
+        showAll.onclick = () => openPeopleSuggestionsModal(people);
+        showAll.hidden = people.length <= 5;
+      }
+    } catch (error) {
+      peopleContainer.innerHTML = '<p class="dashboard-empty">' + escapeHTML(error.message) + '</p>';
+      companyContainer.innerHTML = '';
+    }
   }
 
   async function loadCandidate() {
