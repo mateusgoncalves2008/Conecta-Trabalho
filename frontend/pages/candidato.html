@@ -62,9 +62,10 @@
           <div class="section-heading"><div><h2>Experiência profissional</h2></div></div>
           <p class="candidate-profile-text" id="candidate-profile-experience">Adicione suas experiências profissionais.</p>
         </section>
-        <section class="dashboard-section candidate-profile-card">
-          <div class="section-heading"><div><h2>Formação e cursos</h2></div></div>
-          <p class="candidate-profile-text" id="candidate-profile-education">Adicione sua formação e cursos.</p>
+        <section class="dashboard-section candidate-profile-card candidate-academic-section" id="candidate-academic-section">
+          <div class="section-heading"><div><h2>Formação acadêmica</h2><p>Exiba suas qualificações e ajude empresas a conhecer sua trajetória acadêmica.</p></div></div>
+          <div class="candidate-academic-list" id="candidate-academic-list"><div class="candidate-academic-empty">Carregando formações acadêmicas...</div></div>
+          <button type="button" class="candidate-academic-add" id="candidate-academic-add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar formação acadêmica</button>
         </section>
         <section class="dashboard-section candidate-profile-card">
           <div class="section-heading"><div><h2>Competências</h2></div></div>
@@ -87,6 +88,25 @@
       </aside>
     </div>
 
+    <div class="candidate-academic-modal" id="candidate-academic-modal" aria-hidden="true">
+      <section class="candidate-academic-dialog" role="dialog" aria-modal="true" aria-labelledby="candidate-academic-modal-title">
+        <header class="candidate-academic-modal-header">
+          <div><span class="eyebrow">SEUS DADOS</span><h2 id="candidate-academic-modal-title">Adicionar formação acadêmica</h2><p>Informe os detalhes da sua formação.</p></div>
+          <button type="button" id="candidate-academic-close" aria-label="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <form id="candidate-academic-form">
+          <label>Instituição de ensino<input name="instituicao" id="candidate-academic-institution" maxlength="180" required placeholder="Ex.: Universidade Federal..."></label>
+          <label>Diploma, curso ou área de estudo<input name="curso" id="candidate-academic-course" maxlength="180" required placeholder="Ex.: Técnico em Informática"></label>
+          <div class="candidate-academic-years">
+            <label>Ano de início<input name="ano_inicio" id="candidate-academic-start" type="number" min="1900" max="2100" required placeholder="Ex.: 2023"></label>
+            <label id="candidate-academic-end-wrap">Ano de conclusão<input name="ano_fim" id="candidate-academic-end" type="number" min="1900" max="2100" placeholder="Ex.: 2026"></label>
+          </div>
+          <label class="candidate-academic-current"><input type="checkbox" id="candidate-academic-current"> Ainda estou estudando nesta instituição</label>
+          <p class="candidate-academic-feedback" id="candidate-academic-feedback" role="status"></p>
+          <footer><button type="button" class="button button-outline" id="candidate-academic-cancel">Cancelar</button><button type="submit" class="button button-primary" id="candidate-academic-submit">Salvar formação</button></footer>
+        </form>
+      </section>
+    </div>
     <section class="dashboard-section" id="vagas-salvas">
       <div class="section-heading"><div><h2>Vagas salvas</h2><p>Oportunidades que você guardou para consultar quando quiser.</p></div><a class="text-link" href="vagas.html">Explorar vagas →</a></div>
       <div id="candidate-saved-jobs" class="dashboard-list"><div class="dashboard-empty">Carregando suas vagas salvas...</div></div>
