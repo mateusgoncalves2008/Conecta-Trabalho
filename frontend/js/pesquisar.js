@@ -32,8 +32,11 @@
       if (id !== requestId) return;
       const people = data.pessoas || [];
       const companies = data.empresas || [];
-      const count = people.length + companies.length;
-      summary.textContent = count + (count === 1 ? ' resultado encontrado' : ' resultados encontrados');
+      const relatedPeople = data.pessoas_relacionadas || [];
+      const count = people.length + companies.length + relatedPeople.length;
+      summary.textContent = relatedPeople.length && !people.length
+        ? relatedPeople.length + (relatedPeople.length === 1 ? ' perfil relacionado' : ' perfis relacionados')
+        : count + (count === 1 ? ' resultado encontrado' : ' resultados encontrados');
       const cards = [];
       const renderPersonCard = person => {
         const description = person.titulo_profissional || 'Profissional';
@@ -43,7 +46,6 @@
           '<a class="button button-outline button-small" href="' + profileUrl + '">Ver perfil</a></article>';
       };
       people.forEach(person => cards.push(renderPersonCard(person)));
-      const relatedPeople = data.pessoas_relacionadas || [];
       if (!people.length && relatedPeople.length) {
         cards.push('<section class="directory-related-section" aria-label="Perfis relacionados à pesquisa"><div class="directory-related-heading"><h2>Alguns perfis relacionados à pesquisa</h2><p>Não encontramos um perfil com esse nome exato, mas estes profissionais têm informações relacionadas ao que você pesquisou.</p></div>' +
           relatedPeople.map(renderPersonCard).join('') + '</section>');
