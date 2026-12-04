@@ -402,6 +402,92 @@
     const feedback = $('candidate-academic-feedback');
     const submit = $('candidate-academic-submit');
     const current = $('candidate-academic-current');
+    const institutionCatalog = [
+      ['Fundação Getulio Vargas (FGV)','fgv.br','Instituição de ensino · Brasil'],
+      ['Universidade de São Paulo (USP)','usp.br','Universidade · São Paulo, SP'],
+      ['Universidade Federal de Minas Gerais (UFMG)','ufmg.br','Universidade · Belo Horizonte, MG'],
+      ['Universidade Federal de Santa Catarina (UFSC)','ufsc.br','Universidade · Florianópolis, SC'],
+      ['Universidade Federal do Rio de Janeiro (UFRJ)','ufrj.br','Universidade · Rio de Janeiro, RJ'],
+      ['Universidade Federal de Viçosa (UFV)','ufv.br','Universidade · Viçosa, MG'],
+      ['Universidade Federal de Juiz de Fora (UFJF)','ufjf.br','Universidade · Juiz de Fora, MG'],
+      ['Universidade Federal de Ouro Preto (UFOP)','ufop.br','Universidade · Ouro Preto, MG'],
+      ['Universidade Federal dos Vales do Jequitinhonha e Mucuri (UFVJM)','ufvjm.edu.br','Universidade · Diamantina, MG'],
+      ['Universidade Federal de São João del-Rei (UFSJ)','ufsj.edu.br','Universidade · São João del-Rei, MG'],
+      ['Universidade Federal de Uberlândia (UFU)','ufu.br','Universidade · Uberlândia, MG'],
+      ['Universidade Federal de Lavras (UFLA)','ufla.br','Universidade · Lavras, MG'],
+      ['Universidade Federal do Espírito Santo (UFES)','ufes.br','Universidade · Vitória, ES'],
+      ['Universidade Federal Fluminense (UFF)','uff.br','Universidade · Niterói, RJ'],
+      ['Universidade de Brasília (UnB)','unb.br','Universidade · Brasília, DF'],
+      ['Universidade Estadual de Campinas (Unicamp)','unicamp.br','Universidade · Campinas, SP'],
+      ['Universidade Estadual Paulista (Unesp)','unesp.br','Universidade · São Paulo, SP'],
+      ['Pontifícia Universidade Católica de Minas Gerais (PUC Minas)','pucminas.br','Universidade · Belo Horizonte, MG'],
+      ['Pontifícia Universidade Católica de São Paulo (PUC-SP)','pucsp.br','Universidade · São Paulo, SP'],
+      ['Universidade Presbiteriana Mackenzie','mackenzie.br','Universidade · São Paulo, SP'],
+      ['Centro Universitário FEI','fei.edu.br','Centro universitário · São Bernardo do Campo, SP'],
+      ['FIAP','fiap.com.br','Centro universitário · São Paulo, SP'],
+      ['Fundação Escola de Comércio Álvares Penteado (FECAP)','fecap.br','Centro universitário · São Paulo, SP'],
+      ['Centro Universitário Senac','sp.senac.br','Centro universitário · Brasil'],
+      ['Universidade Paulista (UNIP)','unip.br','Universidade · Brasil'],
+      ['Universidade Nove de Julho (UNINOVE)','uninove.br','Universidade · São Paulo, SP'],
+      ['Universidade Cruzeiro do Sul','cruzeirodosul.edu.br','Universidade · Brasil'],
+      ['Centro Universitário Internacional (UNINTER)','uninter.com','Centro universitário · Brasil'],
+      ['Centro Universitário FMU','fmu.br','Centro universitário · São Paulo, SP'],
+      ['Universidade Estácio de Sá','estacio.br','Universidade · Brasil'],
+      ['Universidade do Vale do Rio dos Sinos (Unisinos)','unisinos.br','Universidade · São Leopoldo, RS'],
+      ['Universidade Feevale','feevale.br','Universidade · Novo Hamburgo, RS'],
+      ['Universidade Positivo','up.edu.br','Universidade · Curitiba, PR'],
+      ['Instituto Federal de Minas Gerais (IFMG)','ifmg.edu.br','Instituto federal · Minas Gerais'],
+      ['Instituto Federal do Norte de Minas Gerais (IFNMG)','ifnmg.edu.br','Instituto federal · Minas Gerais'],
+      ['Instituto Federal de São Paulo (IFSP)','ifsp.edu.br','Instituto federal · São Paulo'],
+      ['Instituto Federal do Espírito Santo (IFES)','ifes.edu.br','Instituto federal · Espírito Santo']
+    ];
+    const degreeCatalog = ['Ensino Médio','Técnico','Tecnólogo','Bacharelado','Licenciatura','Pós-graduação Lato Sensu','Especialização','MBA','Mestrado','Mestrado Profissional','Doutorado','Pós-doutorado','Certificado','Curso livre'];
+    const studyAreaCatalog = ['Administração','Administração Pública','Agronomia','Análise e Desenvolvimento de Sistemas','Arquitetura e Urbanismo','Artes','Biomedicina','Ciência da Computação','Ciências Biológicas','Ciências Contábeis','Ciências Econômicas','Ciências Sociais','Comércio Exterior','Comunicação Social','Design','Direito','Educação Física','Enfermagem','Engenharia Ambiental','Engenharia Civil','Engenharia de Computação','Engenharia de Produção','Engenharia Elétrica','Engenharia Mecânica','Engenharia Química','Estética e Cosmética','Farmácia','Filosofia','Física','Fisioterapia','Gastronomia','Geografia','Gestão Comercial','Gestão de Recursos Humanos','Gestão Financeira','História','Jornalismo','Letras','Logística','Marketing','Matemática','Medicina','Medicina Veterinária','Nutrição','Odontologia','Pedagogia','Processos Gerenciais','Psicologia','Publicidade e Propaganda','Química','Radiologia','Redes de Computadores','Relações Internacionais','Sistemas de Informação','Sistemas para Internet','Serviço Social','Turismo'];
+    const attachSuggestions = (input, items, kind) => {
+      const dropdown = document.createElement('div');
+      dropdown.className = 'candidate-academic-suggestions'; dropdown.hidden = true;
+      input.insertAdjacentElement('afterend', dropdown);
+      const labelOf = item => Array.isArray(item) ? item[0] : item;
+      let matches = [], activeIndex = -1;
+      const close = () => { dropdown.hidden = true; dropdown.replaceChildren(); activeIndex = -1; };
+      const choose = item => { input.value = labelOf(item); input.dispatchEvent(new Event('change',{bubbles:true})); close(); };
+      const render = () => {
+        const query = input.value.trim().toLocaleLowerCase('pt-BR');
+        if (!query) { close(); return; }
+        matches = items.filter(item => labelOf(item).toLocaleLowerCase('pt-BR').includes(query)).slice(0,8);
+        dropdown.replaceChildren(); activeIndex = -1;
+        if (!matches.length) {
+          const empty=document.createElement('div'); empty.className='candidate-academic-suggestion-empty'; empty.textContent='Nenhuma sugestão encontrada. Você pode manter o texto digitado.'; dropdown.appendChild(empty);
+        } else matches.forEach(item => {
+          const option=document.createElement('button'); option.type='button'; option.className='candidate-academic-suggestion';
+          if(kind==='institution'){
+            const logo=document.createElement('img'); logo.className='candidate-academic-suggestion-logo'; logo.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=64'; logo.alt=''; logo.loading='lazy';
+            logo.onerror=()=>{const fallback=document.createElement('span');fallback.className='candidate-academic-suggestion-logo-fallback';fallback.textContent=labelOf(item).split(/\\s+/).map(part=>part[0]).join('').slice(0,3).toUpperCase();logo.replaceWith(fallback);};
+            const details=document.createElement('span');details.className='candidate-academic-suggestion-details';
+            const name=document.createElement('strong');name.textContent=item[0];
+            const meta=document.createElement('small');meta.textContent=item[2];details.append(name,meta);option.append(logo,details);
+          } else {const name=document.createElement('span');name.textContent=labelOf(item);option.appendChild(name);}
+          option.addEventListener('mousedown',event=>event.preventDefault()); option.addEventListener('click',()=>choose(item)); dropdown.appendChild(option);
+        });
+        dropdown.hidden=false;
+      };
+      input.addEventListener('input',render); input.addEventListener('focus',render);
+      input.addEventListener('keydown',event=>{
+        if(dropdown.hidden)return;
+        const options=[...dropdown.querySelectorAll('.candidate-academic-suggestion')];
+        if(event.key==='ArrowDown'&&options.length){event.preventDefault();activeIndex=(activeIndex+1)%options.length;}
+        else if(event.key==='ArrowUp'&&options.length){event.preventDefault();activeIndex=(activeIndex-1+options.length)%options.length;}
+        else if(event.key==='Enter'&&activeIndex>=0&&matches[activeIndex]){event.preventDefault();choose(matches[activeIndex]);return;}
+        else if(event.key==='Escape'){close();return;}
+        options.forEach((option,index)=>option.classList.toggle('is-active',index===activeIndex));
+      });
+      document.addEventListener('click',event=>{if(event.target!==input&&!dropdown.contains(event.target))close();});
+      input.addEventListener('blur',()=>setTimeout(()=>{if(!dropdown.contains(document.activeElement))close();},120));
+    };
+    attachSuggestions($('candidate-academic-institution'),institutionCatalog,'institution');
+    attachSuggestions($('candidate-academic-degree'),degreeCatalog,'degree');
+    attachSuggestions($('candidate-academic-area'),studyAreaCatalog,'area');
+
     const mediaItems = [];
     let editingId = null;
     const months = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
