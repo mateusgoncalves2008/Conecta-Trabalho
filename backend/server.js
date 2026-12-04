@@ -1455,6 +1455,40 @@ app.delete('/api/empresas/:id/seguir', role('candidato'), asyncRoute(async (req,
   res.json({ sucesso: true, seguindo: false, total_seguidores: count.rows[0].total });
 }));
 
+app.get('/api/sugestoes-candidato', role('candidato'), asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const currentId = Number(req.session.user.id);
+  const profileResult = await pool.query("SELECT titulo_profissional,competencias FROM usuarios WHERE id=$1 AND tipo='candidato'", [currentId]);
+  const profile = profileResult.rows[0] || {};
+  const title = String(profile.titulo_profissional || '').trim();
+  const skills = String(profile.competencias || '').trim();
+  const people = await pool.query(
+    `SELECT u.id,u.nome,u.cidade,u.titulo_profissional,u.foto_perfil,u.visibilidade_foto,
+      EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.usuario_id=$1 AND es.empresa_id=u.id) AS seguindo
+     FROM usuarios u
+     WHERE u.tipo='candidato' AND u.perfil_publico=TRUE AND u.id<>$1
+     ORDER BY CASE WHEN $2<>'' AND COALESCE(u.titulo_profissional,'') ILIKE '%' || $2 || '%' THEN 0
+                   WHEN $3<>'' AND COALESCE(u.competencias,'') ILIKE '%' || $3 || '%' THEN 1 ELSE 2 END,
+       u.nome LIMIT 12`,
+    [currentId, title, skills.slice(0, 80)]
+  );
+  const companies = await pool.query(
+    `SELECT u.id,COALESCE(NULLIF(u.nome_empresa,''),NULLIF(u.nome_fantasia,''),u.nome) AS nome,
+      u.cidade,u.empresa_setor,u.empresa_descricao_curta,u.foto_perfil,
+      (SELECT COUNT(*)::int FROM empresas_seguidoras es2 WHERE es2.empresa_id=u.id) AS total_seguidores,
+      EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.usuario_id=$1 AND es.empresa_id=u.id) AS seguindo
+     FROM usuarios u WHERE u.tipo='empresa' AND u.id<>$1
+     ORDER BY CASE WHEN $2<>'' AND COALESCE(u.empresa_setor,'') ILIKE '%' || $2 || '%' THEN 0 ELSE 1 END,
+       total_seguidores DESC, nome LIMIT 6`,
+    [currentId, title]
+  );
+  res.json({
+    pessoas: people.rows.map(person => ({ ...person, foto_perfil: person.visibilidade_foto === 'todos' || req.session.user
+      ? imageReference(person.id, 'foto_perfil', person.foto_perfil) : null })),
+    empresas: companies.rows.map(company => ({ ...company, foto_perfil: imageReference(company.id, 'foto_perfil', company.foto_perfil) }))
+  });
+}));
+
 app.get('/api/empresas-seguidas', role('candidato'), asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const result = await pool.query(
