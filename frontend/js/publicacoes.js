@@ -1306,7 +1306,26 @@
   });
   feed.addEventListener('input', event => handleCustomVideoControl(event, feed));
   feed.addEventListener('change', event => handleCustomVideoControl(event, feed));
+  function pausePublicationMedia(card) {
+    card.querySelectorAll('video').forEach(video => {
+      if (!video.paused) video.pause();
+    });
+  }
+
+  function showPublicationLikeEffect(card) {
+    const media = card.querySelector('.publication-media, [data-publication-carousel], video') || card;
+    const effect = document.createElement('div');
+    effect.className = 'publication-like-burst';
+    effect.setAttribute('aria-hidden', 'true');
+    effect.innerHTML = '<svg viewBox="0 0 100 100"><path d="M50 88 15 54C-7 31 9 5 31 8c9 1 15 7 19 14C56 15 63 9 73 8c22-3 34 23 12 46Z"/></svg>';
+    media.appendChild(effect);
+    effect.addEventListener('animationend', () => effect.remove(), { once: true });
+  }
+
   feed.addEventListener('click', async event => {
+    const clickedCard = event.target.closest('.publication-card');
+    const interactiveTarget = event.target.closest('button, a, input, textarea, select, label, audio, [contenteditable="true"], .publication-comments-panel, .publication-card-menu');
+    if (clickedCard && !interactiveTarget) pausePublicationMedia(clickedCard);
     if (handleCustomVideoControl(event, feed)) return;
     const carouselControl = event.target.closest('[data-carousel-step], [data-carousel-go]');
     if (carouselControl) {
@@ -1464,6 +1483,18 @@
     }
   });
 
+
+
+  feed.addEventListener('dblclick', event => {
+    const card = event.target.closest('.publication-card');
+    const interactiveTarget = event.target.closest('button, a, input, textarea, select, label, audio, [contenteditable="true"], .publication-comments-panel, .publication-card-menu');
+    if (!card || interactiveTarget) return;
+    event.preventDefault();
+    pausePublicationMedia(card);
+    showPublicationLikeEffect(card);
+    const likeButton = card.querySelector('[data-action="like"]');
+    if (likeButton && likeButton.getAttribute('aria-pressed') !== 'true') likeButton.click();
+  });
 
 
 
