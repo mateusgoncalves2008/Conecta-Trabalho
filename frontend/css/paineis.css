@@ -1323,3 +1323,19 @@ body.candidate-academic-open{overflow:hidden}
 .candidate-profile-side {
   gap: 8px;
 }
+
+
+/* Autocomplete de instituição, diploma e área de estudo */
+.candidate-academic-field{position:relative}
+.candidate-academic-suggestions{position:absolute;z-index:1305;top:calc(100% + 3px);left:0;right:0;max-height:260px;overflow-y:auto;border:1px solid #d5dce2;border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(20,35,50,.16)}
+.candidate-academic-suggestions[hidden]{display:none}
+.candidate-academic-suggestion{display:flex;width:100%;min-height:48px;align-items:center;gap:11px;padding:8px 12px;border:0;border-bottom:1px solid #eef1f3;background:#fff;color:#263746;text-align:left;cursor:pointer;font:inherit}
+.candidate-academic-suggestion:last-child{border-bottom:0}
+.candidate-academic-suggestion:hover,.candidate-academic-suggestion.is-active{background:#f0f5f9}
+.candidate-academic-suggestion-logo,.candidate-academic-suggestion-logo-fallback{width:32px;height:32px;flex:0 0 32px;object-fit:contain;border:1px solid #e3e8ec;border-radius:5px;background:#fff}
+.candidate-academic-suggestion-logo-fallback{display:grid;place-items:center;color:#4b6275;font-size:9px;font-weight:750}
+.candidate-academic-suggestion-details{display:grid;gap:3px;min-width:0}
+.candidate-academic-suggestion-details strong{overflow:hidden;color:#263746;font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.candidate-academic-suggestion-details small{color:#75818b;font-size:10px;font-weight:400}
+.candidate-academic-suggestion>span{font-size:12px;font-weight:500}
+.candidate-academic-suggestion-empty{padding:12px;color:#687681;font-size:11px;font-weight:400}
