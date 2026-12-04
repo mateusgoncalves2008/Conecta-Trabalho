@@ -78,3 +78,9 @@ html[data-theme=dark] .public-candidate-tags span{background:#2b3b50;color:#d7e0
 .public-candidate-followers strong{color:var(--ink);font-size:14px}
 html[data-theme=dark] .public-candidate-followers strong{color:#e7edf5}
 @media(max-width:600px){.public-candidate-social{gap:8px}.public-candidate-follow{min-height:38px;min-width:100px}}
+
+.directory-related-section{display:grid;gap:11px;margin:8px 0 4px}
+.directory-related-heading{padding:8px 2px 3px}
+.directory-related-heading h2{margin:0 0 5px;color:var(--navy);font-size:16px}
+.directory-related-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+html[data-theme=dark] .directory-related-heading h2{color:#e7edf5}
