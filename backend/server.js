@@ -1331,7 +1331,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
   const query = clean(req.query.q, 100);
   const type = ['todos', 'pessoas', 'empresas'].includes(req.query.tipo) ? req.query.tipo : 'todos';
   const term = '%' + query + '%';
-  const results = { pessoas: [], empresas: [] };
+  const results = { pessoas: [], empresas: [], pessoas_relacionadas: [] };
 
   if (type !== 'empresas') {
     const people = await pool.query(
@@ -1350,6 +1350,34 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
       foto_perfil: person.visibilidade_foto === 'todos' || req.session.user
         ? imageReference(person.id, 'foto_perfil', person.foto_perfil) : null
     }));
+
+    // Se não houver correspondência direta, sugere somente candidatos com perfil público
+    // que compartilhem termos relevantes com a pesquisa.
+    if (!results.pessoas.length && query.trim().length >= 3) {
+      const related = await pool.query(
+        `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,competencias,foto_perfil,visibilidade_foto
+         FROM usuarios u
+         WHERE tipo='candidato' AND perfil_publico=TRUE
+           AND EXISTS (
+             SELECT 1 FROM regexp_split_to_table($1, '\\s+') AS termo
+             WHERE length(termo) >= 3
+               AND (u.nome ILIKE '%' || termo || '%'
+                 OR COALESCE(u.titulo_profissional,'') ILIKE '%' || termo || '%'
+                 OR COALESCE(u.cidade,'') ILIKE '%' || termo || '%'
+                 OR COALESCE(u.competencias::text,'') ILIKE '%' || termo || '%')
+           )
+         ORDER BY nome LIMIT 8`,
+        [query]
+      );
+      results.pessoas_relacionadas = related.rows.map(person => ({
+        id: person.id, nome: person.nome, cidade: person.cidade,
+        titulo_profissional: person.titulo_profissional,
+        resumo_profissional: person.resumo_profissional,
+        competencias: person.competencias,
+        foto_perfil: person.visibilidade_foto === 'todos' || req.session.user
+          ? imageReference(person.id, 'foto_perfil', person.foto_perfil) : null
+      }));
+    }
   }
 
   if (type !== 'pessoas') {
