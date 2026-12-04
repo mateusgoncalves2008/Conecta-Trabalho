@@ -28,7 +28,7 @@
     const query = input.value.trim();
     Conecta.renderSkeleton(resultsNode, 'directory');
     try {
-      const data = await Conecta.api('/api/pesquisar?q=' + encodeURIComponent(query) + '&tipo=' + encodeURIComponent(filter));
+      const data = await Promise.race([\n        Conecta.api('/api/pesquisar?q=' + encodeURIComponent(query) + '&tipo=' + encodeURIComponent(filter)),\n        new Promise((_, reject) => window.setTimeout(() => reject(new Error('A pesquisa demorou mais que o esperado. Verifique sua conexão e tente novamente.')), 12000))\n      ]);
       if (id !== requestId) return;
       const people = data.pessoas || [];
       const companies = data.empresas || [];
