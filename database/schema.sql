@@ -231,14 +231,35 @@ CREATE TABLE IF NOT EXISTS formacoes_academicas (
   id BIGSERIAL PRIMARY KEY,
   candidato_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   instituicao VARCHAR(180) NOT NULL,
-  curso VARCHAR(180) NOT NULL,
+  diploma VARCHAR(180),
+  area_estudo VARCHAR(180),
+  mes_inicio SMALLINT,
   ano_inicio SMALLINT NOT NULL CHECK (ano_inicio BETWEEN 1900 AND 2100),
-  ano_fim SMALLINT CHECK (ano_fim BETWEEN 1900 AND 2100),
+  mes_fim SMALLINT,
+  ano_fim SMALLINT,
   em_andamento BOOLEAN NOT NULL DEFAULT FALSE,
+  nota VARCHAR(200),
+  atividades VARCHAR(500),
+  descricao VARCHAR(1000),
+  competencias JSONB NOT NULL DEFAULT '[]'::jsonb,
+  midias JSONB NOT NULL DEFAULT '[]'::jsonb,
+  notificar_rede BOOLEAN NOT NULL DEFAULT TRUE,
   criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   atualizada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (mes_inicio IS NULL OR mes_inicio BETWEEN 1 AND 12),
+  CHECK (mes_fim IS NULL OR mes_fim BETWEEN 1 AND 12),
   CHECK (ano_fim IS NULL OR ano_fim >= ano_inicio)
 );
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS diploma VARCHAR(180);
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS area_estudo VARCHAR(180);
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS mes_inicio SMALLINT;
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS mes_fim SMALLINT;
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS nota VARCHAR(200);
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS atividades VARCHAR(500);
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS descricao VARCHAR(1000);
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS competencias JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS midias JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE formacoes_academicas ADD COLUMN IF NOT EXISTS notificar_rede BOOLEAN NOT NULL DEFAULT TRUE;
 CREATE INDEX IF NOT EXISTS idx_formacoes_academicas_candidato
   ON formacoes_academicas (candidato_id, ano_inicio DESC, criada_em DESC);
 
