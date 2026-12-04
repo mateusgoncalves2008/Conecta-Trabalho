@@ -111,7 +111,10 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     'CREATE TABLE IF NOT EXISTS publicacao_denuncias (id BIGSERIAL PRIMARY KEY, publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE, denunciante_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, motivo VARCHAR(100) NOT NULL, detalhe VARCHAR(500), status VARCHAR(20) NOT NULL DEFAULT \'pendente\' CHECK (status IN (\'pendente\',\'em_analise\',\'resolvida\',\'descartada\')), criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE (publicacao_id, denunciante_id))',
     'CREATE INDEX IF NOT EXISTS idx_publicacao_denuncias_status_data ON publicacao_denuncias (status, criada_em DESC)',
     'CREATE TABLE IF NOT EXISTS publicacoes_salvas (publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE, usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, salva_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (publicacao_id, usuario_id))',
-    'CREATE INDEX IF NOT EXISTS idx_publicacoes_salvas_usuario_data ON publicacoes_salvas (usuario_id, salva_em DESC)'
+    'CREATE INDEX IF NOT EXISTS idx_publicacoes_salvas_usuario_data ON publicacoes_salvas (usuario_id, salva_em DESC)',
+    'CREATE TABLE IF NOT EXISTS publicacao_comentarios (id BIGSERIAL PRIMARY KEY, publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE, usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, comentario_pai_id BIGINT REFERENCES publicacao_comentarios(id) ON DELETE CASCADE, comentario TEXT NOT NULL, criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), removido_em TIMESTAMPTZ)',
+    'CREATE INDEX IF NOT EXISTS idx_publicacao_comentarios_post_data ON publicacao_comentarios (publicacao_id, criado_em, id)',
+    'CREATE INDEX IF NOT EXISTS idx_publicacao_comentarios_parent ON publicacao_comentarios (comentario_pai_id, criado_em, id)'
   ].join(';'));
   const schemaReady = profileSchemaReady ? Promise.all([profileSchemaReady, publicationSchemaReady]) : publicationSchemaReady;
 
@@ -447,11 +450,12 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     const rows = posts.rows.slice(0, limit);
     if (!rows.length) return res.json({ publicacoes: [], proximoCursor: null });
     const ids = rows.map(post => post.id);
-    const [mediaResult, reactionResult, myReactionResult, mySavedResult] = await Promise.all([
+    const [mediaResult, reactionResult, myReactionResult, mySavedResult, commentCountResult] = await Promise.all([
       pool.query('SELECT id,publicacao_id,tipo,mime_type,tamanho_bytes,duracao_segundos,ordem,legendas_status FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id', [ids]),
       pool.query('SELECT publicacao_id,emoji,COUNT(*)::int AS total FROM publicacao_reacoes WHERE publicacao_id=ANY($1::bigint[]) GROUP BY publicacao_id,emoji ORDER BY emoji', [ids]),
       req.session.user ? pool.query('SELECT publicacao_id FROM publicacao_reacoes WHERE usuario_id=$1 AND publicacao_id=ANY($2::bigint[])', [req.session.user.id, ids]) : Promise.resolve({ rows: [] }),
-      req.session.user ? pool.query('SELECT publicacao_id FROM publicacoes_salvas WHERE usuario_id=$1 AND publicacao_id=ANY($2::bigint[])', [req.session.user.id, ids]) : Promise.resolve({ rows: [] })
+      req.session.user ? pool.query('SELECT publicacao_id FROM publicacoes_salvas WHERE usuario_id=$1 AND publicacao_id=ANY($2::bigint[])', [req.session.user.id, ids]) : Promise.resolve({ rows: [] }),
+      pool.query('SELECT publicacao_id,COUNT(*)::int AS total FROM publicacao_comentarios WHERE publicacao_id=ANY($1::bigint[]) AND removido_em IS NULL GROUP BY publicacao_id', [ids])
     ]);
     const mediaByPost = new Map();
     for (const media of mediaResult.rows) {
@@ -470,6 +474,7 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     }
     const myReactions = new Set(myReactionResult.rows.map(item => String(item.publicacao_id)));
     const mySaved = new Set(mySavedResult.rows.map(item => String(item.publicacao_id)));
+    const commentCounts = new Map(commentCountResult.rows.map(item => [String(item.publicacao_id), Number(item.total || 0)]));
     res.json({
       publicacoes: rows.map(post => ({
         id: post.id, descricao: post.descricao, criadaEm: post.criada_em,
@@ -484,10 +489,110 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
         reacoes: reactionsByPost.get(post.id) || [],
         minhaCurtida: myReactions.has(String(post.id)),
         minhaSalva: mySaved.has(String(post.id)),
+        totalComentarios: commentCounts.get(String(post.id)) || 0,
         minha: Boolean(req.session.user && String(req.session.user.id) === String(post.autor_id))
       })),
       proximoCursor: hasMore ? cursor + limit : null
     });
+  }));
+
+  router.get('/:id/comentarios', member, asyncRoute(async (req, res) => {
+    await schemaReady;
+    const postId = Number(req.params.id);
+    if (!Number.isSafeInteger(postId) || postId < 1) return res.status(400).json({ erro: 'Publicação inválida.' });
+    const post = await pool.query('SELECT id,autor_id FROM publicacoes WHERE id=$1', [postId]);
+    if (!post.rowCount) return res.status(404).json({ erro: 'Publicação não encontrada.' });
+    const result = await pool.query(
+      `SELECT c.id,c.publicacao_id,c.usuario_id,c.comentario_pai_id,c.comentario,c.criado_em,c.atualizado_em,c.removido_em,
+        u.nome,COALESCE(NULLIF(u.nome_empresa,''),NULLIF(u.nome_fantasia,''),u.nome) AS nome_exibicao,u.tipo,u.foto_perfil,u.visibilidade_foto
+       FROM publicacao_comentarios c JOIN usuarios u ON u.id=c.usuario_id
+       WHERE c.publicacao_id=$1 ORDER BY c.criado_em ASC,c.id ASC LIMIT 300`,
+      [postId]
+    );
+    res.json({ comentarios: result.rows.map(row => ({
+      id: row.id, publicacaoId: row.publicacao_id, comentarioPaiId: row.comentario_pai_id,
+      comentario: row.removido_em ? '' : row.comentario, removido: Boolean(row.removido_em),
+      criadoEm: row.criado_em, atualizadoEm: row.atualizado_em,
+      autor: {
+        id: row.usuario_id, nome: row.nome_exibicao, tipo: row.tipo,
+        foto: (String(req.session.user.id) === String(row.usuario_id) || row.visibilidade_foto === 'todos' || row.visibilidade_foto === 'usuarios') ? imageReference(row.usuario_id, 'foto_perfil', row.foto_perfil) : null
+      },
+      podeEditar: !row.removido_em && String(req.session.user.id) === String(row.usuario_id),
+      podeExcluir: !row.removido_em && (String(req.session.user.id) === String(row.usuario_id) || String(req.session.user.id) === String(post.rows[0].autor_id))
+    })) });
+  }));
+
+  router.post('/:id/comentarios', member, asyncRoute(async (req, res) => {
+    await schemaReady;
+    const postId = Number(req.params.id);
+    const body = String(req.body?.comentario || '').trim();
+    const parentId = req.body?.comentarioPaiId == null || req.body?.comentarioPaiId === '' ? null : Number(req.body.comentarioPaiId);
+    if (!Number.isSafeInteger(postId) || postId < 1) return res.status(400).json({ erro: 'Publicação inválida.' });
+    if (!body || body.length > 2000) return res.status(400).json({ erro: 'O comentário deve ter entre 1 e 2.000 caracteres.' });
+    if (parentId !== null && (!Number.isSafeInteger(parentId) || parentId < 1)) return res.status(400).json({ erro: 'Comentário de resposta inválido.' });
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const post = await client.query('SELECT id FROM publicacoes WHERE id=$1 FOR SHARE', [postId]);
+      if (!post.rowCount) {
+        await client.query('ROLLBACK');
+        return res.status(404).json({ erro: 'Publicação não encontrada.' });
+      }
+      if (parentId !== null) {
+        const parent = await client.query('SELECT id,comentario_pai_id FROM publicacao_comentarios WHERE id=$1 AND publicacao_id=$2 AND removido_em IS NULL FOR SHARE', [parentId, postId]);
+        if (!parent.rowCount || parent.rows[0].comentario_pai_id !== null) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ erro: 'Só é possível responder a um comentário principal desta publicação.' });
+        }
+      }
+      const inserted = await client.query(
+        'INSERT INTO publicacao_comentarios (publicacao_id,usuario_id,comentario_pai_id,comentario) VALUES ($1,$2,$3,$4) RETURNING id,publicacao_id,usuario_id,comentario_pai_id,comentario,criado_em,atualizado_em',
+        [postId, req.session.user.id, parentId, body]
+      );
+      await client.query('COMMIT');
+      const row = inserted.rows[0];
+      const user = await pool.query("SELECT id,nome,COALESCE(NULLIF(nome_empresa,''),NULLIF(nome_fantasia,''),nome) AS nome_exibicao,tipo,foto_perfil,visibilidade_foto FROM usuarios WHERE id=$1", [req.session.user.id]);
+      const author = user.rows[0];
+      res.status(201).json({ comentario: {
+        id: row.id, publicacaoId: row.publicacao_id, comentarioPaiId: row.comentario_pai_id,
+        comentario: row.comentario, criadoEm: row.criado_em, atualizadoEm: row.atualizado_em,
+        removido: false, podeEditar: true, podeExcluir: true,
+        autor: { id: author.id, nome: author.nome_exibicao, tipo: author.tipo,
+          foto: imageReference(author.id, 'foto_perfil', author.foto_perfil) }
+      }});
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
+  }));
+
+  router.put('/:id/comentarios/:comentarioId', member, asyncRoute(async (req, res) => {
+    await schemaReady;
+    const postId = Number(req.params.id), commentId = Number(req.params.comentarioId);
+    const body = String(req.body?.comentario || '').trim();
+    if (!Number.isSafeInteger(postId) || postId < 1 || !Number.isSafeInteger(commentId) || commentId < 1) return res.status(400).json({ erro: 'Comentário inválido.' });
+    if (!body || body.length > 2000) return res.status(400).json({ erro: 'O comentário deve ter entre 1 e 2.000 caracteres.' });
+    const result = await pool.query(
+      'UPDATE publicacao_comentarios SET comentario=$1,atualizado_em=NOW() WHERE id=$2 AND publicacao_id=$3 AND usuario_id=$4 AND removido_em IS NULL RETURNING id,comentario,atualizado_em',
+      [body, commentId, postId, req.session.user.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ erro: 'Comentário não encontrado ou você não tem permissão para editá-lo.' });
+    res.json({ sucesso: true, comentario: result.rows[0] });
+  }));
+
+  router.delete('/:id/comentarios/:comentarioId', member, asyncRoute(async (req, res) => {
+    await schemaReady;
+    const postId = Number(req.params.id), commentId = Number(req.params.comentarioId);
+    if (!Number.isSafeInteger(postId) || postId < 1 || !Number.isSafeInteger(commentId) || commentId < 1) return res.status(400).json({ erro: 'Comentário inválido.' });
+    const result = await pool.query(
+      `UPDATE publicacao_comentarios c SET removido_em=NOW(),comentario='Comentário removido',atualizado_em=NOW()
+       WHERE c.id=$1 AND c.publicacao_id=$2 AND c.removido_em IS NULL
+       AND (c.usuario_id=$3 OR EXISTS (SELECT 1 FROM publicacoes p WHERE p.id=c.publicacao_id AND p.autor_id=$3))
+       RETURNING c.id`,
+      [commentId, postId, req.session.user.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ erro: 'Comentário não encontrado ou você não tem permissão para removê-lo.' });
+    res.json({ sucesso: true });
   }));
 
   router.post('/:id/salvar', member, asyncRoute(async (req, res) => {
