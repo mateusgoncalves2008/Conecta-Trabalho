@@ -225,3 +225,19 @@ CREATE TABLE IF NOT EXISTS pesquisas_populares (
   total_pesquisas BIGINT NOT NULL DEFAULT 0 CHECK (total_pesquisas >= 0),
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+CREATE TABLE IF NOT EXISTS publicacao_comentarios (
+  id BIGSERIAL PRIMARY KEY,
+  publicacao_id BIGINT NOT NULL REFERENCES publicacoes(id) ON DELETE CASCADE,
+  usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  comentario_pai_id BIGINT REFERENCES publicacao_comentarios(id) ON DELETE CASCADE,
+  comentario TEXT NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  removido_em TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_publicacao_comentarios_post_data
+  ON publicacao_comentarios (publicacao_id, criado_em, id);
+CREATE INDEX IF NOT EXISTS idx_publicacao_comentarios_parent
+  ON publicacao_comentarios (comentario_pai_id, criado_em, id);
