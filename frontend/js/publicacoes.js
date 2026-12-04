@@ -598,6 +598,26 @@
       '<div class="publication-media-viewport"><div class="publication-media-track">' + slides + '</div></div>' + controls + '</div>';
   }
 
+  function renderCommentItem(comment, nested) {
+    const avatar = comment.autor && comment.autor.foto ? '<img src="' + escapeHTML(comment.autor.foto) + '" alt="">' : '<span>' + escapeHTML(initials(comment.autor && comment.autor.nome || 'Usuário')) + '</span>';
+    const text = comment.removido ? 'Este comentário foi removido.' : escapeHTML(comment.comentario || '');
+    const actions = comment.removido ? '' : '<div class="publication-comment-actions"><button type="button" data-comment-action="reply" data-comment-id="' + comment.id + '">Responder</button>' + (comment.podeEditar ? '<button type="button" data-comment-action="edit" data-comment-id="' + comment.id + '">Editar</button>' : '') + (comment.podeExcluir ? '<button type="button" data-comment-action="delete" data-comment-id="' + comment.id + '">Excluir</button>' : '') + '</div>';
+    return '<article class="publication-comment' + (nested ? ' is-reply' : '') + '" data-comment-id="' + comment.id + '"><div class="publication-comment-avatar">' + avatar + '</div><div class="publication-comment-content"><div class="publication-comment-bubble"><strong>' + escapeHTML(comment.autor && comment.autor.nome || 'Usuário') + '</strong><p>' + text + '</p><small>' + escapeHTML(formatDate(comment.criadoEm)) + '</small></div>' + actions + '</div></article>';
+  }
+  function renderCommentsList(panel, comments) {
+    const list = panel.querySelector('[data-comments-list]');
+    const roots = comments.filter(item => !item.comentarioPaiId);
+    const replies = new Map();
+    comments.filter(item => item.comentarioPaiId).forEach(item => { const key = String(item.comentarioPaiId); if (!replies.has(key)) replies.set(key, []); replies.get(key).push(item); });
+    list.innerHTML = roots.map(item => renderCommentItem(item, false) + (replies.get(String(item.id)) || []).map(reply => renderCommentItem(reply, true)).join('')).join('') || '<p class="publication-comments-empty">Ainda não há comentários. Seja a primeira pessoa a comentar.</p>';
+  }
+  async function loadPostComments(card, force) {
+    const panel = card.querySelector('[data-comments-panel]');
+    if (!panel || (panel.dataset.loaded === 'true' && !force)) return;
+    const list = panel.querySelector('[data-comments-list]'); list.innerHTML = '<p class="publication-comments-loading">Carregando comentários...</p>';
+    try { const result = await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios'); renderCommentsList(panel, result.comentarios || []); panel.dataset.loaded = 'true'; }
+    catch (error) { list.innerHTML = '<p class="publication-comments-error">' + escapeHTML(error.message || 'Não foi possível carregar os comentários.') + '</p>'; }
+  }
   function renderReactions(post) {
     const total = (post.reacoes || []).reduce((sum, item) => sum + Number(item.total || 0), 0);
     const liked = Boolean(post.minhaCurtida);
@@ -608,9 +628,12 @@
           '<strong data-reaction-total>' + total.toLocaleString('pt-BR') + '</strong>' +
         '</button>' +
       '</div>' +
+      '<button type="button" class="publication-comment-toggle" data-action="comments" data-id="' + post.id + '" aria-expanded="false"><i class="fa-regular fa-comment" aria-hidden="true"></i><span>Comentar</span><strong data-comment-total>' + Number(post.totalComentarios || 0).toLocaleString('pt-BR') + '</strong></button>' +
+      '<button type="button" class="publication-save-toggle' + (post.minhaSalva ? ' is-saved' : '') + '" data-action="save-post" data-id="' + post.id + '" aria-pressed="' + Boolean(post.minhaSalva) + '"><i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span></button>' +
       (post.minha ? '<button type="button" class="report-button" data-action="delete" data-id="' + post.id + '">Excluir</button>' :
         '<button type="button" class="report-button" data-action="report" data-id="' + post.id + '">Denunciar</button>') +
-      '</div>';
+      '</div>' +
+      '<section class="publication-comments-panel" data-comments-panel hidden><div class="publication-comments-list" data-comments-list></div><form class="publication-comment-form" data-comment-form><textarea name="comentario" maxlength="2000" rows="2" placeholder="Escreva um comentário..." required></textarea><button type="submit" aria-label="Enviar comentário"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button></form></section>';
   }
 
   function renderPost(post, postIndex) {
