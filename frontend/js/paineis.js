@@ -383,7 +383,7 @@
       const monthNames = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       const start = (item.mes_inicio ? monthNames[Number(item.mes_inicio)] + ' ' : '') + item.ano_inicio;
       const finish = item.em_andamento ? 'o momento' : ((item.mes_fim ? monthNames[Number(item.mes_fim)] + ' ' : '') + (item.ano_fim || ''));
-      const course = [item.diploma, item.area_estudo].filter(Boolean).join(' · ');
+      const course = [item.diploma || item.curso, item.area_estudo].filter(Boolean).join(' · ');
       return '<article class="candidate-academic-item" data-academic-id="' + Number(item.id) + '">' +
         '<span class="candidate-academic-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>' +
         '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(course || 'Formação acadêmica') + '</p><span>' + escapeHTML(start + (finish ? ' - ' + finish : '')) + '</span></div>' +
@@ -482,7 +482,7 @@
       $('candidate-academic-notify').checked = item ? item.notificar_rede !== false : true;
       $('candidate-academic-notify-label').textContent = $('candidate-academic-notify').checked ? 'Ativada' : 'Desativada';
       $('candidate-academic-institution').value = item?.instituicao || '';
-      $('candidate-academic-degree').value = item?.diploma || '';
+      $('candidate-academic-degree').value = item?.diploma || item?.curso || ''; 
       $('candidate-academic-area').value = item?.area_estudo || '';
       $('candidate-academic-start-month').value = item?.mes_inicio || '';
       $('candidate-academic-start-year').value = item?.ano_inicio || '';
