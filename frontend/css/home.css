@@ -1764,3 +1764,15 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 .application-question-linear-scale label{display:grid;justify-items:center;gap:5px;cursor:pointer}
 .application-question-linear-scale input{width:17px;height:17px;accent-color:var(--orange)}
 .application-question-linear-scale label span{font-size:12px;color:var(--ink)}
+
+/* Perfil público do candidato: mesmo sistema visual do perfil público da empresa */
+.candidate-public-skills{display:flex;flex-wrap:wrap;gap:8px}
+.candidate-public-skills span{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--page);color:var(--ink);font-size:12px;font-weight:650}
+.company-public-followers{display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-size:12px}
+.company-public-followers strong{color:var(--navy);font-size:15px}
+.company-public-identity .company-public-actions{margin-top:13px}
+.company-public-identity .company-public-secondary-action{min-height:40px;padding:0 22px;border:1px solid var(--orange);border-radius:24px;background:transparent;color:var(--orange);font-weight:750;cursor:pointer}
+.company-public-identity .company-public-secondary-action.is-following{background:var(--orange);color:#fff}
+.company-public-identity .company-public-secondary-action:hover{background:var(--orange);color:#fff}
+@media(max-width:760px){.company-public-identity .company-public-actions{width:100%}.company-public-identity .company-public-secondary-action{width:auto}.company-public-identity .company-public-followers{margin-left:4px}}
+html[data-theme="dark"] .candidate-public-skills span{background:#1d2d42;border-color:#34465a;color:#d6dfeb}
