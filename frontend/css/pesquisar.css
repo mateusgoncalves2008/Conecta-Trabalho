@@ -84,3 +84,14 @@ html[data-theme=dark] .public-candidate-followers strong{color:#e7edf5}
 .directory-related-heading h2{margin:0 0 5px;color:var(--navy);font-size:16px}
 .directory-related-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 html[data-theme=dark] .directory-related-heading h2{color:#e7edf5}
+
+/* Formação acadêmica no perfil público. */
+.public-academic-list{display:grid;gap:16px}
+.public-academic-item{padding:0 0 14px;border-bottom:1px solid var(--line,#e1e7ee)}
+.public-academic-item:last-child{padding-bottom:0;border-bottom:0}
+.public-academic-item h3{margin:0 0 5px;color:var(--navy);font-size:15px}
+.public-academic-item p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+.public-academic-item .public-academic-course{color:var(--ink);font-weight:600}
+.public-academic-period{display:block;color:var(--muted);font-size:12px}
+html[data-theme=dark] .public-academic-item h3{color:#e7edf5}
+html[data-theme=dark] .public-academic-item .public-academic-course{color:#d7e0ec}
