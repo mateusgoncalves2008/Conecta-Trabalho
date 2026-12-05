@@ -810,7 +810,7 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
     : req.params.tipo === 'banner' ? 'banner_perfil' : null;
   if (!field) return res.status(404).end();
   const result = await pool.query(
-    "SELECT id,tipo,foto_perfil,banner_perfil,visibilidade_foto FROM usuarios WHERE id=$1 AND tipo IN ('candidato','empresa')",
+    "SELECT id,tipo,foto_perfil,banner_perfil,visibilidade_foto,perfil_publico FROM usuarios WHERE id=$1 AND tipo IN ('candidato','empresa')",
     [req.params.id]
   );
   if (!result.rowCount) return res.status(404).end();
@@ -822,7 +822,7 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
       return res.status(403).end();
     }
   }
-  if (profile.tipo === 'candidato' && !owner && field === 'banner_perfil') return res.status(403).end();
+  if (profile.tipo === 'candidato' && !owner && field === 'banner_perfil' && !profile.perfil_publico) return res.status(403).end();
   const value = profile[field];
   if (!value) return res.status(404).end();
   res.set('Cache-Control', profile.tipo === 'empresa'
