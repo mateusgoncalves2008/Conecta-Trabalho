@@ -1407,7 +1407,7 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   const result = await pool.query(
     `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,objetivo_profissional,
       tipo_oportunidade,modalidade_preferida,experiencias,formacao,competencias,
-      curriculo_url,foto_perfil,visibilidade_foto,
+      curriculo_url,foto_perfil,banner_perfil,visibilidade_foto,
       (SELECT COUNT(*)::int FROM empresas_seguidoras es WHERE es.empresa_id=usuarios.id) AS total_seguidores,
       EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.empresa_id=usuarios.id AND es.usuario_id=$2) AS seguindo
      FROM usuarios WHERE id=$1 AND tipo='candidato' AND perfil_publico=TRUE`,
@@ -1426,6 +1426,7 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   profile.formacoes_academicas = education.rows;
   profile.foto_perfil = profile.visibilidade_foto === 'todos' || req.session.user
     ? imageReference(profile.id, 'foto_perfil', profile.foto_perfil) : null;
+  profile.banner_perfil = imageReference(profile.id, 'banner_perfil', profile.banner_perfil);
   delete profile.visibilidade_foto;
   res.json({ perfil: profile });
 }));
