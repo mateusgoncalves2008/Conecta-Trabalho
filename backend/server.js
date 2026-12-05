@@ -1415,6 +1415,15 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Este perfil não está disponível publicamente.' });
   const profile = result.rows[0];
+  const education = await pool.query(
+    `SELECT id,instituicao,diploma,curso,area_estudo,mes_inicio,ano_inicio,mes_fim,ano_fim,
+       em_andamento,nota,atividades,descricao,competencias
+     FROM formacoes_academicas
+     WHERE candidato_id=$1
+     ORDER BY ano_inicio DESC,mes_inicio DESC,criada_em DESC`,
+    [candidateId]
+  );
+  profile.formacoes_academicas = education.rows;
   profile.foto_perfil = profile.visibilidade_foto === 'todos' || req.session.user
     ? imageReference(profile.id, 'foto_perfil', profile.foto_perfil) : null;
   delete profile.visibilidade_foto;
