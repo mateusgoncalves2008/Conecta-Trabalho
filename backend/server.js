@@ -1129,7 +1129,7 @@ app.get('/api/vagas', asyncRoute(async (req, res) => {
   }
   const result = await pool.query(
     `SELECT v.id,v.titulo,v.descricao,v.requisitos,v.tipo_contrato,v.modalidade,v.cidade,v.salario,v.criado_em,u.id AS empresa_id,u.nome_empresa,u.foto_perfil AS empresa_logo
-     FROM vagas v JOIN usuarios u ON u.id=v.empresa_id WHERE ${where} ORDER BY v.criado_em DESC LIMIT 60`, values
+     FROM vagas v JOIN usuarios u ON u.id=v.empresa_id WHERE ${where} AND u.conta_hibernada_em IS NULL ORDER BY v.criado_em DESC LIMIT 60`, values
   );
   for (const vaga of result.rows) {
     vaga.empresa_logo = imageReference(vaga.empresa_id, 'foto_perfil', vaga.empresa_logo);
@@ -1149,7 +1149,7 @@ app.get('/api/vagas/:id', asyncRoute(async (req, res) => {
       u.empresa_site,u.empresa_setor,u.empresa_porte,v.perguntas_candidatura,
       (SELECT COUNT(*)::int FROM candidaturas c WHERE c.vaga_id=v.id) AS total_candidaturas
      FROM vagas v JOIN usuarios u ON u.id=v.empresa_id
-     WHERE v.id=$1 AND v.status='aberta' AND u.tipo='empresa'`,
+     WHERE v.id=$1 AND v.status='aberta' AND u.tipo='empresa' AND u.conta_hibernada_em IS NULL`,
     [vagaId]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Esta vaga não foi encontrada ou não está mais disponível.' });
@@ -1578,7 +1578,7 @@ app.get('/api/empresas-seguidas', role('candidato'), asyncRoute(async (req, res)
     "SELECT u.id,u.nome_empresa,u.nome_fantasia,u.cidade,u.empresa_setor,u.empresa_descricao_curta,u.foto_perfil,es.data_seguimento," +
     "(SELECT COUNT(*)::int FROM empresas_seguidoras es2 WHERE es2.empresa_id=u.id) AS total_seguidores," +
     "(SELECT COUNT(*)::int FROM vagas v WHERE v.empresa_id=u.id AND v.status='aberta') AS vagas_abertas " +
-    "FROM empresas_seguidoras es JOIN usuarios u ON u.id=es.empresa_id AND u.tipo='empresa' " +
+    "FROM empresas_seguidoras es JOIN usuarios u ON u.id=es.empresa_id AND u.tipo='empresa' AND u.conta_hibernada_em IS NULL " +
     "WHERE es.usuario_id=$1 ORDER BY es.data_seguimento DESC",
     [req.session.user.id]
   );
