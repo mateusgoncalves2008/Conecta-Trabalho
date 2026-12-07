@@ -188,3 +188,7 @@ html[data-theme="dark"] .settings-hibernate-form input{background:#172538;border
 html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]{--menu-x-fundo:#1c2838;--menu-x-texto:#e7edf5;--menu-x-destaque:rgba(231,237,245,.10)}
 html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item.is-active{color:#ffad83}
 @media(max-width:650px){.settings-nav[data-efeito~="menu-lateral-x"]{width:max-content;max-width:calc(100% - 20px);margin:0 10px 8px;flex-direction:row;overflow-x:auto}.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{width:auto;min-width:max-content;min-height:46px;padding:0 13px}}
+
+/* Correção de prioridade do layout do menu animado */
+.settings-nav[data-efeito~="menu-lateral-x"]{display:flex;flex-direction:column;gap:4px}
+@media(max-width:650px){.settings-nav[data-efeito~="menu-lateral-x"]{flex-direction:row}}
