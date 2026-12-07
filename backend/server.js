@@ -1404,6 +1404,17 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const candidateId = Number(req.params.id);
   if (!Number.isSafeInteger(candidateId) || candidateId < 1) return res.status(400).json({ erro: 'Perfil inválido.' });
+  const visibility = await pool.query(
+    "SELECT perfil_publico FROM usuarios WHERE id=$1 AND tipo='candidato'",
+    [candidateId]
+  );
+  if (!visibility.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
+  if (!visibility.rows[0].perfil_publico) {
+    return res.status(403).json({
+      codigo: 'PERFIL_PRIVADO',
+      erro: 'Este perfil é privado. O usuário não autorizou a exibição do perfil nas pesquisas e para visitantes.'
+    });
+  }
   const result = await pool.query(
     `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,objetivo_profissional,
       tipo_oportunidade,modalidade_preferida,experiencias,formacao,competencias,
@@ -1413,7 +1424,7 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
      FROM usuarios WHERE id=$1 AND tipo='candidato' AND perfil_publico=TRUE`,
     [candidateId, req.session.user?.id || null]
   );
-  if (!result.rowCount) return res.status(404).json({ erro: 'Este perfil não está disponível publicamente.' });
+  if (!result.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
   const profile = result.rows[0];
   const education = await pool.query(
     `SELECT id,instituicao,diploma,curso,area_estudo,mes_inicio,ano_inicio,mes_fim,ano_fim,
