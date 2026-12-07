@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../css/configuracoes.css?v=20261207-fixed-sidebar1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="../js/main.js?v=20261203-location-consent1" defer></script>
-  <script src="../js/configuracoes.js?v=20261203-privacy1" defer></script>
+  <script src="../js/configuracoes.js?v=20261207-hibernation1" defer></script>
 </head>
 <body class="dashboard-page settings-page">
   <header class="dashboard-header site-header">
@@ -96,7 +96,19 @@
 
         <article class="settings-card">
           <div class="settings-card-heading"><h3>Gerenciamento de contas</h3><p>Opções relacionadas à situação e ao encerramento da sua conta.</p></div>
-          <div class="settings-row settings-row-disabled" aria-disabled="true"><span>Colocar conta em hibernação</span><small>Não disponível</small></div>
+          <div class="settings-row settings-row-account-action">
+            <div class="settings-account-action-copy"><strong>Colocar conta em hibernação</strong><small>Desativa temporariamente sua conta e oculta seu perfil. Seus dados serão preservados e você poderá reativá-la entrando novamente.</small></div>
+            <button class="button button-secondary settings-hibernate-button" id="settings-hibernate-open" type="button">Hibernar conta</button>
+          </div>
+          <div class="settings-hibernate-form" id="settings-hibernate-form" hidden>
+            <label for="settings-hibernate-password">Confirme sua senha</label>
+            <input id="settings-hibernate-password" type="password" autocomplete="current-password" maxlength="72" required>
+            <p id="settings-hibernate-status" role="status"></p>
+            <div class="settings-hibernate-actions">
+              <button class="button button-secondary" id="settings-hibernate-cancel" type="button">Cancelar</button>
+              <button class="button button-primary" id="settings-hibernate-confirm" type="button">Confirmar hibernação</button>
+            </div>
+          </div>
           <div class="settings-row settings-row-disabled" aria-disabled="true"><span>Encerrar e excluir conta</span><small>Não disponível</small></div>
         </article>
       </section>
