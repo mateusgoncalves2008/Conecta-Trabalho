@@ -785,6 +785,7 @@ app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) =>
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada ou já está hibernada.' });
   if (!(await bcrypt.compare(senha, result.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha informada está incorreta.' });
   await pool.query('UPDATE usuarios SET conta_hibernada_em=NOW() WHERE id=$1', [req.session.user.id]);
+  await pool.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'A conta foi hibernada, mas não foi possível encerrar a sessão. Saia da conta.' });
     res.clearCookie('conecta.sid');
@@ -801,6 +802,11 @@ app.post('/api/logout', (req, res) => {
 app.get('/api/me', asyncRoute(async (req, res) => {
   const user = req.session.user;
   if (!user) return res.json({ usuario: null });
+  await profileSchemaReady;
+  const accountState = await pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [user.id]);
+  if (!accountState.rowCount || accountState.rows[0].conta_hibernada_em) {
+    return req.session.destroy(() => { res.clearCookie('conecta.sid'); res.json({ usuario: null }); });
+  }
 
   // Mantém a foto da empresa sincronizada com o banco, mesmo em sessões
   // iniciadas antes da inclusão ou substituição do logotipo.
@@ -821,7 +827,7 @@ app.get('/api/me', asyncRoute(async (req, res) => {
 }));
 app.get('/api/imagens/empresa/:empresaId/:fotoId', asyncRoute(async (req, res) => {
   await profileSchemaReady;
-  const result = await pool.query('SELECT imagem FROM fotos_empresa WHERE id=$1 AND empresa_id=$2', [req.params.fotoId, req.params.empresaId]);
+  const result = await pool.query('SELECT f.imagem FROM fotos_empresa f JOIN usuarios u ON u.id=f.empresa_id WHERE f.id=$1 AND f.empresa_id=$2 AND u.conta_hibernada_em IS NULL', [req.params.fotoId, req.params.empresaId]);
   if (!result.rowCount) return res.status(404).end();
   const value = result.rows[0].imagem;
   if (typeof value !== 'string' || !value.startsWith('s3:') || !s3) return res.status(404).end();
@@ -1385,7 +1391,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
       const related = await pool.query(
         `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,competencias,foto_perfil,visibilidade_foto
          FROM usuarios u
-         WHERE tipo='candidato' AND perfil_publico=TRUE
+         WHERE tipo='candidato' AND perfil_publico=TRUE AND conta_hibernada_em IS NULL
            AND EXISTS (
              SELECT 1 FROM regexp_split_to_table($1, '\\s+') AS tokens(termo)
              WHERE length(termo) >= 3
