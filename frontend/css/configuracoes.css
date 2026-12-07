@@ -185,3 +185,79 @@ html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-n
 /* Correção de prioridade do layout do menu animado */
 .settings-nav[data-efeito~="menu-lateral-x"]{display:flex;flex-direction:column;gap:4px}
 @media(max-width:650px){.settings-nav[data-efeito~="menu-lateral-x"]{flex-direction:row}}
+
+
+/* Identidade visual do menu lateral — paleta oficial ConectaTrabalho */
+.settings-nav[data-efeito~="menu-lateral-x"]{
+  --menu-x-fundo: transparent;
+  --menu-x-texto: var(--navy,#142b49);
+  --menu-x-destaque: rgba(214,107,61,.13);
+  --menu-x-contagem: var(--orange,#d66b3d);
+  gap:6px;
+  padding:8px 10px;
+  border-radius:12px;
+  background:transparent;
+}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{
+  min-height:50px;
+  padding:0 14px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:var(--navy,#142b49);
+  font-weight:550;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease;
+}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item:hover{
+  background:rgba(20,43,73,.055);
+  color:var(--navy-2,#1d3c60);
+}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item.is-active,
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item[aria-current="page"]{
+  background:rgba(214,107,61,.12);
+  border-color:rgba(214,107,61,.22);
+  color:var(--orange-dark,#bd572d);
+  font-weight:700;
+}
+.settings-nav[data-efeito~="menu-lateral-x"] .ef-menux-destaque{
+  background:rgba(214,107,61,.12);
+  border:1px solid rgba(214,107,61,.18);
+  border-radius:10px;
+}
+.settings-nav[data-efeito~="menu-lateral-x"] .ef-menux-icone{
+  color:inherit;
+}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]{
+  --menu-x-texto:#e7edf5;
+  --menu-x-destaque:rgba(240,160,120,.16);
+}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{
+  color:#e7edf5;
+}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item:hover{
+  background:rgba(231,237,245,.07);
+  color:#fff;
+}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item.is-active,
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item[aria-current="page"]{
+  background:rgba(240,160,120,.15);
+  border-color:rgba(240,160,120,.25);
+  color:#f0a078;
+}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"] .ef-menux-destaque{
+  background:rgba(240,160,120,.13);
+  border-color:rgba(240,160,120,.2);
+}
+@media(max-width:650px){
+  .settings-nav[data-efeito~="menu-lateral-x"]{
+    max-width:calc(100% - 20px);
+    gap:5px;
+    padding:6px 8px;
+  }
+  .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{
+    min-height:44px;
+    padding:0 12px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{transition:none}
+}
