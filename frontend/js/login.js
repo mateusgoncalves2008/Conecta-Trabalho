@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!values.email.includes('@')) values.email += '@gmail.com';
     try {
       const result = await Conecta.api('/api/login', { method: 'POST', body: JSON.stringify(values) });
-      feedback.textContent = 'Login realizado. Redirecionando...';
+      feedback.textContent = result.contaReativada ? 'Sua conta foi reativada. Redirecionando...' : 'Login realizado. Redirecionando...';
       feedback.classList.add('success');
       Conecta.redirectByUser(result.usuario);
     } catch (error) {
