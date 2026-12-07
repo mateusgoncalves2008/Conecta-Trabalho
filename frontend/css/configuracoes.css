@@ -161,3 +161,20 @@ body.page-entry main > .settings-layout{
   }
   .settings-content{grid-column:auto}
 }
+
+/* Gerenciamento de hibernação da conta */
+.settings-row-account-action{display:flex;align-items:center;gap:20px}
+.settings-account-action-copy{display:grid;gap:6px;min-width:0}
+.settings-account-action-copy strong{color:var(--ink,#24364b);font-size:14px}
+.settings-account-action-copy small{max-width:540px;color:var(--muted,#667487);font-size:12px;line-height:1.55}
+.settings-hibernate-button{flex:0 0 auto;white-space:nowrap}
+.settings-hibernate-form{display:grid;gap:10px;padding:18px 24px 22px;border-top:1px solid var(--line,#e1e5e9)}
+.settings-hibernate-form[hidden]{display:none}
+.settings-hibernate-form label{color:var(--ink,#24364b);font-size:13px;font-weight:650}
+.settings-hibernate-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #aeb8c4;border-radius:7px;background:var(--surface,#fff);color:var(--ink,#24364b);font:inherit}
+.settings-hibernate-form p{margin:0;color:var(--muted,#667487);font-size:12px}
+.settings-hibernate-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+html[data-theme="dark"] .settings-account-action-copy strong,html[data-theme="dark"] .settings-hibernate-form label{color:#e7edf5}
+html[data-theme="dark"] .settings-hibernate-form{border-color:#354255}
+html[data-theme="dark"] .settings-hibernate-form input{background:#172538;border-color:#52647a;color:#e7edf5}
+@media(max-width:650px){.settings-row-account-action{align-items:flex-start;flex-direction:column}.settings-hibernate-button{width:100%}.settings-hibernate-form{padding:17px 18px 19px}.settings-hibernate-actions>*{flex:1}}
