@@ -211,6 +211,7 @@ const publicUser = user => Usuario.fromDatabase(user).toSessionUser({
 
 const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS estado VARCHAR(100);
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS conta_hibernada_em TIMESTAMPTZ;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
@@ -329,7 +330,13 @@ const profileSchemaReady = pool.query(`
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 `);
-const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ erro: 'Faça login para continuar.' });
+const auth = (req, res, next) => {
+  if (!req.session.user) return res.status(401).json({ erro: 'Faça login para continuar.' });
+  profileSchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(result => {
+    if (!result.rowCount || result.rows[0].conta_hibernada_em) return res.status(403).json({ codigo: 'CONTA_HIBERNADA', erro: 'Esta conta está em hibernação. Entre novamente para reativá-la.' });
+    next();
+  }).catch(next);
+};
 const CURRENT_TERMS_VERSION = '2026-12-03';
 const validateSignupConsents = body => {
   if (body.termosAceitos !== true) return 'É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.';
@@ -405,7 +412,7 @@ const role = type => (req, res, next) => {
   if (type === 'empresa' && !req.session.user.emailVerificado) {
     return res.status(403).json({ erro: 'Esta conta empresarial precisa confirmar o e-mail e validar o CNPJ.' });
   }
-  next();
+  auth(req, res, next);
 };
 
 const publicacoesRoutes = createPublicacoesRouter({ pool, s3, storageBucket, auth, imageReference, profileSchemaReady });
@@ -746,6 +753,7 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
 }));
 
 app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
   const email = clean(req.body.email, 160).toLowerCase();
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
   if (!validEmail(email) || !senha) return res.status(400).json({ erro: 'Informe e-mail e senha.' });
@@ -754,16 +762,35 @@ app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
   if (!user || !(await bcrypt.compare(senha, user.senha_hash))) {
     return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
   }
+  const contaReativada = Boolean(user.conta_hibernada_em);
+  if (contaReativada) {
+    await pool.query('UPDATE usuarios SET conta_hibernada_em=NULL WHERE id=$1', [user.id]);
+    user.conta_hibernada_em = null;
+  }
   req.session.regenerate(error => {
     if (error) return res.status(500).json({ erro: 'Não foi possível iniciar sua sessão.' });
     req.session.user = publicUser(user);
     req.session.save(saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
-      res.json({ sucesso: true, usuario: req.session.user });
+      res.json({ sucesso: true, usuario: req.session.user, contaReativada });
     });
   });
 }));
 
+app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
+  if (!senha) return res.status(400).json({ erro: 'Informe sua senha para confirmar a hibernação.' });
+  const result = await pool.query('SELECT senha_hash FROM usuarios WHERE id=$1 AND conta_hibernada_em IS NULL', [req.session.user.id]);
+  if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada ou já está hibernada.' });
+  if (!(await bcrypt.compare(senha, result.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha informada está incorreta.' });
+  await pool.query('UPDATE usuarios SET conta_hibernada_em=NOW() WHERE id=$1', [req.session.user.id]);
+  req.session.destroy(error => {
+    if (error) return res.status(500).json({ erro: 'A conta foi hibernada, mas não foi possível encerrar a sessão. Saia da conta.' });
+    res.clearCookie('conecta.sid');
+    res.json({ sucesso: true, mensagem: 'Sua conta entrou em hibernação. Para reativá-la, entre novamente com seu e-mail e senha.' });
+  });
+}));
 app.post('/api/logout', (req, res) => {
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'Não foi possível sair da conta.' });
@@ -810,11 +837,12 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
     : req.params.tipo === 'banner' ? 'banner_perfil' : null;
   if (!field) return res.status(404).end();
   const result = await pool.query(
-    "SELECT id,tipo,foto_perfil,banner_perfil,visibilidade_foto,perfil_publico FROM usuarios WHERE id=$1 AND tipo IN ('candidato','empresa')",
+    "SELECT id,tipo,foto_perfil,banner_perfil,visibilidade_foto,perfil_publico,conta_hibernada_em FROM usuarios WHERE id=$1 AND tipo IN ('candidato','empresa')",
     [req.params.id]
   );
   if (!result.rowCount) return res.status(404).end();
   const profile = result.rows[0];
+  if (profile.conta_hibernada_em) return res.status(404).end();
   const owner = req.session.user && String(req.session.user.id) === String(profile.id);
   if (!owner && field === 'foto_perfil') {
     const visibility = profile.visibilidade_foto || 'todos';
@@ -1282,7 +1310,7 @@ app.get('/api/empresas/:id', asyncRoute(async (req, res) => {
       (SELECT COUNT(*)::int FROM candidaturas c JOIN vagas v ON v.id=c.vaga_id WHERE v.empresa_id=u.id) AS total_candidaturas,
       (SELECT COUNT(*)::int FROM empresas_seguidoras es WHERE es.empresa_id=u.id) AS total_seguidores,
       EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.empresa_id=u.id AND es.usuario_id=$2) AS seguindo
-     FROM usuarios u WHERE u.id=$1 AND u.tipo='empresa'`,
+     FROM usuarios u WHERE u.id=$1 AND u.tipo='empresa' AND u.conta_hibernada_em IS NULL`,
     [companyId, req.session.user?.id || null]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Empresa não encontrada.' });
@@ -1337,7 +1365,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
     const people = await pool.query(
       `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,competencias,foto_perfil,visibilidade_foto
        FROM usuarios
-       WHERE tipo='candidato' AND perfil_publico=TRUE
+       WHERE tipo='candidato' AND perfil_publico=TRUE AND conta_hibernada_em IS NULL
          AND ($1='' OR nome ILIKE $2 OR COALESCE(titulo_profissional,'') ILIKE $2 OR COALESCE(cidade,'') ILIKE $2)
        ORDER BY nome LIMIT 40`,
       [query, term]
@@ -1387,7 +1415,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
         (SELECT COUNT(*)::int FROM empresas_seguidoras es WHERE es.empresa_id=u.id) AS total_seguidores,
         (SELECT COUNT(*)::int FROM vagas v WHERE v.empresa_id=u.id AND v.status='aberta') AS vagas_abertas,
         EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.empresa_id=u.id AND es.usuario_id=$3) AS seguindo
-       FROM usuarios u WHERE u.tipo='empresa'
+       FROM usuarios u WHERE u.tipo='empresa' AND u.conta_hibernada_em IS NULL
          AND ($1='' OR COALESCE(u.nome_empresa,'') ILIKE $2 OR COALESCE(u.nome_fantasia,'') ILIKE $2
            OR COALESCE(u.empresa_setor,'') ILIKE $2 OR COALESCE(u.cidade,'') ILIKE $2)
        ORDER BY nome LIMIT 40`,
@@ -1405,11 +1433,11 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   const candidateId = Number(req.params.id);
   if (!Number.isSafeInteger(candidateId) || candidateId < 1) return res.status(400).json({ erro: 'Perfil inválido.' });
   const visibility = await pool.query(
-    "SELECT perfil_publico FROM usuarios WHERE id=$1 AND tipo='candidato'",
+    "SELECT perfil_publico,conta_hibernada_em FROM usuarios WHERE id=$1 AND tipo='candidato'",
     [candidateId]
   );
   if (!visibility.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
-  if (!visibility.rows[0].perfil_publico) {
+  if (visibility.rows[0].conta_hibernada_em || !visibility.rows[0].perfil_publico) {
     return res.status(403).json({
       codigo: 'PERFIL_PRIVADO',
       erro: 'Este perfil é privado. O usuário não autorizou a exibição do perfil nas pesquisas e para visitantes.'
