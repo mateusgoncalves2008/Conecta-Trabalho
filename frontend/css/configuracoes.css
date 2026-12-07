@@ -276,3 +276,16 @@ html[data-theme="dark"] .settings-sidebar.is-scrolled{
     transition:none;
   }
 }
+
+
+/* Alinha o afastamento do menu lateral ao do cabeçalho flutuante */
+@media(min-width:761px){
+  .settings-sidebar.is-scrolled{
+    left:18px;
+  }
+}
+@media(min-width:651px) and (max-width:760px){
+  .settings-sidebar.is-scrolled{
+    left:10px;
+  }
+}
