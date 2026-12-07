@@ -74,15 +74,22 @@
     });
     const posicionar = it => {
       if (!it) { destaque.style.opacity = 0; return; }
+      const navRect = el.getBoundingClientRect();
+      const itemRect = it.getBoundingClientRect();
+      const y = itemRect.top - navRect.top + el.scrollTop;
       const primeira = destaque.style.opacity === "0" || destaque.style.opacity === "";
       if (primeira) destaque.style.transition = "none";
-      destaque.style.height = it.offsetHeight + "px";
-      destaque.style.transform = `translateY(${it.offsetTop}px)`;
+      destaque.style.height = itemRect.height + "px";
+      destaque.style.transform = `translate3d(0, ${y}px, 0)`;
       if (primeira) { void destaque.offsetHeight; destaque.style.transition = ""; }
       destaque.style.opacity = 1;
     };
+    // O destaque acompanha cada item conforme o ponteiro atravessa o menu.
+    el.addEventListener("pointermove", e => {
+      const alvo = e.target.closest(".ef-menux-item");
+      if (alvo && el.contains(alvo)) posicionar(alvo);
+    });
     itens.forEach((it, i) => {
-      it.addEventListener("pointerenter", () => posicionar(it));
       it.addEventListener("focus", () => { if (it.matches(":focus-visible")) posicionar(it); });
       it.addEventListener("click", e => {
         if (it.getAttribute("href") === "#") e.preventDefault();
