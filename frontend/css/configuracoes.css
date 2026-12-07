@@ -178,3 +178,13 @@ html[data-theme="dark"] .settings-account-action-copy strong,html[data-theme="da
 html[data-theme="dark"] .settings-hibernate-form{border-color:#354255}
 html[data-theme="dark"] .settings-hibernate-form input{background:#172538;border-color:#52647a;color:#e7edf5}
 @media(max-width:650px){.settings-row-account-action{align-items:flex-start;flex-direction:column}.settings-hibernate-button{width:100%}.settings-hibernate-form{padding:17px 18px 19px}.settings-hibernate-actions>*{flex:1}}
+
+/* Integração do efeito menu-lateral-x às configurações */
+.settings-nav[data-efeito~="menu-lateral-x"]{width:calc(100% - 32px);margin:0 16px;padding:8px;border-radius:14px;box-shadow:none;--menu-x-fundo:var(--surface,#fff);--menu-x-texto:var(--ink,#192b3e);--menu-x-destaque:rgba(36,54,75,.075);--menu-x-contagem:#c95730;--menu-x-tamanho:14px}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{width:100%;min-height:52px;padding:0 14px;border:0;border-radius:999px;font-size:14px;font-weight:500}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item:hover{background:transparent}
+.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item.is-active{border:0;background:transparent;color:var(--orange,#c95730);font-weight:700}
+.settings-nav[data-efeito~="menu-lateral-x"] .ef-menux-icone{width:20px;height:20px}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]{--menu-x-fundo:#1c2838;--menu-x-texto:#e7edf5;--menu-x-destaque:rgba(231,237,245,.10)}
+html[data-theme="dark"] .settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item.is-active{color:#ffad83}
+@media(max-width:650px){.settings-nav[data-efeito~="menu-lateral-x"]{width:max-content;max-width:calc(100% - 20px);margin:0 10px 8px;flex-direction:row;overflow-x:auto}.settings-nav[data-efeito~="menu-lateral-x"]>.settings-nav-item{width:auto;min-width:max-content;min-height:46px;padding:0 13px}}
