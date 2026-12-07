@@ -29,13 +29,13 @@
         <div class="settings-avatar" id="settings-avatar" aria-hidden="true">CT</div>
         <div class="settings-user-copy"><h1>Configurações</h1><p id="settings-user-name">Sua conta</p></div>
       </div>
-      <nav class="settings-nav" id="settings-nav">
+      <nav class="settings-nav" id="settings-nav" data-efeito="menu-lateral-x" data-tema="claro" aria-label="Menu de configurações">
         <button class="settings-nav-item is-active" type="button" data-settings-tab="account" aria-current="page"><i class="fa-regular fa-user" aria-hidden="true"></i><span>Preferências da conta</span></button>
-        <button class="settings-nav-item" type="button" data-settings-tab="security"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Acesso e segurança</span></button>
-        <button class="settings-nav-item" type="button" data-settings-tab="visibility"><i class="fa-regular fa-eye" aria-hidden="true"></i><span>Visibilidade</span></button>
-        <button class="settings-nav-item" type="button" data-settings-tab="privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Privacidade e Preferências</span></button>
-        <button class="settings-nav-item" type="button" data-settings-tab="notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span>Notificações</span></button>
-        <button class="settings-nav-item" type="button" data-settings-tab="general"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Preferências gerais</span></button>
+        <button class="settings-nav-item" type="button" data-settings-tab="security" data-icone="config"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Acesso e segurança</span></button>
+        <button class="settings-nav-item" type="button" data-settings-tab="visibility" data-icone="busca"><i class="fa-regular fa-eye" aria-hidden="true"></i><span>Visibilidade</span></button>
+        <button class="settings-nav-item" type="button" data-settings-tab="privacy" data-icone="marcador"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Privacidade e Preferências</span></button>
+        <button class="settings-nav-item" type="button" data-settings-tab="notifications" data-icone="sino"><i class="fa-regular fa-bell" aria-hidden="true"></i><span>Notificações</span></button>
+        <button class="settings-nav-item" type="button" data-settings-tab="general" data-icone="lista"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Preferências gerais</span></button>
       </nav>
       <a class="settings-back-link" id="settings-back-link" href="candidato.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao painel</a>
     </aside>
@@ -162,6 +162,6 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <button class="back-to-top" type="button" id="back-to-top" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"></path></svg></button>
+  <script src="../efeitos/menu-lateral-x.js"></script>\n  <button class="back-to-top" type="button" id="back-to-top" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"></path></svg></button>
 </body>
 </html>
