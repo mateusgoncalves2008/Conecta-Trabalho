@@ -178,3 +178,17 @@ html[data-theme="dark"] .settings-account-action-copy strong,html[data-theme="da
 html[data-theme="dark"] .settings-hibernate-form{border-color:#354255}
 html[data-theme="dark"] .settings-hibernate-form input{background:#172538;border-color:#52647a;color:#e7edf5}
 @media(max-width:650px){.settings-row-account-action{align-items:flex-start;flex-direction:column}.settings-hibernate-button{width:100%}.settings-hibernate-form{padding:17px 18px 19px}.settings-hibernate-actions>*{flex:1}}
+
+/* Cabeçalho das configurações integrado ao fundo da página */
+.settings-page > .dashboard-header.site-header,
+.settings-page > .dashboard-header.site-header.is-scrolled{
+  background:#f3f2ef;
+  border:0;
+  box-shadow:none;
+}
+html[data-theme="dark"] .settings-page > .dashboard-header.site-header,
+html[data-theme="dark"] .settings-page > .dashboard-header.site-header.is-scrolled{
+  background:#101a28;
+  border:0;
+  box-shadow:none;
+}
