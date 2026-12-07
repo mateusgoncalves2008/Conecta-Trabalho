@@ -55,7 +55,9 @@
       it.textContent = "";
       const ic = document.createElement("span");
       ic.className = "ef-menux-icone";
-      if (it.dataset.icone) ic.innerHTML = svg(it.dataset.icone);
+      const iconePorAba = { account: "usuario", security: "config", visibility: "busca", privacy: "marcador", notifications: "sino", general: "lista" };
+      const nomeIcone = it.dataset.icone || iconePorAba[it.dataset.settingsTab] || "grade";
+      ic.innerHTML = svg(nomeIcone);
       if (conta) {
         const c = document.createElement("span");
         c.className = "ef-menux-contagem";
