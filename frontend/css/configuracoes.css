@@ -114,3 +114,50 @@ html[data-theme="dark"] .settings-theme-option{border-color:#354255}
 
 #privacy-preferences-card .settings-status{padding-top:12px}
 #settings-terms-status{padding-top:0}
+
+
+/* Menu lateral permanentemente fixo na página de configurações */
+.settings-layout{
+  width:100%;
+  max-width:none;
+  margin:0;
+  grid-template-columns:300px minmax(0,1fr);
+}
+.settings-sidebar{
+  position:fixed;
+  z-index:4;
+  top:98px;
+  left:0;
+  width:300px;
+  height:calc(100vh - 98px);
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding-top:28px;
+}
+.settings-content{
+  grid-column:2;
+}
+body.page-entry main > .settings-layout{
+  animation:none !important;
+  transform:none !important;
+  opacity:1 !important;
+}
+@media(max-width:850px){
+  .settings-layout{grid-template-columns:245px minmax(0,1fr)}
+  .settings-sidebar{top:98px;width:245px;height:calc(100vh - 98px)}
+}
+@media(max-width:650px){
+  .settings-layout{display:block}
+  .settings-sidebar{
+    position:relative;
+    top:auto;
+    left:auto;
+    width:100%;
+    height:auto;
+    min-height:0;
+    overflow:visible;
+    padding-top:20px;
+  }
+  .settings-content{grid-column:auto}
+}
