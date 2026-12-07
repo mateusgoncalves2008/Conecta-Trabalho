@@ -126,6 +126,37 @@
       };
       locationConsent.addEventListener('change', savePreferences);
       videoAudio.addEventListener('change', savePreferences);
+      const hibernateOpen = document.getElementById('settings-hibernate-open');
+      const hibernateForm = document.getElementById('settings-hibernate-form');
+      const hibernatePassword = document.getElementById('settings-hibernate-password');
+      const hibernateStatus = document.getElementById('settings-hibernate-status');
+      const hibernateConfirm = document.getElementById('settings-hibernate-confirm');
+      hibernateOpen.addEventListener('click', () => {
+        hibernateForm.hidden = false;
+        hibernateStatus.textContent = 'Ao confirmar, você será desconectado. Seus dados serão mantidos até que entre novamente.';
+        hibernatePassword.focus();
+      });
+      document.getElementById('settings-hibernate-cancel').addEventListener('click', () => {
+        hibernateForm.hidden = true;
+        hibernatePassword.value = '';
+        hibernateStatus.textContent = '';
+      });
+      hibernateConfirm.addEventListener('click', async () => {
+        const senha = hibernatePassword.value;
+        if (!senha) { hibernateStatus.textContent = 'Informe sua senha para continuar.'; hibernatePassword.focus(); return; }
+        if (!window.confirm('Tem certeza de que deseja colocar sua conta em hibernação? Você será desconectado e poderá reativá-la entrando novamente.')) return;
+        hibernateConfirm.disabled = true;
+        hibernateOpen.disabled = true;
+        hibernateStatus.textContent = 'Colocando sua conta em hibernação...';
+        try {
+          await Conecta.api('/api/conta/hibernar', { method: 'POST', body: JSON.stringify({ senha }) });
+          window.location.replace('/pages/login.html');
+        } catch (error) {
+          hibernateStatus.textContent = error.message || 'Não foi possível hibernar sua conta.';
+          hibernateConfirm.disabled = false;
+          hibernateOpen.disabled = false;
+        }
+      });
       const isCompany = user.tipo === 'empresa';
       const name = isCompany ? (user.nomeEmpresa || user.nome) : user.nome;
       userName.textContent = name || 'Sua conta';
