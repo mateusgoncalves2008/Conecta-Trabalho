@@ -192,3 +192,30 @@ html[data-theme="dark"] .settings-page > .dashboard-header.site-header.is-scroll
   border:0;
   box-shadow:none;
 }
+
+/* Nas configurações, neutraliza o cabeçalho de vidro global para integrá-lo à página */
+body.settings-page > header.dashboard-header.site-header,
+body.settings-page > header.dashboard-header.site-header.is-scrolled{
+  width:100% !important;
+  height:78px;
+  margin:0 !important;
+  top:0 !important;
+  transform:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:#f3f2ef !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] body.settings-page > header.dashboard-header.site-header,
+html[data-theme="dark"] body.settings-page > header.dashboard-header.site-header.is-scrolled{
+  background:#101a28 !important;
+}
+@media(max-width:760px){
+  body.settings-page > header.dashboard-header.site-header,
+  body.settings-page > header.dashboard-header.site-header.is-scrolled{
+    height:68px;
+    padding:0 20px;
+  }
+}
