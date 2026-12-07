@@ -2366,3 +2366,18 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
     gap: 12px;
   }
 }
+
+/* Cabeçalho permanece visível acima da transição entre páginas */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10001;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10001;
+  }
+}
