@@ -21,8 +21,6 @@
     const toggle = document.getElementById('candidate-public-profile-toggle');
     const backLink = document.getElementById('settings-back-link');
     const profileLink = document.getElementById('settings-profile-link');
-    const userName = document.getElementById('settings-user-name');
-    const avatar = document.getElementById('settings-avatar');
     const nav = document.getElementById('settings-nav');
     const title = document.getElementById('settings-section-title');
     const description = document.getElementById('settings-section-description');
@@ -158,9 +156,6 @@
         }
       });
       const isCompany = user.tipo === 'empresa';
-      const name = isCompany ? (user.nomeEmpresa || user.nome) : user.nome;
-      userName.textContent = name || 'Sua conta';
-      avatar.textContent = String(name || 'CT').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'CT';
 
       if (isCompany) {
         companySettings.hidden = false;
