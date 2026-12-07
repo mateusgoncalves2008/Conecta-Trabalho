@@ -88,6 +88,7 @@
         if (it.getAttribute("href") === "#") e.preventDefault();
         itens.forEach(o => o.removeAttribute("aria-current"));
         it.setAttribute("aria-current", "page");
+        posicionar(it);
         if (!sem) { it.classList.remove("ef-pulo"); void it.offsetWidth; it.classList.add("ef-pulo"); }
         el.dispatchEvent(new CustomEvent("menu-item", { bubbles: true, detail: { indice: i } }));
       });
@@ -95,8 +96,8 @@
     });
     const atual = itens.find(it => it.hasAttribute("aria-current"));
     if (atual) posicionar(atual);
-    el.addEventListener("pointerleave", () => { if (!el.querySelector(":focus-visible")) posicionar(null); });
-    el.addEventListener("focusout", () => { if (!el.matches(":hover")) posicionar(null); });
+    el.addEventListener("pointerleave", () => { if (!el.querySelector(":focus-visible")) posicionar(el.querySelector('[aria-current="page"]')); });
+    el.addEventListener("focusout", () => { if (!el.matches(":hover")) posicionar(el.querySelector('[aria-current="page"]')); });
   }
   const tudo = () => document.querySelectorAll('[data-efeito~="menu-lateral-x"]').forEach(iniciar);
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", tudo) : tudo();
