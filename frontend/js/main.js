@@ -531,7 +531,11 @@
 
     const header = document.querySelector('.site-header');
     if (header) {
-      const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+      const updateHeader = () => {
+        const flutuante = window.scrollY > 24;
+        header.classList.toggle('is-scrolled', flutuante);
+        document.querySelector('.settings-sidebar')?.classList.toggle('is-scrolled', flutuante);
+      };
       updateHeader();
       window.addEventListener('scroll', updateHeader, { passive: true });
     }
