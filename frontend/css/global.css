@@ -2383,7 +2383,7 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
 }
 
 
-/* Notificações já existentes: centralizadas, discretas e temporárias. */
+/* Notificações existentes: centralizadas e sugadas para cima ao clicar. */
 .toast {
   top: 50%;
   left: 50%;
@@ -2393,7 +2393,70 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
   max-width: min(420px, calc(100vw - 32px));
   text-align: center;
   transform: translate(-50%, calc(-50% + 8px));
+  transform-origin: 50% 50%;
+  overflow: visible;
+  will-change: transform, opacity, filter;
 }
 .toast.show {
   transform: translate(-50%, -50%);
+}
+.toast.is-draining {
+  pointer-events: none;
+  animation: ct-toast-drain 620ms cubic-bezier(.55, 0, .95, .35) forwards;
+}
+.toast.is-draining::before,
+.toast.is-draining::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 125%;
+  height: 145%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(255,255,255,.78) 0 5%, transparent 6%),
+    radial-gradient(ellipse at 19% 37%, rgba(255,255,255,.72) 0 3px, transparent 4px),
+    radial-gradient(ellipse at 82% 31%, rgba(255,255,255,.68) 0 4px, transparent 5px),
+    radial-gradient(ellipse at 35% 66%, rgba(255,255,255,.56) 0 3px, transparent 4px),
+    radial-gradient(ellipse at 68% 72%, rgba(255,255,255,.62) 0 4px, transparent 5px);
+  filter: blur(.25px);
+}
+.toast.is-draining::before {
+  clip-path: polygon(0 28%, 18% 39%, 30% 20%, 42% 36%, 50% 0, 59% 35%, 73% 18%, 84% 40%, 100% 25%, 85% 68%, 66% 78%, 50% 100%, 33% 78%, 13% 69%);
+  animation: ct-toast-water-vortex 620ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+.toast.is-draining::after {
+  width: 90%;
+  height: 110%;
+  background:
+    radial-gradient(ellipse at 50% 15%, rgba(255,255,255,.65), transparent 54%),
+    radial-gradient(circle at 22% 45%, rgba(255,255,255,.7) 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 52%, rgba(255,255,255,.7) 0 3px, transparent 4px);
+  animation: ct-toast-water-core 620ms cubic-bezier(.35,0,.8,.35) forwards;
+}
+@keyframes ct-toast-drain {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1, 1) rotate(0); filter: blur(0); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.04, .88) rotate(-1deg); }
+  48% { opacity: .88; transform: translate(-50%, -58%) scale(.72, .82) rotate(3deg); filter: blur(.4px); }
+  76% { opacity: .45; transform: translate(-50%, -92%) scale(.22, .55) rotate(12deg); filter: blur(2px); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(.015, .12) rotate(28deg); filter: blur(5px); }
+}
+@keyframes ct-toast-water-vortex {
+  0% { opacity: 0; transform: translate(-50%, -35%) rotate(0) scale(.72,.35); }
+  20% { opacity: .9; transform: translate(-50%, -45%) rotate(55deg) scale(1.08,.82); }
+  65% { opacity: .62; transform: translate(-50%, -100%) rotate(250deg) scale(.62,.78); }
+  100% { opacity: 0; transform: translate(-50%, -190%) rotate(520deg) scale(.08,.18); }
+}
+@keyframes ct-toast-water-core {
+  0%, 12% { opacity: 0; transform: translate(-50%, -30%) scale(.35,.2) rotate(0); }
+  32% { opacity: .8; transform: translate(-50%, -55%) scale(1,.75) rotate(-35deg); }
+  72% { opacity: .55; transform: translate(-50%, -125%) scale(.45,.65) rotate(-210deg); }
+  100% { opacity: 0; transform: translate(-50%, -210%) scale(.03,.12) rotate(-390deg); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .toast.is-draining { animation-duration: 180ms; }
+  .toast.is-draining::before,.toast.is-draining::after { animation-duration: 180ms; }
 }
