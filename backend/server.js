@@ -217,6 +217,7 @@ const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias_atualizadas_em TIMESTAMPTZ;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS idioma_interface VARCHAR(10) NOT NULL DEFAULT 'pt-BR';
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
@@ -347,7 +348,7 @@ const validateSignupConsents = body => {
 app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const result = await pool.query(
-    `SELECT compartilhar_localizacao, videos_com_audio, termos_versao_aceita, termos_aceitos_em
+    `SELECT compartilhar_localizacao, videos_com_audio, idioma_interface, termos_versao_aceita, termos_aceitos_em
      FROM usuarios WHERE id=$1`, [req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
@@ -355,6 +356,7 @@ app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
   res.json({ preferencias: {
     compartilharLocalizacao: row.compartilhar_localizacao === true,
     videosComAudio: row.videos_com_audio === true,
+    idioma: row.idioma_interface || 'pt-BR',
     termosVersao: row.termos_versao_aceita || null,
     termosAceitosEm: row.termos_aceitos_em || null
   }});
@@ -364,24 +366,28 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const hasLocation = typeof req.body.compartilharLocalizacao === 'boolean';
   const hasVideoAudio = typeof req.body.videosComAudio === 'boolean';
-  if (!hasLocation && !hasVideoAudio) {
+  const hasLanguage = ['pt-BR', 'en', 'es'].includes(req.body.idioma);
+  if (!hasLocation && !hasVideoAudio && !hasLanguage) {
     return res.status(400).json({ erro: 'Informe ao menos uma preferência usando um valor válido.' });
   }
   const result = await pool.query(
     `UPDATE usuarios SET
       compartilhar_localizacao=COALESCE($1, compartilhar_localizacao),
       videos_com_audio=COALESCE($2, videos_com_audio),
+      idioma_interface=COALESCE($3, idioma_interface),
       preferencias_atualizadas_em=NOW()
-     WHERE id=$3
-     RETURNING compartilhar_localizacao, videos_com_audio`,
+     WHERE id=$4
+     RETURNING compartilhar_localizacao, videos_com_audio, idioma_interface`,
     [hasLocation ? req.body.compartilharLocalizacao : null,
      hasVideoAudio ? req.body.videosComAudio : null,
+     hasLanguage ? req.body.idioma : null,
      req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
   res.json({ sucesso: true, preferencias: {
     compartilharLocalizacao: result.rows[0].compartilhar_localizacao,
-    videosComAudio: result.rows[0].videos_com_audio
+    videosComAudio: result.rows[0].videos_com_audio,
+    idioma: result.rows[0].idioma_interface || 'pt-BR'
   }});
 }));
 
