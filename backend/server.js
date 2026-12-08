@@ -219,6 +219,7 @@ const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias_atualizadas_em TIMESTAMPTZ;
   -- Preferência de idioma persistida por conta para sincronizar sessões e dispositivos.
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS idioma_interface VARCHAR(10) NOT NULL DEFAULT 'pt-BR';
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS exibir_fotos_perfil BOOLEAN NOT NULL DEFAULT TRUE;
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
@@ -349,7 +350,7 @@ const validateSignupConsents = body => {
 app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const result = await pool.query(
-    `SELECT compartilhar_localizacao, videos_com_audio, idioma_interface, termos_versao_aceita, termos_aceitos_em
+    `SELECT compartilhar_localizacao, videos_com_audio, idioma_interface, exibir_fotos_perfil, termos_versao_aceita, termos_aceitos_em
      FROM usuarios WHERE id=$1`, [req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
@@ -368,7 +369,8 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
   const hasLocation = typeof req.body.compartilharLocalizacao === 'boolean';
   const hasVideoAudio = typeof req.body.videosComAudio === 'boolean';
   const hasLanguage = ['pt-BR', 'en', 'es'].includes(req.body.idioma);
-  if (!hasLocation && !hasVideoAudio && !hasLanguage) {
+  const hasProfilePhotos = typeof req.body.exibirFotosPerfil === 'boolean';
+  if (!hasLocation && !hasVideoAudio && !hasLanguage && !hasProfilePhotos) {
     return res.status(400).json({ erro: 'Informe ao menos uma preferência usando um valor válido.' });
   }
   const result = await pool.query(
@@ -856,6 +858,17 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
   if (!result.rowCount) return res.status(404).end();
   const profile = result.rows[0];
   if (profile.conta_hibernada_em) return res.status(404).end();
+  if (field === 'foto_perfil' && req.session.user) {
+    const viewerPreference = await pool.query(
+      'SELECT exibir_fotos_perfil FROM usuarios WHERE id=$1',
+      [req.session.user.id]
+    );
+    if (viewerPreference.rows[0]?.exibir_fotos_perfil === false) {
+      const placeholder = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#e3e6ea"/><circle cx="48" cy="35" r="17" fill="#9aa3ad"/><path d="M16 88c2-19 14-29 32-29s30 10 32 29" fill="#9aa3ad"/></svg>';
+      res.set('Cache-Control', 'private, no-store').type('image/svg+xml').send(placeholder);
+      return;
+    }
+  }
   const owner = req.session.user && String(req.session.user.id) === String(profile.id);
   if (!owner && field === 'foto_perfil') {
     const visibility = profile.visibilidade_foto || 'todos';
