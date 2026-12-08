@@ -217,7 +217,7 @@ const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias_atualizadas_em TIMESTAMPTZ;
-  // Preferência de idioma persistida por conta para sincronizar sessões e dispositivos.
+  -- Preferência de idioma persistida por conta para sincronizar sessões e dispositivos.
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS idioma_interface VARCHAR(10) NOT NULL DEFAULT 'pt-BR';
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
@@ -1121,6 +1121,7 @@ app.put('/api/perfil/imagem', role('candidato'), asyncRoute(async (req, res) => 
 }));
 
 app.get('/api/vagas', asyncRoute(async (req, res) => {
+  await profileSchemaReady;
   const busca = clean(req.query.busca, 100);
   const cidade = clean(req.query.cidade, 100);
   const values = [];
