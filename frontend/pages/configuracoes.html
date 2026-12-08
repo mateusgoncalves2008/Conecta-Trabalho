@@ -8,10 +8,10 @@
   <title>Configurações e privacidade | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/paineis.css">
-  <link rel="stylesheet" href="../css/configuracoes.css?v=20261207-remove-feed-view-setting">
+  <link rel="stylesheet" href="../css/configuracoes.css?v=20261208-language-live1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <script src="../js/main.js?v=20261207-header-sidebar-sync2" defer></script>
-  <script src="../js/configuracoes.js?v=20261207-remove-feed-view-setting" defer></script>
+  <script src="../js/main.js?v=20261208-language-live1" defer></script>
+  <script src="../js/configuracoes.js?v=20261208-language-live1" defer></script>
 </head>
 <body class="dashboard-page settings-page">
   <header class="dashboard-header site-header">
@@ -87,7 +87,11 @@
 
         <article class="settings-card">
           <div class="settings-card-heading"><h3>Preferências gerais</h3><p>Opções para personalizar sua experiência na plataforma.</p></div>
-          <div class="settings-row settings-row-disabled" aria-disabled="true"><span>Idioma</span><small>Em breve</small></div>
+          <div class="settings-row settings-language-row">
+<label for="settings-language"><span>Idioma da plataforma</span><small>Escolha o idioma dos menus e textos do ConectaTrabalho.</small></label>
+<div class="settings-language-controls"><select id="settings-language" aria-label="Idioma da plataforma">
+<option value="pt-BR">Português (Brasil)</option><option value="en">English (Inglês)</option><option value="es">Español (Espanhol)</option>
+</select></div><p class="settings-status" id="settings-language-status" role="status">Idioma atual: Português (Brasil).</p></div>
                     <div class="settings-row settings-row-disabled" aria-disabled="true"><span>Exibir fotos do perfil</span><small>Em breve</small></div>
                   </article>
 
@@ -158,6 +162,17 @@
     </section>
   </main>
 
+  <div class="settings-language-dialog" id="settings-language-dialog" hidden>
+    <div class="settings-language-dialog-backdrop" data-language-dialog-close></div>
+    <section class="settings-language-dialog-card" role="dialog" aria-modal="true" aria-labelledby="settings-language-dialog-title" aria-describedby="settings-language-dialog-message">
+      <h2 id="settings-language-dialog-title">Alterar idioma?</h2>
+      <p id="settings-language-dialog-message">Você escolheu English. Deseja realmente alterar o idioma de toda a plataforma?</p>
+      <div class="settings-language-dialog-actions">
+        <button class="button button-secondary" id="settings-language-cancel" type="button">Cancelar</button>
+        <button class="button button-primary" id="settings-language-confirm" type="button">Confirmar</button>
+      </div>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <button class="back-to-top" type="button" id="back-to-top" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"></path></svg></button>
 </body>
