@@ -1039,5 +1039,85 @@
 
   document.addEventListener('DOMContentLoaded', initializeSavedLocation);
 
+
+  // Idiomas da interface: o português permanece como padrão.
+  const interfaceTranslations = {
+    en: {
+      "Início":"Home","Vagas":"Jobs","Publicações":"Posts","Como funciona":"How it works","Sobre":"About",
+      "Entrar":"Sign in","Cadastrar":"Sign up","Pesquisar":"Search","Configurações":"Settings",
+      "Preferências da conta":"Account preferences","Acesso e segurança":"Access and security",
+      "Visibilidade":"Visibility","Privacidade e Preferências":"Privacy and preferences",
+      "Notificações":"Notifications","Preferências gerais":"General preferences",
+      "Gerencie as informações e preferências da sua conta.":"Manage your account information and preferences.",
+      "Personalize sua experiência no ConectaTrabalho.":"Customize your ConectaTrabalho experience.",
+      "Idioma":"Language","Idioma da plataforma":"Platform language",
+      "Escolha o idioma dos menus e textos do ConectaTrabalho.":"Choose the language for ConectaTrabalho menus and interface text.",
+      "Alterar idioma":"Change language","Modo escuro":"Dark mode","Claro":"Light","Escuro":"Dark",
+      "Voltar ao painel":"Back to dashboard","Voltar":"Back","Cancelar":"Cancel","Confirmar":"Confirm",
+      "Nome, localidade e setor":"Name, location and industry","Dados da empresa":"Company details",
+      "Informações do perfil":"Profile information","Exibição":"Display","Gerenciamento de contas":"Account management",
+      "Colocar conta em hibernação":"Hibernate account","Hibernar conta":"Hibernate account",
+      "Encerrar e excluir conta":"Close and delete account","Termos e Privacidade":"Terms and Privacy",
+      "Acessibilidade":"Accessibility","Central de Ajuda":"Help Center"
+    },
+    es: {
+      "Início":"Inicio","Vagas":"Empleos","Publicações":"Publicaciones","Como funciona":"Cómo funciona","Sobre":"Acerca de",
+      "Entrar":"Iniciar sesión","Cadastrar":"Registrarse","Pesquisar":"Buscar","Configurações":"Configuración",
+      "Preferências da conta":"Preferencias de la cuenta","Acesso e segurança":"Acceso y seguridad",
+      "Visibilidade":"Visibilidad","Privacidade e Preferências":"Privacidad y preferencias",
+      "Notificações":"Notificaciones","Preferências gerais":"Preferencias generales",
+      "Gerencie as informações e preferências da sua conta.":"Administra la información y las preferencias de tu cuenta.",
+      "Personalize sua experiência no ConectaTrabalho.":"Personaliza tu experiencia en ConectaTrabalho.",
+      "Idioma":"Idioma","Idioma da plataforma":"Idioma de la plataforma",
+      "Escolha o idioma dos menus e textos do ConectaTrabalho.":"Elige el idioma de los menús y textos de ConectaTrabalho.",
+      "Alterar idioma":"Cambiar idioma","Modo escuro":"Modo oscuro","Claro":"Claro","Escuro":"Oscuro",
+      "Voltar ao painel":"Volver al panel","Voltar":"Volver","Cancelar":"Cancelar","Confirmar":"Confirmar",
+      "Nome, localidade e setor":"Nombre, ubicación y sector","Dados da empresa":"Datos de la empresa",
+      "Informações do perfil":"Información del perfil","Exibição":"Visualización","Gerenciamento de contas":"Administración de cuentas",
+      "Colocar conta em hibernação":"Poner la cuenta en hibernación","Hibernar conta":"Hibernar cuenta",
+      "Encerrar e excluir conta":"Cerrar y eliminar cuenta","Termos e Privacidade":"Términos y privacidad",
+      "Acessibilidade":"Accesibilidad","Central de Ajuda":"Centro de ayuda"
+    }
+  };
+  const translateInterface = language => {
+    const dictionary = interfaceTranslations[language];
+    document.documentElement.lang = language || 'pt-BR';
+    if (!dictionary) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const original = node.nodeValue;
+      const trimmed = original.trim();
+      if (!trimmed || !dictionary[trimmed]) return;
+      node.nodeValue = original.replace(trimmed, dictionary[trimmed]);
+    });
+    document.querySelectorAll('input[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt], [title]').forEach(element => {
+      ['placeholder','aria-label','alt','title'].forEach(attribute => {
+        const value = element.getAttribute(attribute);
+        if (value && dictionary[value]) element.setAttribute(attribute, dictionary[value]);
+      });
+    });
+  };
+  const applySavedInterfaceLanguage = async () => {
+    let language = localStorage.getItem('conecta-language') || 'pt-BR';
+    try {
+      const session = await api('/api/me');
+      if (session.usuario) {
+        const result = await api('/api/preferencias');
+        language = ['pt-BR','en','es'].includes(result.preferencias?.idioma) ? result.preferencias.idioma : 'pt-BR';
+        localStorage.setItem('conecta-language', language);
+      }
+    } catch (_) {}
+    translateInterface(language);
+    // Traduz textos adicionados posteriormente por componentes e carregamentos assíncronos.
+    if (language !== 'pt-BR') {
+      const observer = new MutationObserver(() => translateInterface(language));
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  };
+  document.addEventListener('DOMContentLoaded', applySavedInterfaceLanguage);
+  window.addEventListener('conecta:language-change', event => translateInterface(event.detail?.idioma || 'pt-BR'));
+
   window.Conecta = { api, toast, redirectByUser, renderSkeleton };
 })();
