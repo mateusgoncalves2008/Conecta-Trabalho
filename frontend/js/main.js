@@ -1188,6 +1188,8 @@
   };
   const applySavedInterfaceLanguage = async () => {
     let language = localStorage.getItem('conecta-language') || 'pt-BR';
+    // Aplica a última escolha local imediatamente, sem esperar a resposta da API.
+    translateInterface(language);
     try {
       const session = await api('/api/me');
       if (session.usuario) {
