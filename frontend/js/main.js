@@ -202,12 +202,29 @@
 
   // Mantém as notificações existentes e temporárias; apenas a posição visual é centralizada.
   let toastTimer;
+  let toastDrainTimer;
+  const dismissToast = () => {
+    const element = document.getElementById('toast');
+    if (!element || !element.classList.contains('show') || element.classList.contains('is-draining')) return;
+    clearTimeout(toastTimer);
+    element.classList.add('is-draining');
+    toastDrainTimer = setTimeout(() => {
+      element.classList.remove('show', 'is-draining');
+    }, 620);
+  };
+
+  // Qualquer clique inicia o efeito de sucção do aviso para cima.
+  // O listener em captura evita interferir na ação do próprio botão clicado.
+  document.addEventListener('click', dismissToast, true);
+
   const toast = message => {
     const element = document.getElementById('toast');
     if (!element || message === undefined || message === null || String(message).trim() === '') return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastDrainTimer);
+    element.classList.remove('is-draining');
     element.textContent = String(message);
     element.classList.add('show');
-    clearTimeout(toastTimer);
     toastTimer = setTimeout(() => element.classList.remove('show'), 3500);
   };
 
