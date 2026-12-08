@@ -378,12 +378,14 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
       compartilhar_localizacao=COALESCE($1, compartilhar_localizacao),
       videos_com_audio=COALESCE($2, videos_com_audio),
       idioma_interface=COALESCE($3, idioma_interface),
+      exibir_fotos_perfil=COALESCE($4, exibir_fotos_perfil),
       preferencias_atualizadas_em=NOW()
-     WHERE id=$4
-     RETURNING compartilhar_localizacao, videos_com_audio, idioma_interface`,
+     WHERE id=$5
+     RETURNING compartilhar_localizacao, videos_com_audio, idioma_interface, exibir_fotos_perfil`,
     [hasLocation ? req.body.compartilharLocalizacao : null,
      hasVideoAudio ? req.body.videosComAudio : null,
      hasLanguage ? req.body.idioma : null,
+     hasProfilePhotos ? req.body.exibirFotosPerfil : null,
      req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Conta não encontrada.' });
