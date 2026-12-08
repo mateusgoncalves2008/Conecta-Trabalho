@@ -1192,8 +1192,11 @@
       const session = await api('/api/me');
       if (session.usuario) {
         const result = await api('/api/preferencias');
-        language = ['pt-BR','en','es'].includes(result.preferencias?.idioma) ? result.preferencias.idioma : 'pt-BR';
-        localStorage.setItem('conecta-language', language);
+        // Se o backend ainda não retornar o idioma (deploy pendente), preserva a escolha local.
+        if (['pt-BR','en','es'].includes(result.preferencias?.idioma)) {
+          language = result.preferencias.idioma;
+          localStorage.setItem('conecta-language', language);
+        }
       }
     } catch (_) {}
     window.ConectaI18n = {
