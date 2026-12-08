@@ -2381,3 +2381,21 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
     z-index: 10001;
   }
 }
+
+
+/* Avisos globais em modal centralizado */
+.ct-notice-overlay[hidden]{display:none!important}
+.ct-notice-overlay{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:20px;background:rgba(12,22,36,.58)}
+.ct-notice-dialog{width:min(100%,430px);padding:27px 28px 24px;border:1px solid var(--line,#dfe5ec);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#172b45);box-shadow:0 22px 70px rgba(0,0,0,.25);text-align:center}
+.ct-notice-mark{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 14px;border-radius:50%;background:#fff0e8;color:#c95730}
+.ct-notice-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ct-notice-dialog h2{margin:0 0 9px;color:var(--navy,#172b45);font-size:19px;font-weight:700}
+.ct-notice-dialog p{margin:0;color:var(--muted,#65758a);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.ct-notice-actions{display:flex;justify-content:center;margin-top:22px}
+.ct-notice-actions button{min-width:130px;min-height:42px}
+body.ct-notice-open{overflow:hidden!important}
+html[data-theme="dark"] .ct-notice-dialog{border-color:#34465a;background:#172538;color:#edf2f7}
+html[data-theme="dark"] .ct-notice-dialog h2{color:#f4f7fb}
+html[data-theme="dark"] .ct-notice-dialog p{color:#b9c6d5}
+html[data-theme="dark"] .ct-notice-mark{background:#3b2c2a;color:#f19a76}
+@media(max-width:480px){.ct-notice-overlay{padding:16px}.ct-notice-dialog{padding:24px 20px 20px}.ct-notice-actions button{width:100%}}
