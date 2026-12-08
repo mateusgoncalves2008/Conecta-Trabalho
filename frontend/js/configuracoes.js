@@ -28,6 +28,9 @@
     const videoAudio = document.getElementById('settings-video-audio');
     const preferencesStatus = document.getElementById('settings-preferences-status');
     const termsStatus = document.getElementById('settings-terms-status');
+    const languageSelect = document.getElementById('settings-language');
+    const languageApply = document.getElementById('settings-language-apply');
+    const languageStatus = document.getElementById('settings-language-status');
 
     const activateTab = key => {
       if (!sections[key]) return;
@@ -92,6 +95,8 @@
       if (!user) return window.location.href = '/pages/login.html';
       const preferencesResult = await Conecta.api('/api/preferencias');
       let preferences = preferencesResult.preferencias || {};
+      if (languageSelect) languageSelect.value = preferences.idioma || 'pt-BR';
+      if (languageStatus) languageStatus.textContent = 'Idioma atual: ' + ({ 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español' }[languageSelect?.value || 'pt-BR']) + '.';
       locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
       videoAudio.checked = Boolean(preferences.videosComAudio);
       locationConsent.disabled = false;
@@ -100,6 +105,38 @@
       termsStatus.textContent = preferences.termosVersao
         ? 'Versão aceita: ' + preferences.termosVersao + (preferences.termosAceitosEm ? ' · Data: ' + new Date(preferences.termosAceitosEm).toLocaleDateString('pt-BR') : '')
         : 'Não há registro de aceite desta versão para esta conta.';
+      if (languageApply && languageSelect) {
+        languageApply.addEventListener('click', async () => {
+          const selectedLanguage = languageSelect.value;
+          const languageNames = { 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español' };
+          if (selectedLanguage === (preferences.idioma || 'pt-BR')) return;
+          const accepted = window.confirm('Deseja realmente alterar o idioma do ConectaTrabalho para ' + languageNames[selectedLanguage] + '? A interface da plataforma será atualizada.');
+          if (!accepted) {
+            languageSelect.value = preferences.idioma || 'pt-BR';
+            return;
+          }
+          languageApply.disabled = true;
+          languageStatus.textContent = 'Salvando idioma...';
+          try {
+            const saved = await Conecta.api('/api/preferencias', {
+              method: 'PUT',
+              body: JSON.stringify({ idioma: selectedLanguage })
+            });
+            preferences = { ...preferences, ...(saved.preferencias || {}), idioma: selectedLanguage };
+            localStorage.setItem('conecta-language', selectedLanguage);
+            document.documentElement.lang = selectedLanguage;
+            languageStatus.textContent = 'Idioma salvo: ' + languageNames[selectedLanguage] + '.';
+            window.dispatchEvent(new CustomEvent('conecta:language-change', { detail: { idioma: selectedLanguage } }));
+            window.location.reload();
+          } catch (error) {
+            languageSelect.value = preferences.idioma || 'pt-BR';
+            languageStatus.textContent = error.message || 'Não foi possível salvar o idioma.';
+          } finally {
+            languageApply.disabled = false;
+          }
+        });
+      }
+
       const savePreferences = async () => {
         locationConsent.disabled = true;
         videoAudio.disabled = true;
