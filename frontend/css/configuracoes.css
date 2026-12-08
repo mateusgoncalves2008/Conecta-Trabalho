@@ -301,3 +301,34 @@ html[data-theme="dark"] .settings-sidebar.is-scrolled{
 .settings-language-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
 html[data-theme="dark"] .settings-language-dialog-card{background:#182231;color:#f4f6fa;border-color:rgba(255,255,255,.16)}
 @media(max-width:480px){.settings-language-dialog-actions{flex-direction:column-reverse}.settings-language-dialog-actions .button{width:100%}}
+
+
+
+/* Seletor de idioma compacto: mantém apenas o controle e o status */
+.settings-row.settings-language-row{
+  display:block;
+  min-height:0;
+  padding:14px 24px 18px;
+}
+.settings-language-row select{
+  display:block;
+  width:min(220px,100%);
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid var(--line,#d5d9de);
+  border-radius:10px;
+  background:var(--surface,#fff);
+  color:var(--ink,#24364b);
+  font:inherit;
+  font-size:13px;
+}
+.settings-language-row .settings-status{
+  margin:10px 0 0;
+  padding:0 0 0 23px;
+  font-size:12px;
+}
+html[data-theme="dark"] .settings-language-row select{
+  background:#243348;
+  border-color:#45556b;
+  color:#e7edf5;
+}
