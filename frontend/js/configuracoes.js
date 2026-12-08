@@ -156,7 +156,8 @@
             body: JSON.stringify({ idioma: selectedLanguage })
           });
           preferences = { ...preferences, ...(saved.preferencias || {}), idioma: selectedLanguage };
-          Conecta.toast(selectedLanguage === 'pt-BR' ? 'Idioma alterado para Português (Brasil).' : selectedLanguage === 'en' ? 'Language changed to English.' : 'Idioma cambiado a Español.');
+          // A confirmação informa que a interface pode conter trechos ainda não traduzidos.
+
         } catch (error) {
           // Mantém o idioma escolhido no navegador e informa que a sincronização da conta falhou.
           languageStatus.textContent = selectedLanguage === 'en'
@@ -164,7 +165,13 @@
             : selectedLanguage === 'es'
               ? 'Idioma cambiado en este dispositivo. La sincronización de la cuenta no está disponible temporalmente.'
               : 'Idioma alterado neste dispositivo. A sincronização com a conta está temporariamente indisponível.';
-        } finally {
+        }
+        Conecta.toast(selectedLanguage === 'pt-BR'
+          ? 'Aviso: o site ainda não está 100% traduzido. Algumas partes podem continuar no idioma original.'
+          : selectedLanguage === 'en'
+            ? 'Notice: the website is not 100% translated yet. Some parts may remain in their original language.'
+            : 'Aviso: el sitio web aún no está traducido al 100 %. Algunas partes pueden permanecer en su idioma original.');
+        finally {
           languageConfirm.disabled = false;
           languageCancel.disabled = false;
           languageSelect.focus();
