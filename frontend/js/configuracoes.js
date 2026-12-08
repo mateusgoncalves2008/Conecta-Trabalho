@@ -28,6 +28,21 @@
     const videoAudio = document.getElementById('settings-video-audio');
     const preferencesStatus = document.getElementById('settings-preferences-status');
     const termsStatus = document.getElementById('settings-terms-status');
+    const languageSelect = document.getElementById('settings-language');
+    const languageStatus = document.getElementById('settings-language-status');
+    const languageDialog = document.getElementById('settings-language-dialog');
+    const languageDialogMessage = document.getElementById('settings-language-dialog-message');
+    const languageCancel = document.getElementById('settings-language-cancel');
+    const languageConfirm = document.getElementById('settings-language-confirm');
+    let pendingLanguage = null;
+    let previousLanguage = 'pt-BR';
+    const languageNames = { 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español' };
+    const closeLanguageDialog = () => {
+      languageDialog.hidden = true;
+      pendingLanguage = null;
+      languageSelect.value = previousLanguage;
+      languageSelect.focus();
+    };
 
     const activateTab = key => {
       if (!sections[key]) return;
@@ -92,6 +107,51 @@
       if (!user) return window.location.href = '/pages/login.html';
       const preferencesResult = await Conecta.api('/api/preferencias');
       let preferences = preferencesResult.preferencias || {};
+      previousLanguage = ['pt-BR','en','es'].includes(preferences.idioma) ? preferences.idioma : 'pt-BR';
+      if (languageSelect) languageSelect.value = previousLanguage;
+      if (languageStatus) languageStatus.textContent = 'Idioma atual: ' + languageNames[previousLanguage] + '.';
+      if (languageSelect) {
+        languageSelect.addEventListener('change', () => {
+          pendingLanguage = languageSelect.value;
+          if (pendingLanguage === previousLanguage) return;
+          languageDialogMessage.textContent = 'Você escolheu ' + languageNames[pendingLanguage] + '. Deseja realmente alterar o idioma de toda a plataforma?';
+          languageDialog.hidden = false;
+          languageConfirm.focus();
+        });
+      }
+      languageCancel?.addEventListener('click', closeLanguageDialog);
+      languageDialog?.querySelector('[data-language-dialog-close]')?.addEventListener('click', closeLanguageDialog);
+      languageConfirm?.addEventListener('click', async () => {
+        if (!pendingLanguage || !['pt-BR','en','es'].includes(pendingLanguage)) return closeLanguageDialog();
+        const selectedLanguage = pendingLanguage;
+        languageConfirm.disabled = true;
+        languageCancel.disabled = true;
+        languageStatus.textContent = 'Salvando idioma...';
+        try {
+          const saved = await Conecta.api('/api/preferencias', {
+            method: 'PUT',
+            body: JSON.stringify({ idioma: selectedLanguage })
+          });
+          preferences = { ...preferences, ...(saved.preferencias || {}), idioma: selectedLanguage };
+          previousLanguage = selectedLanguage;
+          localStorage.setItem('conecta-language', selectedLanguage);
+          document.documentElement.lang = selectedLanguage;
+          window.dispatchEvent(new CustomEvent('conecta:language-change', { detail: { idioma: selectedLanguage } }));
+          languageStatus.textContent = 'Idioma atual: ' + languageNames[selectedLanguage] + '.';
+          languageDialog.hidden = true;
+          pendingLanguage = null;
+          Conecta.toast(selectedLanguage === 'pt-BR' ? 'Idioma alterado para Português (Brasil).' : selectedLanguage === 'en' ? 'Language changed to English.' : 'Idioma cambiado a Español.');
+        } catch (error) {
+          languageStatus.textContent = error.message || 'Não foi possível salvar o idioma.';
+          languageSelect.value = previousLanguage;
+          languageDialog.hidden = true;
+          pendingLanguage = null;
+        } finally {
+          languageConfirm.disabled = false;
+          languageCancel.disabled = false;
+          languageSelect.focus();
+        }
+      });
       locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
       videoAudio.checked = Boolean(preferences.videosComAudio);
       locationConsent.disabled = false;
@@ -100,6 +160,7 @@
       termsStatus.textContent = preferences.termosVersao
         ? 'Versão aceita: ' + preferences.termosVersao + (preferences.termosAceitosEm ? ' · Data: ' + new Date(preferences.termosAceitosEm).toLocaleDateString('pt-BR') : '')
         : 'Não há registro de aceite desta versão para esta conta.';
+
       const savePreferences = async () => {
         locationConsent.disabled = true;
         videoAudio.disabled = true;
