@@ -1662,13 +1662,24 @@
     const code = ['en','es'].includes(language) ? language : 'pt-BR';
     const dictionary = interfaceTranslations[code] || {};
     const reverse = reverseDictionaries[code] || {};
+    const translateValue = originalValue => {
+      const original = String(originalValue ?? '');
+      const canonical = reverse[original] || original;
+      if (dictionary[canonical]) return dictionary[canonical];
+      let translated = canonical;
+      const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+      for (const key of keys) {
+        if (key.length < 3 || !translated.includes(key)) continue;
+        translated = translated.split(key).join(dictionary[key]);
+      }
+      return translated;
+    };
     document.documentElement.lang = code;
     const titleElement = document.querySelector('head title');
     if (titleElement) {
       const sourceTitle = titleElement.getAttribute('data-i18n-original') || titleElement.textContent;
       if (!titleElement.hasAttribute('data-i18n-original')) titleElement.setAttribute('data-i18n-original', sourceTitle);
-      const canonicalTitle = reverse[sourceTitle] || sourceTitle;
-      titleElement.textContent = dictionary[canonicalTitle] || canonicalTitle;
+      titleElement.textContent = translateValue(sourceTitle);
     }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -1678,20 +1689,10 @@
       if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
       const original = originalTextNodes.get(node);
       const trimmed = original.trim();
-      const canonical = reverse[trimmed] || trimmed;
-      let translated = canonical && dictionary[canonical] ? original.replace(trimmed, dictionary[canonical]) : original;
-      // Traduz também frases compostas e fragmentos mistos, priorizando expressões mais longas.
-      if (translated === original && canonical) {
-        const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
-        for (const key of keys) {
-          if (key.length < 3 || !canonical.includes(key)) continue;
-          const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\      const canonical = reverse[trimmed] || trimmed;
-      const translated = canonical && dictionary[canonical] ? original.replace(trimmed, dictionary[canonical]) : original;
-      if (node.nodeValue !== translated) node.nodeValue = translated;');
-          translated = translated.replace(new RegExp(escaped, 'g'), dictionary[key]);
-        }
-      }
-      if (node.nodeValue !== translated) node.nodeValue = translated;
+      if (!trimmed) return;
+      const translated = translateValue(trimmed);
+      const nextValue = translated === trimmed ? original : original.replace(trimmed, translated);
+      if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
     });
     document.querySelectorAll('input[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt],[title],select[aria-label],input[type="submit"][value],input[type="button"][value],input[type="reset"][value]').forEach(element => {
       if (element.closest('[data-no-translate]')) return;
@@ -1701,18 +1702,7 @@
         let originals = originalAttributes.get(element);
         if (!originals) { originals = {}; originalAttributes.set(element, originals); }
         if (!(attribute in originals)) originals[attribute] = value;
-        const original = originals[attribute];
-        const canonical = reverse[original] || original;
-        let translated = dictionary[canonical] || original;
-        if (translated === original) {
-          for (const key of Object.keys(dictionary).sort((a, b) => b.length - a.length)) {
-            if (key.length < 3 || !canonical.includes(key)) continue;
-            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\        const canonical = reverse[original] || original;
-        const translated = dictionary[canonical] || original;
-        if (value !== translated) element.setAttribute(attribute, translated);');
-            translated = translated.replace(new RegExp(escaped, 'g'), dictionary[key]);
-          }
-        }
+        const translated = translateValue(originals[attribute]);
         if (value !== translated) element.setAttribute(attribute, translated);
       });
     });
