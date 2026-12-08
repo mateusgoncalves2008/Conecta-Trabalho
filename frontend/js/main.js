@@ -1079,6 +1079,8 @@
       "Acessibilidade":"Accesibilidad","Central de Ajuda":"Centro de ayuda"
     }
   };
+  const originalTextNodes = new WeakMap();
+  const originalAttributes = new WeakMap();
   const translateInterface = language => {
     const dictionary = interfaceTranslations[language];
     document.documentElement.lang = language || 'pt-BR';
@@ -1087,15 +1089,22 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
-      const original = node.nodeValue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      const original = originalTextNodes.get(node);
       const trimmed = original.trim();
-      if (!trimmed || !dictionary[trimmed]) return;
-      node.nodeValue = original.replace(trimmed, dictionary[trimmed]);
+      const translated = trimmed && dictionary[trimmed] ? original.replace(trimmed, dictionary[trimmed]) : original;
+      if (node.nodeValue !== translated) node.nodeValue = translated;
     });
     document.querySelectorAll('input[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt], [title]').forEach(element => {
       ['placeholder','aria-label','alt','title'].forEach(attribute => {
         const value = element.getAttribute(attribute);
-        if (value && dictionary[value]) element.setAttribute(attribute, dictionary[value]);
+        if (!value) return;
+        let originals = originalAttributes.get(element);
+        if (!originals) { originals = {}; originalAttributes.set(element, originals); }
+        if (!(attribute in originals)) originals[attribute] = value;
+        const original = originals[attribute];
+        const translated = dictionary[original] || original;
+        if (value !== translated) element.setAttribute(attribute, translated);
       });
     });
   };
@@ -1111,10 +1120,11 @@
     } catch (_) {}
     translateInterface(language);
     // Traduz textos adicionados posteriormente por componentes e carregamentos assíncronos.
-    if (language !== 'pt-BR') {
-      const observer = new MutationObserver(() => translateInterface(language));
-      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
+    const observer = new MutationObserver(() => {
+      const activeLanguage = localStorage.getItem('conecta-language') || 'pt-BR';
+      translateInterface(activeLanguage);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   };
   document.addEventListener('DOMContentLoaded', applySavedInterfaceLanguage);
   window.addEventListener('conecta:language-change', event => translateInterface(event.detail?.idioma || 'pt-BR'));
