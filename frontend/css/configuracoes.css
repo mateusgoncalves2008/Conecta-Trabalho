@@ -289,3 +289,22 @@ html[data-theme="dark"] .settings-sidebar.is-scrolled{
     left:10px;
   }
 }
+
+
+/* Seletor de idioma */
+.settings-language-row { display: block; }
+.settings-language-row > label { display: flex; flex-direction: column; gap: 5px; }
+.settings-language-row > label span { font-weight: 600; }
+.settings-language-row > label small { color: var(--muted, #667085); }
+.settings-language-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.settings-language-controls select {
+  min-width: 220px; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--border, #d0d5dd); border-radius: 9px;
+  background: var(--surface, #fff); color: var(--text, #20242c);
+  font: inherit;
+}
+.settings-language-row .settings-status { margin: 10px 0 0; }
+@media (max-width: 560px) {
+  .settings-language-controls { flex-direction: column; align-items: stretch; }
+  .settings-language-controls select { width: 100%; }
+}
