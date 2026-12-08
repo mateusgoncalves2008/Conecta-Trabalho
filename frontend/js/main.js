@@ -1053,6 +1053,10 @@
       "Idioma":"Language","Idioma da plataforma":"Platform language",
       "Escolha o idioma dos menus e textos do ConectaTrabalho.":"Choose the language for ConectaTrabalho menus and interface text.",
       "Alterar idioma":"Change language","Modo escuro":"Dark mode","Claro":"Light","Escuro":"Dark",
+      "English (Inglês)":"English (English)","Español (Espanhol)":"Spanish (Spanish)",
+      "Alterar idioma?":"Change language?","Você escolheu English. Deseja realmente alterar o idioma de toda a plataforma?":"You selected English. Do you really want to change the language of the entire platform?",
+      "Idioma atual: Português (Brasil).":"Current language: Portuguese (Brazil).","Idioma atual: English.":"Current language: English.","Idioma atual: Español.":"Current language: Spanish.",
+      "Salvando idioma...":"Saving language...","Não foi possível salvar o idioma.":"Could not save the language."
       "Voltar ao painel":"Back to dashboard","Voltar":"Back","Cancelar":"Cancel","Confirmar":"Confirm",
       "Nome, localidade e setor":"Name, location and industry","Dados da empresa":"Company details",
       "Informações do perfil":"Profile information","Exibição":"Display","Gerenciamento de contas":"Account management",
@@ -1071,6 +1075,10 @@
       "Idioma":"Idioma","Idioma da plataforma":"Idioma de la plataforma",
       "Escolha o idioma dos menus e textos do ConectaTrabalho.":"Elige el idioma de los menús y textos de ConectaTrabalho.",
       "Alterar idioma":"Cambiar idioma","Modo escuro":"Modo oscuro","Claro":"Claro","Escuro":"Oscuro",
+      "English (Inglês)":"Inglés (English)","Español (Espanhol)":"Español",
+      "Alterar idioma?":"¿Cambiar idioma?","Você escolheu English. Deseja realmente alterar o idioma de toda a plataforma?":"Elegiste English. ¿Realmente deseas cambiar el idioma de toda la plataforma?",
+      "Idioma atual: Português (Brasil).":"Idioma actual: Portugués (Brasil).","Idioma atual: English.":"Idioma actual: Inglés.","Idioma atual: Español.":"Idioma actual: Español.",
+      "Salvando idioma...":"Guardando idioma...","Não foi possível salvar o idioma.":"No se pudo guardar el idioma."
       "Voltar ao painel":"Volver al panel","Voltar":"Volver","Cancelar":"Cancelar","Confirmar":"Confirmar",
       "Nome, localidade e setor":"Nombre, ubicación y sector","Dados da empresa":"Datos de la empresa",
       "Informações do perfil":"Información del perfil","Exibição":"Visualización","Gerenciamento de contas":"Administración de cuentas",
