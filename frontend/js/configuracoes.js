@@ -165,13 +165,12 @@
             : selectedLanguage === 'es'
               ? 'Idioma cambiado en este dispositivo. La sincronización de la cuenta no está disponible temporalmente.'
               : 'Idioma alterado neste dispositivo. A sincronização com a conta está temporariamente indisponível.';
-        }
-        Conecta.toast(selectedLanguage === 'pt-BR'
-          ? 'Aviso: o site ainda não está 100% traduzido. Algumas partes podem continuar no idioma original.'
-          : selectedLanguage === 'en'
-            ? 'Notice: the website is not 100% translated yet. Some parts may remain in their original language.'
-            : 'Aviso: el sitio web aún no está traducido al 100 %. Algunas partes pueden permanecer en su idioma original.');
-        finally {
+        } finally {
+          Conecta.toast(selectedLanguage === 'pt-BR'
+            ? 'Aviso: o site ainda não está 100% traduzido. Algumas partes podem continuar no idioma original.'
+            : selectedLanguage === 'en'
+              ? 'Notice: the website is not 100% translated yet. Some parts may remain in their original language.'
+              : 'Aviso: el sitio web aún no está traducido al 100 %. Algunas partes pueden permanecer en su idioma original.');
           languageConfirm.disabled = false;
           languageCancel.disabled = false;
           languageSelect.focus();
