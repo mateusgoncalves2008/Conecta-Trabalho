@@ -107,7 +107,11 @@
       if (!user) return window.location.href = '/pages/login.html';
       const preferencesResult = await Conecta.api('/api/preferencias');
       let preferences = preferencesResult.preferencias || {};
-      previousLanguage = ['pt-BR','en','es'].includes(preferences.idioma) ? preferences.idioma : 'pt-BR';
+      const savedLocalLanguage = localStorage.getItem('conecta-language');
+      previousLanguage = ['pt-BR','en','es'].includes(preferences.idioma)
+        ? preferences.idioma
+        : (['pt-BR','en','es'].includes(savedLocalLanguage) ? savedLocalLanguage : 'pt-BR');
+      // O valor local evita que uma resposta antiga do backend force o seletor de volta ao português.
       if (languageSelect) languageSelect.value = previousLanguage;
       if (languageStatus) languageStatus.textContent = 'Idioma atual: ' + languageNames[previousLanguage] + '.';
       if (languageSelect) {
@@ -137,26 +141,29 @@
         const selectedLanguage = pendingLanguage;
         languageConfirm.disabled = true;
         languageCancel.disabled = true;
-        languageStatus.textContent = 'Salvando idioma...';
+        // Aplica a escolha imediatamente; a persistência na conta acontece em seguida.
+        previousLanguage = selectedLanguage;
+        localStorage.setItem('conecta-language', selectedLanguage);
+        languageSelect.value = selectedLanguage;
+        document.documentElement.lang = selectedLanguage;
+        window.dispatchEvent(new CustomEvent('conecta:language-change', { detail: { idioma: selectedLanguage } }));
+        languageStatus.textContent = selectedLanguage === 'pt-BR' ? 'Idioma atual: Português (Brasil).' : selectedLanguage === 'en' ? 'Current language: English.' : 'Idioma actual: Español.';
+        languageDialog.hidden = true;
+        pendingLanguage = null;
         try {
           const saved = await Conecta.api('/api/preferencias', {
             method: 'PUT',
             body: JSON.stringify({ idioma: selectedLanguage })
           });
           preferences = { ...preferences, ...(saved.preferencias || {}), idioma: selectedLanguage };
-          previousLanguage = selectedLanguage;
-          localStorage.setItem('conecta-language', selectedLanguage);
-          document.documentElement.lang = selectedLanguage;
-          window.dispatchEvent(new CustomEvent('conecta:language-change', { detail: { idioma: selectedLanguage } }));
-          languageStatus.textContent = 'Idioma atual: ' + languageNames[selectedLanguage] + '.';
-          languageDialog.hidden = true;
-          pendingLanguage = null;
           Conecta.toast(selectedLanguage === 'pt-BR' ? 'Idioma alterado para Português (Brasil).' : selectedLanguage === 'en' ? 'Language changed to English.' : 'Idioma cambiado a Español.');
         } catch (error) {
-          languageStatus.textContent = error.message || 'Não foi possível salvar o idioma.';
-          languageSelect.value = previousLanguage;
-          languageDialog.hidden = true;
-          pendingLanguage = null;
+          // Mantém o idioma escolhido no navegador e informa que a sincronização da conta falhou.
+          languageStatus.textContent = selectedLanguage === 'en'
+            ? 'Language changed on this device. Account sync is temporarily unavailable.'
+            : selectedLanguage === 'es'
+              ? 'Idioma cambiado en este dispositivo. La sincronización de la cuenta no está disponible temporalmente.'
+              : 'Idioma alterado neste dispositivo. A sincronização com a conta está temporariamente indisponível.';
         } finally {
           languageConfirm.disabled = false;
           languageCancel.disabled = false;
