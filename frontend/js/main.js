@@ -1090,9 +1090,8 @@
   const originalTextNodes = new WeakMap();
   const originalAttributes = new WeakMap();
   const translateInterface = language => {
-    const dictionary = interfaceTranslations[language];
+    const dictionary = interfaceTranslations[language] || {};
     document.documentElement.lang = language || 'pt-BR';
-    if (!dictionary) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
