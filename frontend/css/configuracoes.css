@@ -332,3 +332,12 @@ html[data-theme="dark"] .settings-language-row select{
   border-color:#45556b;
   color:#e7edf5;
 }
+
+/* Controle liga/desliga para exibição de fotos de perfil */
+#settings-show-profile-photos{appearance:none;-webkit-appearance:none}
+#settings-show-profile-photos:disabled{opacity:.65;cursor:wait}
+#settings-show-profile-photos .settings-switch{width:54px;height:32px;flex:0 0 54px;padding:4px;border-radius:99px;background:#d5d8dc;transition:background .18s ease}
+#settings-show-profile-photos .settings-switch>span{width:24px;height:24px;transform:translateX(0);border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .18s ease}
+#settings-show-profile-photos.is-enabled .settings-switch{background:#c95730}
+#settings-show-profile-photos.is-enabled .settings-switch>span{transform:translateX(22px)}
+#settings-show-profile-photos:focus-visible{outline:3px solid rgba(214,107,61,.35);outline-offset:-3px}
