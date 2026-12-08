@@ -217,6 +217,7 @@ const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS compartilhar_localizacao BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS videos_com_audio BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias_atualizadas_em TIMESTAMPTZ;
+  // Preferência de idioma persistida por conta para sincronizar sessões e dispositivos.
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS idioma_interface VARCHAR(10) NOT NULL DEFAULT 'pt-BR';
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_versao_aceita VARCHAR(30);
   ALTER TABLE cadastros_empresa_pendentes ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
