@@ -114,7 +114,18 @@
         languageSelect.addEventListener('change', () => {
           pendingLanguage = languageSelect.value;
           if (pendingLanguage === previousLanguage) return;
-          languageDialogMessage.textContent = 'Você escolheu ' + languageNames[pendingLanguage] + '. Deseja realmente alterar o idioma de toda a plataforma?';
+          const currentLanguage = localStorage.getItem('conecta-language') || previousLanguage;
+          const displayNames = {
+            'pt-BR': { 'pt-BR': 'Português (Brasil)', en: 'Inglês', es: 'Espanhol' },
+            en: { 'pt-BR': 'Portuguese (Brazil)', en: 'English', es: 'Spanish' },
+            es: { 'pt-BR': 'portugués (Brasil)', en: 'inglés', es: 'español' }
+          };
+          const chosenName = displayNames[currentLanguage]?.[pendingLanguage] || languageNames[pendingLanguage];
+          languageDialogMessage.textContent = currentLanguage === 'en'
+            ? 'You selected ' + chosenName + '. Do you really want to change the language of the entire platform?'
+            : currentLanguage === 'es'
+              ? 'Has elegido ' + chosenName + '. ¿Realmente deseas cambiar el idioma de toda la plataforma?'
+              : 'Você escolheu ' + languageNames[pendingLanguage] + '. Deseja realmente alterar o idioma de toda a plataforma?';
           languageDialog.hidden = false;
           languageConfirm.focus();
         });
