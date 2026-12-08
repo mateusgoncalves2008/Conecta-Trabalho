@@ -176,6 +176,40 @@
           languageSelect.focus();
         }
       });
+      const profilePhotosToggle = document.getElementById('settings-show-profile-photos');
+      const profilePhotosStatus = document.getElementById('settings-show-profile-photos-status');
+      const syncProfilePhotosToggle = value => {
+        const enabled = value !== false;
+        profilePhotosToggle?.classList.toggle('is-enabled', enabled);
+        profilePhotosToggle?.setAttribute('aria-pressed', String(enabled));
+        if (profilePhotosStatus) profilePhotosStatus.textContent = enabled
+          ? 'As fotos de perfil estão visíveis para você.'
+          : 'As fotos de perfil estão ocultas para você. Todos aparecerão com o avatar padrão.';
+      };
+      syncProfilePhotosToggle(preferences.exibirFotosPerfil);
+      if (profilePhotosToggle) {
+        profilePhotosToggle.disabled = false;
+        profilePhotosToggle.addEventListener('click', async () => {
+          const nextValue = profilePhotosToggle.getAttribute('aria-pressed') !== 'true';
+          profilePhotosToggle.disabled = true;
+          try {
+            const saved = await Conecta.api('/api/preferencias', {
+              method: 'PUT',
+              body: JSON.stringify({ exibirFotosPerfil: nextValue })
+            });
+            preferences = { ...preferences, ...(saved.preferencias || {}), exibirFotosPerfil: nextValue };
+            syncProfilePhotosToggle(nextValue);
+            window.dispatchEvent(new CustomEvent('conecta:preferences-change', { detail: preferences }));
+            Conecta.toast(nextValue ? 'Exibição das fotos de perfil ativada.' : 'Exibição das fotos de perfil desativada.');
+          } catch (error) {
+            syncProfilePhotosToggle(preferences.exibirFotosPerfil);
+            Conecta.toast(error.message || 'Não foi possível atualizar essa preferência.');
+          } finally {
+            profilePhotosToggle.disabled = false;
+          }
+        });
+      }
+
       locationConsent.checked = Boolean(preferences.compartilharLocalizacao);
       videoAudio.checked = Boolean(preferences.videosComAudio);
       locationConsent.disabled = false;
