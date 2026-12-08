@@ -200,64 +200,15 @@
     cachedHeaderActions.style.visibility = 'visible';
   }
 
-  // Centraliza todos os avisos da plataforma em um modal único com confirmação explícita.
-  const noticeQueue = [];
-  let noticeModal = null;
-  let noticeShowing = false;
-  let previousBodyOverflow = '';
-
-  const createNoticeModal = () => {
-    if (noticeModal || !document.body) return noticeModal;
-    const overlay = document.createElement('div');
-    overlay.className = 'ct-notice-overlay';
-    overlay.hidden = true;
-    overlay.innerHTML = `
-      <section class="ct-notice-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ct-notice-title" aria-describedby="ct-notice-message">
-        <div class="ct-notice-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z"/><path d="M12 10.5v5M12 7.5h.01"/></svg>
-        </div>
-        <h2 id="ct-notice-title">Aviso</h2>
-        <p id="ct-notice-message"></p>
-        <div class="ct-notice-actions"><button type="button" class="button button-primary" id="ct-notice-confirm">Confirmar</button></div>
-      </section>`;
-    document.body.appendChild(overlay);
-    const confirmButton = overlay.querySelector('#ct-notice-confirm');
-    confirmButton.addEventListener('click', closeNotice);
-    noticeModal = overlay;
-    return noticeModal;
-  };
-
-  const closeNotice = () => {
-    if (!noticeModal || !noticeShowing) return;
-    noticeModal.hidden = true;
-    document.body.classList.remove('ct-notice-open');
-    document.body.style.overflow = previousBodyOverflow;
-    noticeShowing = false;
-    showNextNotice();
-  };
-
-  const showNextNotice = () => {
-    if (noticeShowing || !noticeQueue.length) return;
-    if (!document.body) {
-      document.addEventListener('DOMContentLoaded', showNextNotice, { once: true });
-      return;
-    }
-    const modal = createNoticeModal();
-    if (!modal) return;
-    const message = noticeQueue.shift();
-    modal.querySelector('#ct-notice-message').textContent = message;
-    previousBodyOverflow = document.body.style.overflow;
-    document.body.classList.add('ct-notice-open');
-    document.body.style.overflow = 'hidden';
-    modal.hidden = false;
-    noticeShowing = true;
-    window.requestAnimationFrame(() => modal.querySelector('#ct-notice-confirm')?.focus());
-  };
-
+  // Mantém as notificações existentes e temporárias; apenas a posição visual é centralizada.
+  let toastTimer;
   const toast = message => {
-    if (message === undefined || message === null || String(message).trim() === '') return;
-    noticeQueue.push(String(message));
-    showNextNotice();
+    const element = document.getElementById('toast');
+    if (!element || message === undefined || message === null || String(message).trim() === '') return;
+    element.textContent = String(message);
+    element.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => element.classList.remove('show'), 3500);
   };
 
   const redirectByUser = user => {
