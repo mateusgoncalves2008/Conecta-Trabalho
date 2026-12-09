@@ -2460,3 +2460,24 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
   .toast.is-draining { animation-duration: 180ms; }
   .toast.is-draining::before,.toast.is-draining::after { animation-duration: 180ms; }
 }
+
+
+/* Botão de mostrar/ocultar senha */
+.password-toggle{
+  position:absolute;top:50%;right:8px;transform:translateY(-50%);
+  min-width:88px;height:34px;padding:0 9px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #f0c4b2;border-radius:8px;
+  background:#fff5f0;color:#a94424;
+  font:600 11px/1 inherit;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.password-toggle svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle-label{white-space:nowrap}
+.password-toggle:hover{background:#ffe6da;border-color:#d8754d;color:#8f3519}
+.password-toggle:focus-visible{outline:3px solid rgba(201,87,48,.25);outline-offset:2px;box-shadow:0 0 0 1px #c95730}
+.password-toggle:active{transform:translateY(-50%) scale(.97)}
+html[data-theme="dark"] .password-toggle{background:#3a2b2a;border-color:#87513f;color:#ffc3a8}
+html[data-theme="dark"] .password-toggle:hover{background:#50352f;border-color:#d8754d;color:#fff}
+@media(max-width:420px){.password-toggle{min-width:34px;width:34px;padding:0}.password-toggle-label{display:none}}
+@media(prefers-reduced-motion:reduce){.password-toggle{transition:none}}
