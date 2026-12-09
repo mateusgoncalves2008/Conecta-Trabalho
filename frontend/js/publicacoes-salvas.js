@@ -16,13 +16,20 @@
   const profileUrl = author => (author.tipo === 'empresa' ? '/pages/empresa-perfil.html?id=' : '/pages/candidato-perfil.html?id=') + encodeURIComponent(author.id);
   const renderMedia = media => {
     if (!media || !media.length) return '';
-    let html = '<div class="saved-post-media' + (media.length > 1 ? ' has-multiple' : '') + '">';
-    media.forEach(item => {
+    const slides = media.map((item,index) => {
       const url = esc(item.url);
-      if (item.tipo === 'video') html += '<div class="saved-media-item saved-video-item"><video controls playsinline preload="metadata" src="' + url + '" aria-label="Vídeo da publicação"></video></div>';
-      else html += '<a class="saved-media-item saved-image-item" href="' + url + '" target="_blank" rel="noopener" aria-label="Abrir foto em tamanho maior"><img src="' + url + '" loading="lazy" alt="Foto da publicação"></a>';
-    });
-    return html + '</div>';
+      if (item.tipo === 'video') return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline preload="metadata" src="' + url + '" aria-label="Vídeo publicado"></video></div>';
+      return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="lazy" src="' + url + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
+    }).join('');
+    const controls = media.length > 1
+      ? '<button type="button" class="publication-carousel-arrow previous" data-saved-carousel-step="-1" aria-label="Foto anterior" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+        '<button type="button" class="publication-carousel-arrow next" data-saved-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
+        '<div class="publication-carousel-counter" aria-live="polite">1/' + media.length + '</div>' +
+        '<div class="publication-carousel-dots" aria-label="Selecionar foto">' + media.map((item,index) =>
+          '<button type="button" class="publication-carousel-dot' + (index === 0 ? ' is-active' : '') + '" data-saved-carousel-go="' + index + '" aria-label="Ir para foto ' + (index + 1) + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>'
+        ).join('') + '</div>' : '';
+    return '<div class="publication-media' + (media.length === 1 ? ' single' : ' is-carousel') + '" data-saved-carousel data-media-count="' + media.length + '">' +
+      '<div class="publication-media-viewport"><div class="publication-media-track">' + slides + '</div></div>' + controls + '</div>';
   };
   const renderPost = post => {
     const author = post.autor || {};
@@ -83,6 +90,37 @@
     });
     load(true);
   }));
+  list.addEventListener('click', event => {
+    const control = event.target.closest('[data-saved-carousel-step], [data-saved-carousel-go]');
+    if (!control) return;
+    const carousel = control.closest('[data-saved-carousel]');
+    const viewport = carousel && carousel.querySelector('.publication-media-viewport');
+    if (!viewport) return;
+    const total = Number(carousel.dataset.mediaCount) || 1;
+    const current = Math.round(viewport.scrollLeft / viewport.clientWidth);
+    const next = control.hasAttribute('data-saved-carousel-go')
+      ? Number(control.dataset.savedCarouselGo)
+      : current + Number(control.dataset.savedCarouselStep);
+    viewport.scrollTo({left: Math.max(0,Math.min(total - 1,next)) * viewport.clientWidth,behavior:'smooth'});
+  });
+  list.addEventListener('scroll', () => {
+    list.querySelectorAll('[data-saved-carousel]').forEach(carousel => {
+      const viewport = carousel.querySelector('.publication-media-viewport');
+      if (!viewport || !viewport.clientWidth) return;
+      const total = Number(carousel.dataset.mediaCount) || 1;
+      const index = Math.max(0,Math.min(total - 1,Math.round(viewport.scrollLeft / viewport.clientWidth)));
+      const counter = carousel.querySelector('.publication-carousel-counter');
+      if (counter) counter.textContent = (index + 1) + '/' + total;
+      carousel.querySelectorAll('.publication-carousel-dot').forEach((dot,i) => {
+        dot.classList.toggle('is-active',i === index);
+        dot.setAttribute('aria-current',String(i === index));
+      });
+      carousel.querySelectorAll('[data-saved-carousel-step]').forEach(button => {
+        button.disabled = (button.dataset.savedCarouselStep === '-1' && index === 0) ||
+          (button.dataset.savedCarouselStep === '1' && index === total - 1);
+      });
+    });
+  }, {passive:true});
   list.addEventListener('click',async event => {
     if (event.target.closest('[data-retry-saved]')) return load(true);
     const button = event.target.closest('[data-remove-saved]');
