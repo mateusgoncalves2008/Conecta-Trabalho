@@ -116,7 +116,21 @@
               <button class="button button-primary" id="settings-hibernate-confirm" type="button">Confirmar hibernação</button>
             </div>
           </div>
-          <div class="settings-row settings-row-disabled" aria-disabled="true"><span>Encerrar e excluir conta</span><small>Não disponível</small></div>
+          <div class="settings-row settings-row-account-action settings-delete-account-row">
+            <div class="settings-account-action-copy"><strong>Encerrar e excluir conta</strong><small>Remove permanentemente sua conta, perfil, publicações, candidaturas e arquivos associados. Essa ação não pode ser desfeita.</small></div>
+            <button class="button button-secondary settings-delete-button" id="settings-delete-open" type="button">Excluir conta</button>
+          </div>
+          <div class="settings-hibernate-form settings-delete-form" id="settings-delete-form" hidden>
+            <label for="settings-delete-password">Confirme sua senha</label>
+            <input id="settings-delete-password" type="password" autocomplete="current-password" maxlength="72" required>
+            <label for="settings-delete-confirmation">Digite EXCLUIR CONTA para confirmar</label>
+            <input id="settings-delete-confirmation" type="text" autocomplete="off" maxlength="30" required>
+            <p id="settings-delete-status" role="status"></p>
+            <div class="settings-hibernate-actions">
+              <button class="button button-secondary" id="settings-delete-cancel" type="button">Cancelar</button>
+              <button class="button button-primary settings-delete-confirm" id="settings-delete-confirm" type="button">Excluir permanentemente</button>
+            </div>
+          </div>
         </article>
       </section>
 
