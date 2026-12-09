@@ -356,6 +356,7 @@ app.get('/api/preferencias', auth, asyncRoute(async (req, res) => {
     compartilharLocalizacao: row.compartilhar_localizacao === true,
     videosComAudio: row.videos_com_audio === true,
     idioma: row.idioma_interface || 'pt-BR',
+    exibirFotosPerfil: row.exibir_fotos_perfil !== false,
     termosVersao: row.termos_versao_aceita || null,
     termosAceitosEm: row.termos_aceitos_em || null
   }});
@@ -389,7 +390,8 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
   res.json({ sucesso: true, preferencias: {
     compartilharLocalizacao: result.rows[0].compartilhar_localizacao,
     videosComAudio: result.rows[0].videos_com_audio,
-    idioma: result.rows[0].idioma_interface || 'pt-BR'
+    idioma: result.rows[0].idioma_interface || 'pt-BR',
+    exibirFotosPerfil: result.rows[0].exibir_fotos_perfil !== false
   }});
 }));
 
