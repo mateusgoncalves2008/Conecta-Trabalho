@@ -702,3 +702,24 @@ body.auth-page .auth-card .auth-switch {
     padding: 11px;
   }
 }
+
+/* Cadastro de candidato em duas etapas */
+.signup-progress{position:relative;display:flex;align-items:flex-start;justify-content:space-between;width:100%;margin:0 0 22px;padding:0 8px}
+.signup-progress.is-hidden,.signup-stage.is-hidden,.signup-next-button.is-hidden,.signup-stage-back.is-hidden{display:none!important}
+.signup-progress-track{position:absolute;top:13px;left:24%;right:24%;height:2px;overflow:hidden;border-radius:5px;background:var(--line,#dfe4ea)}
+.signup-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--orange,#c95730);transition:width .32s ease}
+.signup-progress-step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:90px;color:var(--muted,#667487);font-size:11px;font-weight:600;transition:color .2s ease}
+.signup-progress-dot{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line,#dfe4ea);border-radius:50%;background:var(--surface,#fff);color:var(--muted,#667487);font-size:11px;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .25s ease}
+.signup-progress-step.is-active,.signup-progress-step.is-complete{color:var(--orange-dark,#bd572d)}
+.signup-progress-step.is-active .signup-progress-dot,.signup-progress-step.is-complete .signup-progress-dot{border-color:var(--orange,#c95730);background:var(--orange,#c95730);color:#fff}
+.signup-progress-step.is-active .signup-progress-dot{transform:scale(1.08)}
+.signup-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;animation:signup-stage-in .24s ease both}
+.signup-stage.is-company-flow{display:contents;animation:none}
+.signup-stage-back{justify-self:start;padding:0;border:0;background:transparent;color:var(--muted,#667487);font:inherit;font-size:12px;cursor:pointer}
+.signup-stage-back:hover{color:var(--orange,#c95730)}
+.signup-stage .field{min-width:0}
+@keyframes signup-stage-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme="dark"] .signup-progress-dot{background:#1c2838;border-color:#46566b}
+html[data-theme="dark"] .signup-progress-step.is-active .signup-progress-dot,html[data-theme="dark"] .signup-progress-step.is-complete .signup-progress-dot{background:var(--orange,#c95730);border-color:var(--orange,#c95730)}
+@media(max-width:760px){.signup-progress{margin-bottom:18px}.signup-progress-track{top:12px}.signup-progress-step{font-size:10px}.signup-progress-dot{width:25px;height:25px}.signup-stage{gap:13px}}
+@media(prefers-reduced-motion:reduce){.signup-progress-track span,.signup-progress-step,.signup-progress-dot,.signup-stage{transition:none;animation:none}}
