@@ -105,6 +105,6 @@
     root.removeAttribute('aria-busy');
     root.className='company-public-layout';
     const isPrivate=/privado|não autorizou/i.test(error.message||'');
-    root.innerHTML='<section class="company-public-panel company-public-empty-state" role="status"><span class="company-public-empty-symbol">🔒</span><h2>'+(isPrivate?'Este perfil é privado':'Perfil não encontrado')+'</h2><p>'+(isPrivate?'Este usuário optou por não permitir que seu perfil seja exibido nas pesquisas e visualizado publicamente. Por isso, as informações profissionais não estão disponíveis.':'Não encontramos um perfil com esse endereço.')+'</p><a class="button button-outline" href="pesquisar.html">Voltar à pesquisa</a></section>';
+    root.innerHTML='<section class="company-public-panel company-public-empty-state" role="status"><h2>'+(isPrivate?'Este perfil é privado':'Perfil não encontrado')+'</h2><p>'+(isPrivate?'Este usuário optou por não permitir que seu perfil seja exibido nas pesquisas e visualizado publicamente. Por isso, as informações profissionais não estão disponíveis.':'Não encontramos um perfil com esse endereço.')+'</p><a class="button button-outline" href="pesquisar.html">Voltar à pesquisa</a></section>';
   });
 })();
