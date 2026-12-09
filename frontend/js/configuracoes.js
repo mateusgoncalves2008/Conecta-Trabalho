@@ -414,7 +414,7 @@
           await Conecta.api('/api/seguranca/2fa/ativar',{method:'POST',body:JSON.stringify({codigo:code.value})});
           code.value = ''; setSecurityMessage(twoFactorStatus, 'Autenticação em duas etapas ativada com sucesso.', 'success');
           Conecta.toast('Autenticação em duas etapas ativada.');
-          await loadTwoFactor(); await loadSecurityHistory();
+          await loadTwoFactor();
         } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível ativar a autenticação.', 'error'); }
         finally { button.disabled = false; }
       });
@@ -428,25 +428,10 @@
         try {
           await Conecta.api('/api/seguranca/2fa',{method:'DELETE',body:JSON.stringify({senha:password.value,codigo:code.value})});
           password.value = code.value = ''; setSecurityMessage(twoFactorStatus, 'Autenticação em duas etapas desativada.', 'success');
-          await loadTwoFactor(); await loadSecurityHistory();
+          await loadTwoFactor();
         } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível desativar a autenticação.', 'error'); }
         finally { button.disabled = false; }
       });
-      const historyList = document.getElementById('security-history-list');
-      const loadSecurityHistory = async () => {
-        historyList.replaceChildren();
-        const result = await Conecta.api('/api/seguranca/historico');
-        if (!result.eventos.length) { historyList.textContent = 'Nenhum evento de segurança registrado ainda.'; return; }
-        result.eventos.forEach(event => {
-          const row = document.createElement('div'); row.className = 'security-list-item security-history-item';
-          const title = document.createElement('strong'); title.textContent = event.titulo;
-          const date = document.createElement('small'); date.textContent = new Date(event.data).toLocaleString('pt-BR');
-          row.append(title,date); historyList.append(row);
-        });
-      };
-      document.getElementById('security-refresh-history')?.addEventListener('click', () => loadSecurityHistory().catch(error => { historyList.textContent = error.message; }));
-      await loadSecurityHistory().catch(error => { historyList.textContent = error.message || 'Não foi possível carregar o histórico.'; });
-
       const isCompany = user.tipo === 'empresa';
 
       if (isCompany) {
