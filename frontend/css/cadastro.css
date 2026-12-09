@@ -471,3 +471,234 @@ body.auth-page .auth-card .auth-switch {
     margin-top: 5px;
   }
 }
+
+
+/* Layout mobile do cadastro: fluxo vertical, largura controlada e sem sobreposição. */
+@media (max-width: 760px) {
+  html, body.auth-page {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body.auth-page {
+    box-sizing: border-box;
+    min-height: 100svh;
+    height: auto;
+    padding: 14px 16px 28px;
+    gap: 16px;
+    overflow-x: clip;
+    overflow-y: auto;
+    align-items: stretch;
+  }
+
+  body.auth-page > .back-link {
+    position: static;
+    display: inline-flex;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  body.auth-page .auth-layout {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 520px;
+    min-width: 0;
+    height: auto;
+    margin: 0 auto;
+    gap: 18px;
+  }
+
+  body.auth-page .auth-intro {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  body.auth-page .auth-intro .brand-auth {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 18px;
+  }
+
+  body.auth-page .auth-intro h1 {
+    width: 100%;
+    max-width: 460px;
+    margin: 0;
+    font-size: clamp(27px, 7vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -1px;
+    overflow-wrap: break-word;
+  }
+
+  body.auth-page .auth-intro .page-illustration {
+    display: block;
+    width: min(100%, 230px);
+    max-width: 100%;
+    max-height: 150px;
+    height: auto;
+    margin: 8px auto 0;
+    object-fit: contain;
+  }
+
+  body.auth-page .auth-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 20px 16px;
+    border-radius: 13px;
+  }
+
+  body.auth-page .auth-card > h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  body.auth-page .auth-card form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 13px;
+  }
+
+  body.auth-page .auth-card form .form-fields,
+  body.auth-page .auth-card form .company-fields {
+    display: contents;
+  }
+
+  body.auth-page .auth-card form .field {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  body.auth-page .auth-card form .field input,
+  body.auth-page .auth-card form .field select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 46px;
+  }
+
+  body.auth-page .auth-card form .field button {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  body.auth-page .auth-card form .field-hint {
+    max-width: 100%;
+    margin-top: 1px;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  body.auth-page .auth-card form .signup-consents {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 2px 0;
+    padding: 13px;
+    gap: 12px;
+  }
+
+  body.auth-page .auth-card form .signup-consent {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body.auth-page .auth-card form .signup-consent span {
+    min-width: 0;
+  }
+
+  body.auth-page .auth-card form .form-fields > #register-submit,
+  body.auth-page .auth-card form .button-full {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 47px;
+    grid-column: 1 / -1;
+  }
+
+  body.auth-page .auth-card form .form-feedback {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body.auth-page .auth-card .auth-switch {
+    margin: 7px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body.auth-page .site-footer.site-footer-simple {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 0 0;
+  }
+
+  body.auth-page .footer-simple-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 9px 14px;
+    width: 100%;
+  }
+
+  body.auth-page .footer-simple-link {
+    max-width: 100%;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: center;
+  }
+
+  body.auth-page .footer-simple-copyright {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  body.auth-page {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  body.auth-page .auth-card {
+    padding: 18px 13px;
+  }
+
+  body.auth-page .auth-intro h1 {
+    font-size: 27px;
+  }
+
+  body.auth-page .auth-card form .signup-consents {
+    padding: 11px;
+  }
+}
