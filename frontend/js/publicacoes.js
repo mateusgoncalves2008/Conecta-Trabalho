@@ -36,7 +36,7 @@
   const progress = document.getElementById('upload-progress');
   const progressText = document.getElementById('upload-progress-text');
   const mediaFeedback = document.getElementById('composer-media-feedback');
-  const loadMoreButton = document.getElementById('load-more');
+  const loadSentinel = document.getElementById('feed-load-sentinel');
   const reportDialog = document.getElementById('report-dialog');
   const reportForm = document.getElementById('report-form');
   const reportReason = document.getElementById('report-reason');
@@ -704,7 +704,6 @@
   async function loadPosts(reset) {
     if (loading) return;
     loading = true;
-    loadMoreButton.disabled = true;
     if (reset) {
       cursor = 0;
       feed.setAttribute('aria-busy', 'true');
@@ -732,7 +731,6 @@
       }
       feed.setAttribute('aria-busy', 'false');
       cursor = result.proximoCursor;
-      loadMoreButton.hidden = cursor === null;
       document.getElementById('feed-count-label').textContent = posts.length
         ? (publicationSearchTerm ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Novidades de candidatos e empresas')
         : (publicationSearchTerm ? 'Nenhuma publicação encontrada para essa hashtag' : 'Publicações da comunidade');
@@ -748,7 +746,6 @@
         feedSkeletonTimer = null;
       }
       loading = false;
-      loadMoreButton.disabled = false;
     }
   }
 
@@ -1124,7 +1121,12 @@
     }
   });
 
-  loadMoreButton.addEventListener('click', () => loadPosts(false));
+  if (loadSentinel && 'IntersectionObserver' in window) {
+    const feedObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && cursor !== null && !loading) loadPosts(false);
+    }, { rootMargin: '650px 0px' });
+    feedObserver.observe(loadSentinel);
+  }
 
   feed.addEventListener('scroll', event => {
     const viewport = event.target;
