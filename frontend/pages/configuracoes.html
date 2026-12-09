@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../css/configuracoes.css?v=20261210-security1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="../js/main.js?v=20261208-toast-drain1" defer></script>
-  <script src="../js/configuracoes.js?v=20261210-security1" defer></script>
+  <script src="../js/configuracoes.js?v=20261210-security2" defer></script>
 </head>
 <body class="dashboard-page settings-page">
   <header class="dashboard-header site-header">
@@ -154,7 +154,7 @@
               <button class="button button-secondary" id="security-2fa-begin" type="button">Configurar autenticação</button>
             </div>
             <div id="security-2fa-setup" hidden>
-              <p>Adicione uma nova conta no seu aplicativo autenticador e informe manualmente esta chave:</p>
+              <p>Adicione uma nova conta no seu aplicativo autenticador e informe manualmente esta chave. Guarde-a em local seguro: como você optou por não usar recuperação por e-mail ou SMS, perder o acesso ao aplicativo pode impedir novos logins.</p>
               <code class="security-secret" id="security-2fa-secret"></code>
               <p class="security-uri" id="security-2fa-uri"></p>
               <label for="security-2fa-code">Código de 6 dígitos do aplicativo</label><input id="security-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
