@@ -153,26 +153,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const setCandidateStage = stage => {
     candidateStage = stage;
     const isCompany = type.value === 'empresa';
-    signupProgress.classList.toggle('is-hidden', isCompany);
-    if (isCompany) {
-      [signupStage1, signupStage2, signupStage3].forEach(section => {
-        section.classList.remove('is-hidden');
-        section.classList.add('is-company-flow');
-      });
-      signupNext.classList.add('is-hidden');
-      signupNext2.classList.add('is-hidden');
-      signupStageBack2.classList.add('is-hidden');
-      signupStageBack3.classList.add('is-hidden');
-      return;
-    }
-    [signupStage1, signupStage2, signupStage3].forEach(section => section.classList.remove('is-company-flow'));
-    signupNext.classList.remove('is-hidden');
-    signupNext2.classList.remove('is-hidden');
-    signupStage1.classList.toggle('is-hidden', stage !== 1);
-    signupStage2.classList.toggle('is-hidden', stage !== 2);
-    signupStage3.classList.toggle('is-hidden', stage !== 3);
+    signupProgress.classList.remove('is-hidden');
+    [signupStage1, signupStage2, signupStage3].forEach(section => {
+      section.classList.remove('is-company-flow');
+      section.classList.toggle('is-hidden', Number(section.id.slice(-1)) !== stage);
+    });
+    signupNext.classList.toggle('is-hidden', stage !== 1);
+    signupNext2.classList.toggle('is-hidden', stage !== 2);
     signupStageBack2.classList.toggle('is-hidden', stage !== 2);
     signupStageBack3.classList.toggle('is-hidden', stage !== 3);
+    signupStageBack2.setAttribute('aria-label', isCompany ? 'Voltar para dados da empresa' : 'Voltar para dados básicos');
+    signupStageBack3.setAttribute('aria-label', 'Voltar para contato e preferências');
+    const firstStepLabel = progressStep1.querySelector('span:last-child');
+    if (firstStepLabel) firstStepLabel.textContent = isCompany ? 'Empresa' : 'Dados básicos';
     [progressStep1, progressStep2, progressStep3].forEach((step, index) => {
       step.classList.toggle('is-active', index + 1 === stage);
       step.classList.toggle('is-complete', index + 1 < stage);
@@ -213,20 +206,34 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   type.addEventListener('change', updateType);
-  signupNext.addEventListener('click', () => {
-    for (const field of [type, form.elements.nome, form.elements.email]) {
+  signupNext.addEventListener('click', async () => {
+    await configPromise;
+    const isCompany = type.value === 'empresa';
+    const firstStepFields = [type, form.elements.nome];
+    if (isCompany && !cnpjTestMode) firstStepFields.push(cnpjInput);
+    firstStepFields.push(form.elements.email);
+    for (const field of firstStepFields) {
       if (!field.checkValidity()) {
         field.reportValidity();
         field.focus();
         return;
       }
     }
+    if (isCompany && !cnpjTestMode) {
+      if (!cnpjValidated) {
+        await lookupCompanyCnpj();
+        if (!cnpjValidated) {
+          cnpjInput.focus();
+          return;
+        }
+      }
+    }
     setCandidateStage(2);
     feedback.textContent = '';
-    form.elements.telefone.focus();
+    phoneInput.focus();
   });
   signupNext2.addEventListener('click', () => {
-    for (const field of [cityInput, document.getElementById('signup-terms')]) {
+    for (const field of [phoneInput, cityInput, document.getElementById('signup-terms')]) {
       if (!field.checkValidity()) {
         field.reportValidity();
         field.focus();
@@ -276,10 +283,18 @@ document.addEventListener('DOMContentLoaded', () => {
     clearCompanyData();
   });
 
-  cnpjInput.addEventListener('blur', async () => {
-    if (cnpjTestMode) return;
+  async function lookupCompanyCnpj() {
+    if (cnpjTestMode) return true;
     const cnpj = normalizeCnpj(cnpjInput.value);
-    if (cnpj.length !== 14 || cnpjRequestRunning) return;
+    if (cnpj.length !== 14) {
+      cnpjFeedback.textContent = 'Informe um CNPJ válido para continuar.';
+      return false;
+    }
+    if (cnpjValidated) return true;
+    if (cnpjRequestRunning) {
+      cnpjFeedback.textContent = 'Aguarde a consulta do CNPJ terminar.';
+      return false;
+    }
     cnpjRequestRunning = true;
     cnpjFeedback.textContent = 'Consultando CNPJ na base cadastral...';
     try {
@@ -289,13 +304,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (result.municipio) cityInput.value = result.uf ? result.municipio + ' - ' + result.uf : result.municipio;
       cnpjValidated = true;
       cnpjFeedback.textContent = 'CNPJ encontrado e com situação ativa.';
+      return true;
     } catch (error) {
       clearCompanyData();
       cnpjFeedback.textContent = error.message;
+      return false;
     } finally {
       cnpjRequestRunning = false;
     }
-  });
+  }
+  cnpjInput.addEventListener('blur', lookupCompanyCnpj);
 
   backButton.addEventListener('click', () => {
     companyCodeSent = false;
@@ -315,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     await configPromise;
     const isCompany = type.value === 'empresa';
-    if (!isCompany && candidateStage !== 3) return;
+    if (candidateStage !== 3) return;
     if (!companyCodeSent && !form.reportValidity()) return;
 
     const submitButton = companyCodeSent ? confirmButton : registerButton;
