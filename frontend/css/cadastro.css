@@ -440,3 +440,34 @@ body.auth-page .auth-card .auth-switch {
     row-gap: 13px;
   }
 }
+
+
+/* Posicionamento do retorno, alinhamento do formulário e link de entrada */
+body.auth-page > .back-link {
+  position: static;
+  align-self: flex-start;
+  margin: 0 0 2px;
+  z-index: 1;
+}
+body.auth-page .auth-layout {
+  margin-top: 0;
+  align-items: start;
+}
+body.auth-page .auth-card {
+  margin-top: clamp(28px, 4vh, 46px);
+}
+body.auth-page .auth-card .auth-switch {
+  margin-top: 5px;
+  line-height: 1.35;
+}
+@media (max-width: 760px) {
+  body.auth-page > .back-link {
+    margin-bottom: 0;
+  }
+  body.auth-page .auth-card {
+    margin-top: 0;
+  }
+  body.auth-page .auth-card .auth-switch {
+    margin-top: 5px;
+  }
+}
