@@ -361,7 +361,7 @@
         twoFactorDisable.hidden = !state.autenticacaoDuasEtapas;
         if (state.autenticacaoDuasEtapas) twoFactorSetup.hidden = true;
       };
-      await loadTwoFactor();
+      await loadTwoFactor().catch(error => { twoFactorState.textContent = error.message || 'Não foi possível carregar a configuração.'; });
       document.getElementById('security-2fa-begin')?.addEventListener('click', async () => {
         const password = document.getElementById('security-2fa-password');
         const button = document.getElementById('security-2fa-begin');
@@ -445,7 +445,7 @@
         });
       };
       document.getElementById('security-refresh-history')?.addEventListener('click', () => loadSecurityHistory().catch(error => { historyList.textContent = error.message; }));
-      await Promise.all([loadSecuritySessions(),loadSecurityHistory()]);
+      await Promise.all([loadSecuritySessions().catch(error => { sessionsList.textContent = error.message || 'Não foi possível carregar os dispositivos.'; }),loadSecurityHistory().catch(error => { historyList.textContent = error.message || 'Não foi possível carregar o histórico.'; })]);
 
       const isCompany = user.tipo === 'empresa';
 
