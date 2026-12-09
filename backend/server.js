@@ -447,19 +447,19 @@ const registerLoginDevice = async (req, userId) => {
 };
 const securityDeviceName = agent => {
   const value = String(agent || '');
-  const modelMatch = value.match(/Android[^;)]*;\s*([^;)]+)|\b(SM-[A-Z0-9]+)\b|\b(moto\s+[a-z0-9() +.-]+?)(?:\s+Build|\s+\))/i);
+  const modelMatch = value.match(/Android[^;)]*;\\s*([^;)]+)|\\b(SM-[A-Z0-9]+)\\b|\\b(moto\\s+[a-z0-9() +.-]+?)(?:\\s+Build|\\s+\\))/i);
   const model = (modelMatch?.[1] || modelMatch?.[2] || modelMatch?.[3] || '').trim();
-  if (/iPhone/i.test(value)) return 'iPhone · Celular';
-  if (/iPad/i.test(value)) return 'iPad · Tablet';
+  if (/iPhone/i.test(value)) return 'Apple iPhone · Celular';
+  if (/iPad/i.test(value)) return 'Apple iPad · Tablet';
   if (/Android/i.test(value)) {
     if (/^SM-X/i.test(model)) return 'Samsung Galaxy Tab · Tablet';
     if (/^SM-/i.test(model)) {
-      const code = model.match(/SM-[A-Z](\d{3,4})/i)?.[1] || '';
-      const samsungModels = { A155:'Samsung A15', A156:'Samsung A15 5G', A145:'Samsung A14', A146:'Samsung A14 5G', A055:'Samsung A05', A057:'Samsung A05s', A165:'Samsung A16', A166:'Samsung A16 5G', A256:'Samsung A25 5G', A346:'Samsung A34 5G', A356:'Samsung A35 5G', A546:'Samsung A54 5G', A556:'Samsung A55 5G', S911:'Samsung S23', S921:'Samsung S24', S931:'Samsung S25' };
-      return (samsungModels[code] || 'Samsung') + ' · Celular';
+      const code = model.match(/SM-[A-Z](\\d{3,4})/i)?.[1] || '';
+      const samsungModels = { A155:'Galaxy A15', A156:'Galaxy A15 5G', A145:'Galaxy A14', A146:'Galaxy A14 5G', A055:'Galaxy A05', A057:'Galaxy A05s', A165:'Galaxy A16', A166:'Galaxy A16 5G', A256:'Galaxy A25 5G', A346:'Galaxy A34 5G', A356:'Galaxy A35 5G', A546:'Galaxy A54 5G', A556:'Galaxy A55 5G', S911:'Galaxy S23', S921:'Galaxy S24', S931:'Galaxy S25' };
+      return 'Samsung ' + (samsungModels[code] || 'Galaxy') + ' · Celular';
     }
-    if (/moto/i.test(model)) return model.replace(/\s+Build.*$/i, '').trim() + ' · Celular';
-    return 'Celular Android';
+    if (/moto/i.test(model)) return 'Motorola ' + model.replace(/^moto\\s*/i, 'Moto ').replace(/\\s+Build.*$/i, '').trim() + ' · Celular';
+    return 'Android · Celular';
   }
   if (/Windows|Macintosh|Mac OS|X11|Linux/i.test(value)) return 'Notebook';
   return 'Dispositivo';
