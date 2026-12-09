@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         button.textContent = 'Verificar código';
         return;
       }
-      feedback.textContent = result.contaReativada ? 'Sua conta foi reativada. Redirecionando...' : 'Login realizado. Redirecionando...';
+      feedback.textContent = result.alertaSeguranca ? 'Novo dispositivo identificado. Confira o histórico de segurança nas configurações. Redirecionando...' : (result.contaReativada ? 'Sua conta foi reativada. Redirecionando...' : 'Login realizado. Redirecionando...');
       feedback.classList.add('success');
       Conecta.redirectByUser(result.usuario);
     } catch (error) {
