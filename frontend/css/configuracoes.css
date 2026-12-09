@@ -557,3 +557,38 @@ html[data-theme="dark"] .security-manual-key{border-color:#354255}
 @media(max-width:420px){
   .security-qr-code{width:224px;min-height:224px}
 }
+
+
+/* Identificação visual dos dispositivos conectados */
+.security-device-item{
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:14px;
+}
+.security-device-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border-radius:11px;
+  background:#fff1eb;
+  color:#c95730;
+  font-size:19px;
+}
+.security-device-item .security-list-copy{
+  display:flex;
+  align-items:center;
+  min-height:42px;
+}
+.security-device-item .security-list-copy strong{
+  font-size:14px;
+}
+html[data-theme="dark"] .security-device-icon{
+  background:#3b2a27;
+  color:#ff9a76;
+}
+@media(max-width:650px){
+  .security-device-item{flex-direction:row;align-items:center}
+}
