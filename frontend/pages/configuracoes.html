@@ -8,10 +8,10 @@
   <title>Configurações e privacidade | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261208-toast-drain1">
   <link rel="stylesheet" href="../css/paineis.css">
-  <link rel="stylesheet" href="../css/configuracoes.css?v=20261209-account-delete1">
+  <link rel="stylesheet" href="../css/configuracoes.css?v=20261210-security1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="../js/main.js?v=20261208-toast-drain1" defer></script>
-  <script src="../js/configuracoes.js?v=20261209-account-delete1" defer></script>
+  <script src="../js/configuracoes.js?v=20261210-security1" defer></script>
 </head>
 <body class="dashboard-page settings-page">
   <header class="dashboard-header site-header">
@@ -136,8 +136,48 @@
 
       <section class="settings-panel" data-settings-panel="security" hidden>
         <article class="settings-card">
-          <div class="settings-card-heading"><h3>Acesso e segurança</h3><p>Opções relacionadas ao acesso e à proteção da sua conta.</p></div>
-          <div class="settings-unavailable"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>As opções de segurança serão apresentadas aqui quando estiverem disponíveis.</span></div>
+          <div class="settings-card-heading"><h3>Alterar senha</h3><p>Use uma senha forte com pelo menos 8 caracteres. Ao alterar, os outros dispositivos serão desconectados.</p></div>
+          <div class="security-form">
+            <label for="security-current-password">Senha atual</label><input id="security-current-password" type="password" autocomplete="current-password" maxlength="72">
+            <label for="security-new-password">Nova senha</label><input id="security-new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72">
+            <label for="security-confirm-password">Confirmar nova senha</label><input id="security-confirm-password" type="password" autocomplete="new-password" minlength="8" maxlength="72">
+            <button class="button button-primary" id="security-change-password" type="button">Atualizar senha</button>
+            <p class="settings-status" id="security-password-status" role="status"></p>
+          </div>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-heading"><h3>Autenticação em duas etapas</h3><p>Adicione uma segunda camada de proteção usando um aplicativo autenticador compatível com códigos TOTP.</p></div>
+          <div class="security-form">
+            <p class="security-state" id="security-2fa-state">Verificando configuração...</p>
+            <div id="security-2fa-start">
+              <label for="security-2fa-password">Confirme sua senha para começar</label><input id="security-2fa-password" type="password" autocomplete="current-password" maxlength="72">
+              <button class="button button-secondary" id="security-2fa-begin" type="button">Configurar autenticação</button>
+            </div>
+            <div id="security-2fa-setup" hidden>
+              <p>Adicione uma nova conta no seu aplicativo autenticador e informe manualmente esta chave:</p>
+              <code class="security-secret" id="security-2fa-secret"></code>
+              <p class="security-uri" id="security-2fa-uri"></p>
+              <label for="security-2fa-code">Código de 6 dígitos do aplicativo</label><input id="security-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+              <button class="button button-primary" id="security-2fa-activate" type="button">Ativar autenticação</button>
+            </div>
+            <div id="security-2fa-disable" hidden>
+              <label for="security-2fa-disable-password">Senha atual</label><input id="security-2fa-disable-password" type="password" autocomplete="current-password" maxlength="72">
+              <label for="security-2fa-disable-code">Código do aplicativo</label><input id="security-2fa-disable-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+              <button class="button button-secondary" id="security-2fa-turn-off" type="button">Desativar autenticação em duas etapas</button>
+            </div>
+            <p class="settings-status" id="security-2fa-status" role="status"></p>
+          </div>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-heading"><h3>Dispositivos conectados</h3><p>Confira os dispositivos com sessões ativas na sua conta e encerre os que não reconhecer.</p></div>
+          <div class="security-list" id="security-sessions-list"><p class="settings-status">Carregando dispositivos...</p></div>
+          <div class="security-card-actions"><button class="button button-secondary" id="security-end-other-sessions" type="button">Encerrar outras sessões</button><button class="button button-secondary" id="security-refresh-sessions" type="button">Atualizar lista</button></div>
+          <p class="settings-status" id="security-sessions-status" role="status"></p>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-heading"><h3>Alertas e histórico de segurança</h3><p>Consulte os registros de login, alterações de senha, autenticação e encerramento de sessões. Novos dispositivos são registrados como alerta.</p></div>
+          <div class="security-list" id="security-history-list"><p class="settings-status">Carregando histórico...</p></div>
+          <button class="button button-secondary security-refresh-history" id="security-refresh-history" type="button">Atualizar histórico</button>
         </article>
       </section>
 
