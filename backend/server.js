@@ -120,13 +120,10 @@ const s3 = storageConfigured ? new S3Client({
   requestChecksumCalculation: 'WHEN_REQUIRED'
 }) : null;
 const imageReference = (userId, field, value) => {
-  if (!value) return null;
-  if (typeof value === 'string' && value.startsWith('s3:')) {
-    // A versão muda quando a imagem é substituída, permitindo cache longo sem exibir imagem antiga.
-    const version = crypto.createHash('sha256').update(value).digest('hex').slice(0, 16);
-    return '/api/imagens/perfil/' + encodeURIComponent(userId) + '/' + (field === 'foto_perfil' ? 'foto' : 'banner') + '?v=' + version;
-  }
-  return value;
+  if (!value || typeof value !== 'string') return null;
+  // Todas as imagens passam pela rota protegida, inclusive imagens antigas em data URL.
+  const version = crypto.createHash('sha256').update(value).digest('hex').slice(0, 16);
+  return '/api/imagens/perfil/' + encodeURIComponent(userId) + '/' + (field === 'foto_perfil' ? 'foto' : 'banner') + '?v=' + version;
 };
 const MAX_COMPANY_IMAGE_BYTES = 5 * 1024 * 1024;
 const companyImageFormats = {
@@ -803,6 +800,110 @@ app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) =>
     res.json({ sucesso: true, mensagem: 'Sua conta entrou em hibernação. Para reativá-la, entre novamente com seu e-mail e senha.' });
   });
 }));
+app.post('/api/conta/excluir', auth, limitLogin, asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
+  const confirmacao = clean(req.body.confirmacao, 30);
+  if (!senha) return res.status(400).json({ erro: 'Informe sua senha para confirmar a exclusão.' });
+  if (confirmacao !== 'EXCLUIR CONTA') {
+    return res.status(400).json({ erro: 'Digite EXCLUIR CONTA para confirmar a exclusão permanente.' });
+  }
+
+  const client = await pool.connect();
+  const storageKeys = new Set();
+  const addStorageKey = value => {
+    if (typeof value !== 'string' || !value || value.startsWith('data:') || /^https?:\/\//i.test(value)) return;
+    storageKeys.add(value.startsWith('s3:') ? value.slice(3) : value);
+  };
+  const collectJsonKeys = value => {
+    if (!value) return;
+    if (Array.isArray(value)) return value.forEach(collectJsonKeys);
+    if (typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+      if (['storage_key', 'arquivo_storage_key', 'curriculo_storage_key'].includes(key)) addStorageKey(item);
+      else if (item && typeof item === 'object') collectJsonKeys(item);
+    }
+  };
+
+  try {
+    await client.query('BEGIN');
+    const account = await client.query(
+      'SELECT senha_hash,foto_perfil,banner_perfil FROM usuarios WHERE id=$1 FOR UPDATE',
+      [req.session.user.id]
+    );
+    if (!account.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Conta não encontrada.' });
+    }
+    if (!(await bcrypt.compare(senha, account.rows[0].senha_hash))) {
+      await client.query('ROLLBACK');
+      return res.status(401).json({ erro: 'A senha informada está incorreta.' });
+    }
+
+    addStorageKey(account.rows[0].foto_perfil);
+    addStorageKey(account.rows[0].banner_perfil);
+
+    const companyPhotos = await client.query('SELECT imagem FROM fotos_empresa WHERE empresa_id=$1', [req.session.user.id]);
+    companyPhotos.rows.forEach(row => addStorageKey(row.imagem));
+
+    const publicationMedia = await client.query('SELECT storage_key FROM publicacao_midias WHERE autor_id=$1', [req.session.user.id]);
+    publicationMedia.rows.forEach(row => addStorageKey(row.storage_key));
+
+    const education = await client.query('SELECT midias FROM formacoes_academicas WHERE candidato_id=$1', [req.session.user.id]);
+    education.rows.forEach(row => collectJsonKeys(row.midias));
+
+    const applications = await client.query(
+      `SELECT c.curriculo_storage_key,c.respostas
+       FROM candidaturas c
+       LEFT JOIN vagas v ON v.id=c.vaga_id
+       WHERE c.candidato_id=$1 OR v.empresa_id=$1`,
+      [req.session.user.id]
+    );
+    applications.rows.forEach(row => {
+      addStorageKey(row.curriculo_storage_key);
+      collectJsonKeys(row.respostas);
+    });
+
+    // Não confirma a exclusão enquanto houver arquivos próprios que o Object Storage não conseguiu remover.
+    if (storageKeys.size && !s3) {
+      await client.query('ROLLBACK');
+      return res.status(503).json({ erro: 'O armazenamento de arquivos está indisponível. Tente novamente mais tarde; sua conta não foi excluída.' });
+    }
+    const keys = [...storageKeys];
+    for (let index = 0; index < keys.length; index += 5) {
+      const results = await Promise.allSettled(keys.slice(index, index + 5).map(Key =>
+        s3.send(new DeleteObjectCommand({ Bucket: storageBucket, Key }))
+      ));
+      if (results.some(result => result.status === 'rejected')) {
+        await client.query('ROLLBACK');
+        console.error('Falha ao remover arquivos durante exclusão de conta:', results.filter(result => result.status === 'rejected').length);
+        return res.status(503).json({ erro: 'Não foi possível remover todos os arquivos da conta. Nenhum registro da conta foi excluído; tente novamente.' });
+      }
+    }
+
+    await client.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
+    const removed = await client.query('DELETE FROM usuarios WHERE id=$1 RETURNING id', [req.session.user.id]);
+    if (!removed.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Conta não encontrada.' });
+    }
+    await client.query('COMMIT');
+    req.session.destroy(error => {
+      if (error) {
+        res.clearCookie('conecta.sid');
+        return res.json({ sucesso: true, mensagem: 'Conta excluída permanentemente.' });
+      }
+      res.clearCookie('conecta.sid');
+      return res.json({ sucesso: true, mensagem: 'Conta excluída permanentemente.' });
+    });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}));
+
 app.post('/api/logout', (req, res) => {
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'Não foi possível sair da conta.' });
@@ -860,7 +961,8 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
   if (!result.rowCount) return res.status(404).end();
   const profile = result.rows[0];
   if (profile.conta_hibernada_em) return res.status(404).end();
-  if (field === 'foto_perfil' && req.session.user) {
+  const owner = req.session.user && String(req.session.user.id) === String(profile.id);
+  if (field === 'foto_perfil' && req.session.user && !owner) {
     const viewerPreference = await pool.query(
       'SELECT exibir_fotos_perfil FROM usuarios WHERE id=$1',
       [req.session.user.id]
@@ -871,7 +973,6 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
       return;
     }
   }
-  const owner = req.session.user && String(req.session.user.id) === String(profile.id);
   if (!owner && field === 'foto_perfil') {
     const visibility = profile.visibilidade_foto || 'todos';
     if (!(visibility === 'todos' || (visibility === 'usuarios' && Boolean(req.session.user)))) {
@@ -881,9 +982,7 @@ app.get('/api/imagens/perfil/:id/:tipo', asyncRoute(async (req, res) => {
   if (profile.tipo === 'candidato' && !owner && field === 'banner_perfil' && !profile.perfil_publico) return res.status(403).end();
   const value = profile[field];
   if (!value) return res.status(404).end();
-  res.set('Cache-Control', profile.tipo === 'empresa'
-    ? 'private, max-age=3600, stale-while-revalidate=86400'
-    : 'private, max-age=300, stale-while-revalidate=1800');
+  res.set('Cache-Control', 'private, no-store');
   if (typeof value === 'string' && value.startsWith('data:image/jpeg;base64,')) {
     return res.type('image/jpeg').send(Buffer.from(value.slice(value.indexOf(',') + 1), 'base64'));
   }
