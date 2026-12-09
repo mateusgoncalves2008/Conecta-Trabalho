@@ -19,6 +19,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const emailLabel = document.getElementById('email-label');
   const feedback = document.getElementById('form-feedback');
   const registerButton = document.getElementById('register-submit');
+  const signupProgress = document.getElementById('signup-progress');
+  const signupStage1 = document.getElementById('signup-stage-1');
+  const signupStage2 = document.getElementById('signup-stage-2');
+  const signupNext = document.getElementById('signup-next');
+  const signupStageBack = document.getElementById('signup-stage-back');
+  const progressStep1 = document.getElementById('signup-progress-step-1');
+  const progressStep2 = document.getElementById('signup-progress-step-2');
+  const progressFill = document.getElementById('signup-progress-fill');
+  let candidateStage = 1;
   const confirmButton = document.getElementById('company-confirm-submit');
   const backButton = document.getElementById('company-back-button');
   const sentNotice = document.getElementById('company-code-sent-notice');
@@ -118,6 +127,32 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Informe o CNPJ para consultar os dados oficiais da empresa.';
   };
 
+  const setCandidateStage = stage => {
+    candidateStage = stage;
+    const isCompany = type.value === 'empresa';
+    signupProgress.classList.toggle('is-hidden', isCompany);
+    if (isCompany) {
+      signupStage1.classList.remove('is-hidden');
+      signupStage2.classList.remove('is-hidden');
+      signupStage1.classList.add('is-company-flow');
+      signupStage2.classList.add('is-company-flow');
+      signupNext.classList.add('is-hidden');
+      signupStageBack.classList.add('is-hidden');
+      return;
+    }
+    signupStage1.classList.remove('is-company-flow');
+    signupStage2.classList.remove('is-company-flow');
+    signupNext.classList.remove('is-hidden');
+    signupStageBack.classList.toggle('is-hidden', stage === 1);
+    signupStage1.classList.toggle('is-hidden', stage !== 1);
+    signupStage2.classList.toggle('is-hidden', stage !== 2);
+    progressStep1.classList.toggle('is-active', stage === 1);
+    progressStep1.classList.toggle('is-complete', stage === 2);
+    progressStep2.classList.toggle('is-active', stage === 2);
+    progressFill.style.width = stage === 2 ? '100%' : '0%';
+    signupProgress.setAttribute('aria-label', stage === 2 ? 'Etapa 2 de 2: Finalização' : 'Etapa 1 de 2: Dados básicos');
+  };
+
   const updateType = () => {
     const isCompany = type.value === 'empresa';
     companyFields.classList.toggle('hidden', !isCompany);
@@ -137,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
     codeInput.required = false;
     companyCodeSent = false;
     codeInput.value = '';
+    setCandidateStage(1);
     feedback.textContent = '';
     feedback.classList.remove('success');
     if (!isCompany) clearCompanyData();
@@ -149,6 +185,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   type.addEventListener('change', updateType);
+  signupNext.addEventListener('click', () => {
+    for (const field of [type, form.elements.nome, form.elements.email]) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        field.focus();
+        return;
+      }
+    }
+    setCandidateStage(2);
+    feedback.textContent = '';
+    form.elements.telefone.focus();
+  });
+  signupStageBack.addEventListener('click', () => {
+    setCandidateStage(1);
+    feedback.textContent = '';
+    form.elements.nome.focus();
+  });
   updateType();
 
   phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
@@ -212,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     await configPromise;
     const isCompany = type.value === 'empresa';
+    if (!isCompany && candidateStage === 1) return;
     if (!companyCodeSent && !form.reportValidity()) return;
 
     const submitButton = companyCodeSent ? confirmButton : registerButton;
