@@ -72,7 +72,7 @@
       ? `<div class="company-public-gallery-grid">${photos.slice(0, 4).map((photo, index) => {
           const date = new Date(photo.criada_em);
           const dateLabel = Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
-          return `<button class="company-public-photo" type="button" data-company-photo-index="${index}" aria-label="Ampliar foto ${index + 1}"><img src="${esc(photo.url)}" alt="Foto ${index + 1} de ${esc(company.nome_empresa)}" loading="lazy"><span class="company-public-photo-date">${esc(dateLabel)}</span></button>`;
+          return `<button class="company-public-photo" type="button" data-company-photo-index="${index}" aria-label="Ampliar foto ${index + 1}"><img src="${esc(photo.url)}" alt="Foto ${index + 1} de ${esc(company.nome_empresa)}" loading="eager" fetchpriority="high" decoding="async"><span class="company-public-photo-date">${esc(dateLabel)}</span></button>`;
         }).join('')}</div>`
       : emptyState('Nenhuma foto publicada', 'Esta empresa ainda não adicionou fotos ao perfil.');
 
@@ -178,7 +178,7 @@
             ${photos.length ? `<div class="company-public-gallery-grid">${photos.slice(0, 4).map((photo, index) => {
               const date = new Date(photo.criada_em);
               const dateLabel = Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
-              return `<button class="company-public-photo" type="button" data-company-photo-index="${index}" aria-label="Ampliar foto ${index + 1}"><img src="${esc(photo.url)}" alt="Foto ${index + 1} de ${esc(company.nome_empresa)}" loading="lazy"><span class="company-public-photo-date">${esc(dateLabel)}</span></button>`;
+              return `<button class="company-public-photo" type="button" data-company-photo-index="${index}" aria-label="Ampliar foto ${index + 1}"><img src="${esc(photo.url)}" alt="Foto ${index + 1} de ${esc(company.nome_empresa)}" loading="eager" fetchpriority="high" decoding="async"><span class="company-public-photo-date">${esc(dateLabel)}</span></button>`;
             }).join('')}</div>` : '<p class="company-public-empty">Esta empresa ainda não adicionou fotos.</p>'}
           </section>
           ${details}
