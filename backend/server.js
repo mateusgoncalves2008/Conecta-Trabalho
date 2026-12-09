@@ -411,28 +411,38 @@ const verifyTotpCode = (secret, supplied) => {
 const recordSecurityEvent = (userId, type, details = {}) =>
   pool.query('INSERT INTO eventos_seguranca(usuario_id,tipo,detalhes) VALUES($1,$2,$3::jsonb)', [userId, type, JSON.stringify(details)]).catch(error => console.warn('Falha ao registrar evento de segurança:', error.message));
 const recordSecuritySession = async (req, userId) => {
-  await securitySchemaReady;
-  await pool.query(
-    `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
-     VALUES($1,$2,$3,$4)
-     ON CONFLICT(session_id) DO UPDATE SET ultimo_acesso_em=NOW(),user_agent=EXCLUDED.user_agent,ip_address=EXCLUDED.ip_address`,
-    [req.sessionID, userId, clean(req.get('user-agent'), 500), clean(req.ip, 100)]
-  );
+  try {
+    await securitySchemaReady;
+    await pool.query(
+      `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
+       VALUES($1,$2,$3,$4)
+       ON CONFLICT(session_id) DO UPDATE SET ultimo_acesso_em=NOW(),user_agent=EXCLUDED.user_agent,ip_address=EXCLUDED.ip_address`,
+      [req.sessionID, userId, clean(req.get('user-agent'), 500), clean(req.ip, 100)]
+    );
+  } catch (error) {
+    console.warn('Não foi possível registrar o dispositivo da sessão:', error.message);
+  }
 };
 const registerLoginDevice = async (req, userId) => {
-  await securitySchemaReady;
-  const agent = clean(req.get('user-agent'), 500);
-  const known = await pool.query(
-    `SELECT COUNT(*)::int AS total,
-       COUNT(*) FILTER (WHERE user_agent=$2)::int AS same_device
-     FROM sessoes_dispositivos d JOIN sessoes s ON s.sid=d.session_id
-     WHERE d.usuario_id=$1 AND s.expire>NOW()`,
-    [userId, agent]
-  );
-  const novoDispositivo = known.rows[0].total > 0 && known.rows[0].same_device === 0;
-  if (novoDispositivo) await recordSecurityEvent(userId, 'novo_dispositivo', { dispositivo: securityDeviceName(agent) });
-  await recordSecuritySession(req, userId);
-  return novoDispositivo;
+  try {
+    await securitySchemaReady;
+    const agent = clean(req.get('user-agent'), 500);
+    const known = await pool.query(
+      `SELECT COUNT(*)::int AS total,
+         COUNT(*) FILTER (WHERE d.user_agent=$2)::int AS same_device
+       FROM sessoes_dispositivos d JOIN sessoes s ON s.sid=d.session_id
+       WHERE d.usuario_id=$1 AND s.expire>NOW()`,
+      [userId, agent]
+    );
+    const novoDispositivo = known.rows[0].total > 0 && known.rows[0].same_device === 0;
+    if (novoDispositivo) await recordSecurityEvent(userId, 'novo_dispositivo', { dispositivo: securityDeviceName(agent) });
+    await recordSecuritySession(req, userId);
+    return novoDispositivo;
+  } catch (error) {
+    console.warn('Não foi possível registrar o alerta de novo dispositivo:', error.message);
+    await recordSecuritySession(req, userId);
+    return false;
+  }
 };
 const securityDeviceName = agent => {
   const value = String(agent || '');
@@ -443,27 +453,31 @@ const securityDeviceName = agent => {
 
 const auth = (req, res, next) => {
   if (!req.session.user) return res.status(401).json({ erro: 'Faça login para continuar.' });
-  securitySchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(async result => {
+  profileSchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(result => {
     if (!result.rowCount || result.rows[0].conta_hibernada_em) return res.status(403).json({ codigo: 'CONTA_HIBERNADA', erro: 'Esta conta está em hibernação. Entre novamente para reativá-la.' });
-    const tracked = await pool.query(
-      `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
-       VALUES($1,$2,$3,$4) ON CONFLICT(session_id) DO NOTHING RETURNING session_id`,
-      [req.sessionID, req.session.user.id, clean(req.get('user-agent'),500), clean(req.ip,100)]
-    );
-    await pool.query(
-      `UPDATE sessoes_dispositivos SET ultimo_acesso_em=NOW()
-       WHERE session_id=$1 AND usuario_id=$2 AND ultimo_acesso_em < NOW() - INTERVAL '2 minutes'`,
-      [req.sessionID, req.session.user.id]
-    );
-    if (tracked.rowCount) {
-      const active = await pool.query(
-        `SELECT COUNT(*)::int AS total FROM sessoes_dispositivos d
-         JOIN sessoes s ON s.sid=d.session_id
-         WHERE d.usuario_id=$1 AND s.expire>NOW()`,
-        [req.session.user.id]
+    // O rastreamento de dispositivos é complementar: uma falha na migração de segurança
+    // não pode bloquear as demais rotas autenticadas da plataforma.
+    securitySchemaReady.then(async () => {
+      const tracked = await pool.query(
+        `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
+         VALUES($1,$2,$3,$4) ON CONFLICT(session_id) DO NOTHING RETURNING session_id`,
+        [req.sessionID, req.session.user.id, clean(req.get('user-agent'),500), clean(req.ip,100)]
       );
-      if (active.rows[0].total > 1) await recordSecurityEvent(req.session.user.id,'novo_dispositivo',{dispositivo:securityDeviceName(req.get('user-agent'))});
-    }
+      await pool.query(
+        `UPDATE sessoes_dispositivos SET ultimo_acesso_em=NOW()
+         WHERE session_id=$1 AND usuario_id=$2 AND ultimo_acesso_em < NOW() - INTERVAL '2 minutes'`,
+        [req.sessionID, req.session.user.id]
+      );
+      if (tracked.rowCount) {
+        const active = await pool.query(
+          `SELECT COUNT(*)::int AS total FROM sessoes_dispositivos d
+           JOIN sessoes s ON s.sid=d.session_id
+           WHERE d.usuario_id=$1 AND s.expire>NOW()`,
+          [req.session.user.id]
+        );
+        if (active.rows[0].total > 1) await recordSecurityEvent(req.session.user.id,'novo_dispositivo',{dispositivo:securityDeviceName(req.get('user-agent'))});
+      }
+    }).catch(error => console.warn('Rastreamento de sessão indisponível:', error.message));
     next();
   }).catch(next);
 };
