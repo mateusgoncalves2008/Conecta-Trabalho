@@ -401,3 +401,42 @@ html[data-theme="dark"] body.auth-page .auth-card {
     grid-column: auto;
   }
 }
+
+
+/* Ajustes finais de organização do formulário de cadastro */
+body.auth-page .auth-card {
+  padding: 24px 26px;
+}
+body.auth-page .auth-card > h2 {
+  margin-bottom: 18px;
+}
+body.auth-page .auth-card form {
+  row-gap: 15px;
+  column-gap: 16px;
+}
+body.auth-page .auth-card form .field {
+  gap: 6px;
+}
+body.auth-page .auth-card form .field-hint {
+  margin-top: 2px;
+}
+body.auth-page .auth-card form .signup-consents {
+  margin: 2px 0 4px;
+}
+body.auth-page .auth-card form .form-fields > #register-submit {
+  margin-top: 2px;
+}
+body.auth-page .auth-card .auth-switch {
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) {
+  body.auth-page .auth-card {
+    padding: 20px 18px;
+  }
+  body.auth-page .auth-card > h2 {
+    margin-bottom: 15px;
+  }
+  body.auth-page .auth-card form {
+    row-gap: 13px;
+  }
+}
