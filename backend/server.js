@@ -1059,7 +1059,19 @@ app.get('/api/seguranca/sessoes', auth, asyncRoute(async (req,res) => {
      ORDER BY d.ultimo_acesso_em DESC LIMIT 30`,
     [req.session.user.id, req.sessionID]
   );
-  res.json({ sessoes:result.rows.map(row => ({ id:row.session_id, dispositivo:securityDeviceName(row.user_agent), navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual })) });
+  res.json({ sessoes:result.rows.map(row => {
+    const dispositivo = securityDeviceName(row.user_agent);
+    let marca = 'Não identificada';
+    let modelo = dispositivo;
+    let tipo = 'Dispositivo';
+    if (/^iPhone/i.test(dispositivo)) { marca = 'Apple'; modelo = 'iPhone'; tipo = 'Celular'; }
+    else if (/^iPad/i.test(dispositivo)) { marca = 'Apple'; modelo = 'iPad'; tipo = 'Tablet'; }
+    else if (/^Samsung/i.test(dispositivo)) { marca = 'Samsung'; modelo = dispositivo.replace(/^Samsung\\s*/, '').replace(/\\s*·\\s*(Celular|Tablet)$/i, ''); tipo = /Tablet/i.test(dispositivo) ? 'Tablet' : 'Celular'; }
+    else if (/^moto/i.test(dispositivo)) { marca = 'Motorola'; modelo = dispositivo.replace(/\\s*·\\s*Celular$/i, ''); tipo = 'Celular'; }
+    else if (/^Notebook$/i.test(dispositivo)) { marca = 'Não identificada'; modelo = 'Notebook'; tipo = 'Notebook'; }
+    else if (/^Celular Android$/i.test(dispositivo)) { marca = 'Não identificada'; modelo = 'Android'; tipo = 'Celular'; }
+    return { id:row.session_id, dispositivo, marca, modelo, tipo, navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual };
+  }) });
 }));
 app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
   await securitySchemaReady;
