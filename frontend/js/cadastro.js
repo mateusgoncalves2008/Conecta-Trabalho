@@ -43,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let companyCodeSent = false;
   let cnpjRequestRunning = false;
 
-  const updateCompanyType = () => updateType();
 
   const normalizeEmail = value => {
     const email = value.trim().toLowerCase();
