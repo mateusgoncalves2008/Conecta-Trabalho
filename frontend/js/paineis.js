@@ -354,6 +354,7 @@
       Conecta.api('/api/painel/candidato'),
       Conecta.api('/api/perfil')
     ]);
+    const applications = Array.isArray(data.candidaturas) ? data.candidaturas : [];
     renderCandidateProfile(profileData.perfil || {});
     await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
