@@ -3,31 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acesse fotos, vídeos e publicações que você salvou no ConectaTrabalho.">
+  <meta name="theme-color" content="#142b49">
   <link rel="icon" href="/img/logo-conectatrabalho.svg" type="image/svg+xml">
   <title>Publicações salvas | ConectaTrabalho</title>
-  <link rel="stylesheet" href="../css/global.css?v=20261208-toast-drain1">
-  <link rel="stylesheet" href="../css/paineis.css">
-  <script src="../js/main.js?v=20261208-toast-drain1" defer></script>
-  <script src="../js/publicacoes-salvas.js" defer></script>
+  <link rel="stylesheet" href="/css/global.css?v=20261208-toast-drain1">
+  <link rel="stylesheet" href="/css/paineis.css">
+  <link rel="stylesheet" href="/css/publicacoes-salvas.css?v=20261209-saved-posts1">
+  <script src="/js/main.js?v=20261208-toast-drain1" defer></script>
+  <script src="/js/publicacoes-salvas.js?v=20261209-saved-posts1" defer></script>
 </head>
-<body class="dashboard-page">
+<body class="dashboard-page saved-publications-page">
   <header class="dashboard-header site-header">
-    <a class="brand" href="../"><img class="brand-mark-image" src="../img/logo-conectatrabalho.svg" alt="" width="38" height="38"><span>Conecta<span class="brand-light">Trabalho</span></span></a>
+    <a class="brand" href="/"><img class="brand-mark-image" src="/img/logo-conectatrabalho.svg" alt="" width="38" height="38"><span>Conecta<span class="brand-light">Trabalho</span></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
-      <a href="../">Início</a><a href="vagas.html">Vagas</a><a href="como-funciona.html">Como funciona</a><a href="sobre.html">Sobre</a>
+      <a href="/">Início</a><a href="/pages/vagas.html">Vagas</a><a href="/pages/publicacoes.html">Publicações</a><a href="/pages/como-funciona.html">Como funciona</a><a href="/pages/sobre.html">Sobre</a>
     </nav>
     <div class="header-actions"></div>
   </header>
-  <main class="dashboard-main account-settings-main">
-    <a class="text-link" id="saved-back-link" href="candidato.html">← Voltar ao painel</a>
-    <section class="dashboard-section">
-      <div class="section-heading"><div><span class="eyebrow">SUA CONTA</span><h1>Publicações salvas</h1><p>Conteúdos de empresas que você deseja consultar novamente.</p></div></div>
-      <div class="dashboard-section candidate-profile-card saved-posts-empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.7L6 21V4.75Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-        <h2>Suas publicações salvas aparecerão aqui</h2>
-        <p>Quando o ConectaTrabalho disponibilizar publicações de empresas, você poderá salvá-las e encontrá-las nesta página.</p>
+  <main class="saved-publications-main">
+    <a class="text-link" id="saved-back-link" href="/pages/candidato.html">← Voltar ao painel</a>
+    <section class="saved-publications-section" aria-labelledby="saved-publications-title">
+      <div class="saved-publications-heading">
+        <div><span class="eyebrow">SUA BIBLIOTECA</span><h1 id="saved-publications-title">Publicações salvas</h1><p>Encontre novamente os conteúdos que você guardou.</p></div>
+        <a class="saved-discover-link" href="/pages/publicacoes.html">Explorar publicações <span aria-hidden="true">→</span></a>
       </div>
+      <div class="saved-category-tabs" role="tablist" aria-label="Categorias de publicações salvas">
+        <button type="button" class="saved-category-tab is-active" role="tab" aria-selected="true" data-category="tudo">Tudo</button>
+        <button type="button" class="saved-category-tab" role="tab" aria-selected="false" data-category="posts">Posts</button>
+        <button type="button" class="saved-category-tab" role="tab" aria-selected="false" data-category="videos">Vídeos</button>
+      </div>
+      <div class="saved-publications-list" id="saved-publications-list" aria-live="polite" aria-busy="true"></div>
+      <button class="saved-load-more" id="saved-load-more" type="button" hidden>Carregar mais</button>
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
