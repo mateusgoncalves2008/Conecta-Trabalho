@@ -88,24 +88,43 @@ document.addEventListener('DOMContentLoaded', () => {
     return digits.length === 10 || digits.length === 11 ? '+55' + digits : '';
   };
   async function detectAndFillCity(input, button, feedback) {
-    if (!navigator.geolocation) { feedback.textContent = 'Este navegador não oferece acesso à localização.'; return; }
+    if (!navigator.geolocation) {
+      feedback.textContent = 'Este navegador não oferece acesso à localização. Você pode preencher a cidade manualmente.';
+      return;
+    }
+    if (!window.isSecureContext) {
+      feedback.textContent = 'A localização exige uma conexão segura (HTTPS). Você pode preencher a cidade manualmente.';
+      return;
+    }
     const original = button.textContent;
     button.disabled = true;
     button.textContent = 'Localizando...';
-    feedback.textContent = 'Aguardando sua autorização de localização...';
+    feedback.textContent = 'Aguardando a permissão de localização do Chrome...';
     try {
-      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }));
-      const { latitude, longitude } = position.coords;
-      const response = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(latitude) + '&longitude=' + encodeURIComponent(longitude) + '&localityLanguage=pt');
-      if (!response.ok) throw new Error('Não foi possível identificar sua cidade.');
-      const data = await response.json();
-      const city = data.city || data.locality || data.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name;
-      const region = String(data.principalSubdivisionCode || '').split('-').pop() || data.principalSubdivision;
-      if (!city) throw new Error('Não foi possível identificar a cidade pela localização.');
-      input.value = region ? city + ' - ' + region : city;
-      feedback.textContent = 'Cidade preenchida. Confira antes de salvar.';
+      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
+        resolve,
+        reject,
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 0 }
+      ));
+      const params = new URLSearchParams({
+        latitude: String(position.coords.latitude),
+        longitude: String(position.coords.longitude)
+      });
+      const result = await Conecta.api('/api/localizacao/identificar?' + params.toString());
+      if (!result.cidade) throw new Error('Não foi possível identificar sua cidade pela localização.');
+      input.value = result.uf ? result.cidade + ' - ' + result.uf : result.cidade;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      feedback.textContent = 'Cidade identificada pela sua localização. Confira antes de continuar.';
     } catch (error) {
-      feedback.textContent = error.code === 1 ? 'Permissão de localização negada. Você pode preencher a cidade manualmente.' : error.code === 3 ? 'A localização demorou demais. Tente novamente.' : (error.message || 'Não foi possível obter sua localização.');
+      if (error.code === 1) {
+        feedback.textContent = 'Permissão de localização negada no Chrome. Autorize o acesso nas configurações do site ou preencha a cidade manualmente.';
+      } else if (error.code === 2) {
+        feedback.textContent = 'O dispositivo não conseguiu determinar sua localização. Tente novamente ou preencha a cidade manualmente.';
+      } else if (error.code === 3) {
+        feedback.textContent = 'A localização demorou demais. Tente novamente.';
+      } else {
+        feedback.textContent = error.message || 'Não foi possível identificar sua cidade. Você pode preenchê-la manualmente.';
+      }
     } finally {
       button.disabled = false;
       button.textContent = original;
@@ -233,15 +252,20 @@ document.addEventListener('DOMContentLoaded', () => {
   phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
   phoneInput.addEventListener('input', () => { phoneInput.value = formatBrazilPhone(phoneInput.value); });
   const detectLocationButton = document.getElementById('detect-signup-location');
-  detectLocationButton?.addEventListener('click', () => {
-    const locationConsent = document.getElementById('signup-location-consent');
-    const locationFeedback = document.getElementById('signup-location-feedback');
-    if (!locationConsent?.checked) {
-      locationFeedback.textContent = 'Marque a autorização de uso da localização nos Termos e Preferências antes de solicitar sua localização.';
+  const locationConsentCheckbox = document.getElementById('signup-location-consent');
+  const locationFeedback = document.getElementById('signup-location-feedback');
+  const requestSignupLocation = () => {
+    if (!locationConsentCheckbox?.checked) {
+      locationFeedback.textContent = 'Marque a autorização para solicitar a localização do navegador.';
       return;
     }
     detectAndFillCity(cityInput, detectLocationButton, locationFeedback);
+  };
+  // A chamada ocorre diretamente no evento de interação para que o Chrome possa exibir o pedido de permissão.
+  locationConsentCheckbox?.addEventListener('change', () => {
+    if (locationConsentCheckbox.checked) requestSignupLocation();
   });
+  detectLocationButton?.addEventListener('click', requestSignupLocation);
 
   cnpjInput.addEventListener('input', () => {
     const cursor = cnpjInput.selectionStart;
