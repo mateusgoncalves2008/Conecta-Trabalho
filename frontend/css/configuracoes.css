@@ -350,3 +350,26 @@ html[data-theme="dark"] .settings-language-row select{
 .settings-delete-form input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .settings-delete-confirm{background:#b42318}
 .settings-delete-confirm:hover{background:#941f17}
+
+/* Área Acesso e segurança */
+.security-form{display:grid;gap:10px;padding:20px 26px 24px}
+.security-form label{font-size:13px;font-weight:650;color:var(--ink,#24364b)}
+.security-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line,#d9e1e9);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#24364b);font:inherit}
+.security-form input:focus{outline:2px solid rgba(201,87,48,.2);border-color:var(--orange,#c95730)}
+.security-form .button{justify-self:start;margin-top:5px}
+.security-form [hidden]{display:none!important}
+.security-state{margin:0 0 5px;color:var(--ink,#24364b);font-size:14px;font-weight:650}
+.security-secret{display:block;overflow-wrap:anywhere;padding:13px;border:1px dashed var(--orange,#c95730);border-radius:8px;background:var(--surface-soft,#f5f7fa);color:var(--ink,#24364b);font-size:16px;letter-spacing:1px}
+.security-uri{overflow-wrap:anywhere;color:var(--muted,#667487);font-size:11px;line-height:1.5}
+.security-list{padding:4px 26px 12px}
+.security-list-item{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--line,#e1e5e9)}
+.security-list-item:last-child{border-bottom:0}
+.security-list-copy{display:grid;gap:5px;min-width:0}
+.security-list-item strong{color:var(--ink,#24364b);font-size:13px}
+.security-list-item small{color:var(--muted,#667487);font-size:11px;line-height:1.4}
+.security-card-actions{display:flex;flex-wrap:wrap;gap:9px;padding:0 26px 18px}
+.security-refresh-history{margin:0 26px 20px}
+html[data-theme="dark"] .security-form label,html[data-theme="dark"] .security-state,html[data-theme="dark"] .security-list-item strong{color:#e7edf5}
+html[data-theme="dark"] .security-form input{background:#172538;border-color:#52647a;color:#e7edf5}
+html[data-theme="dark"] .security-secret{background:#243348;color:#e7edf5}
+@media(max-width:650px){.security-form{padding:18px}.security-list{padding:4px 18px 12px}.security-card-actions{padding:0 18px 18px}.security-refresh-history{margin-left:18px}.security-list-item{align-items:flex-start;flex-direction:column}}
