@@ -42,26 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let cnpjValidated = false;
   let companyCodeSent = false;
   let cnpjRequestRunning = false;
-  let cnpjTestMode = false;
 
-  const cnpjField = cnpjInput.closest('.field');
-  const companyTestNotice = document.getElementById('company-test-notice');
-  const configPromise = Conecta.api('/api/config').then(config => {
-    cnpjTestMode = config.modoTesteCnpj === true;
-    if (cnpjTestMode) {
-      cnpjField.classList.add('hidden');
-      cnpjInput.disabled = true;
-      cnpjInput.required = false;
-      razaoSocialInput.disabled = false;
-      nomeFantasiaInput.disabled = false;
-      razaoSocialInput.value = 'Empresa de Teste';
-      nomeFantasiaInput.value = 'Empresa de Teste';
-      cnpjFeedback.textContent = 'CNPJ dispensado no modo de teste local.';
-      companyTestNotice.classList.remove('hidden');
-    }
-    updateType();
-    return config;
-  }).catch(() => ({ modoTesteCnpj: false }));
+  const updateCompanyType = () => updateType();
 
   const normalizeEmail = value => {
     const email = value.trim().toLowerCase();
@@ -145,11 +127,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const clearCompanyData = () => {
     cnpjValidated = false;
-    razaoSocialInput.value = cnpjTestMode ? 'Empresa de Teste' : '';
-    nomeFantasiaInput.value = cnpjTestMode ? 'Empresa de Teste' : '';
-    cnpjFeedback.textContent = cnpjTestMode
-      ? 'CNPJ dispensado no modo de teste local.'
-      : 'Informe o CNPJ para consultar os dados oficiais da empresa.';
+    razaoSocialInput.value = '';
+    nomeFantasiaInput.value = '';
+    cnpjFeedback.textContent = 'Informe o CNPJ para consultar os dados oficiais da empresa.';
   };
 
   const setCandidateStage = stage => {
@@ -180,9 +160,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isCompany = type.value === 'empresa';
     companyFields.classList.toggle('hidden', !isCompany);
     companyFields.querySelectorAll('input').forEach(input => {
-      const isDisabledTestCnpj = cnpjTestMode && input === cnpjInput;
-      input.disabled = !isCompany || isDisabledTestCnpj;
-      input.required = isCompany && !isDisabledTestCnpj;
+      input.disabled = !isCompany;
+      input.required = isCompany;
     });
     phoneInput.required = isCompany;
     phoneLabel.textContent = isCompany ? 'Telefone de contato (obrigatório)' : 'Telefone (opcional)';
@@ -209,10 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   type.addEventListener('change', updateType);
   signupNext.addEventListener('click', async () => {
-    await configPromise;
     const isCompany = type.value === 'empresa';
     const firstStepFields = [type, form.elements.nome];
-    if (isCompany && !cnpjTestMode) firstStepFields.push(cnpjInput);
+    if (isCompany) firstStepFields.push(cnpjInput);
     firstStepFields.push(form.elements.email);
     for (const field of firstStepFields) {
       if (!field.checkValidity()) {
@@ -221,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
     }
-    if (isCompany && !cnpjTestMode) {
+    if (isCompany) {
       if (!cnpjValidated) {
         await lookupCompanyCnpj();
         if (!cnpjValidated) {
@@ -286,7 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function lookupCompanyCnpj() {
-    if (cnpjTestMode) return true;
     const cnpj = normalizeCnpj(cnpjInput.value);
     if (cnpj.length !== 14) {
       cnpjFeedback.textContent = 'Informe um CNPJ válido para continuar.';
@@ -333,7 +310,6 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.textContent = '';
     feedback.classList.remove('success');
 
-    await configPromise;
     const isCompany = type.value === 'empresa';
     if (candidateStage !== 3) return;
     if (!companyCodeSent && !form.reportValidity()) return;
@@ -345,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       if (isCompany && !companyCodeSent) {
-        if (!cnpjTestMode && !cnpjValidated) throw new Error('Consulte e valide o CNPJ antes de continuar.');
+        if (!cnpjValidated) throw new Error('Consulte e valide o CNPJ antes de continuar.');
         const values = Object.fromEntries(new FormData(form));
         values.termosAceitos = document.getElementById('signup-terms').checked;
         values.termosVersao = '2026-12-03';
