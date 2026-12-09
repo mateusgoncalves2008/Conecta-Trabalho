@@ -22,8 +22,8 @@
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="lazy" src="' + url + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
     }).join('');
     const controls = media.length > 1
-      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
-        '<button type="button" class="publication-carousel-arrow next" data-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
+      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior" disabled><svg class="saved-carousel-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>' +
+        '<button type="button" class="publication-carousel-arrow next" data-carousel-step="1" aria-label="Próxima foto"><svg class="saved-carousel-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>' +
         '<div class="publication-carousel-counter" aria-live="polite">1/' + media.length + '</div>' +
         '<div class="publication-carousel-dots" aria-label="Selecionar foto">' + media.map((item,index) =>
           '<button type="button" class="publication-carousel-dot' + (index === 0 ? ' is-active' : '') + '" data-carousel-go="' + index + '" aria-label="Ir para foto ' + (index + 1) + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>'
