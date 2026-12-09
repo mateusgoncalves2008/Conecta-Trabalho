@@ -184,7 +184,7 @@
         profilePhotosToggle?.setAttribute('aria-pressed', String(enabled));
         if (profilePhotosStatus) profilePhotosStatus.textContent = enabled
           ? 'As fotos de perfil estão visíveis para você.'
-          : 'As fotos de perfil estão ocultas para você. Todos aparecerão com o avatar padrão.';
+          : 'As fotos dos outros perfis estão ocultas para você.';
       };
       syncProfilePhotosToggle(preferences.exibirFotosPerfil);
       if (profilePhotosToggle) {
@@ -200,6 +200,14 @@
             preferences = { ...preferences, ...(saved.preferencias || {}), exibirFotosPerfil: nextValue };
             syncProfilePhotosToggle(nextValue);
             window.dispatchEvent(new CustomEvent('conecta:preferences-change', { detail: preferences }));
+            // Atualiza imediatamente imagens já carregadas na página; a rota do servidor revalida a permissão.
+            document.querySelectorAll('img[src*="/api/imagens/perfil/"]').forEach(image => {
+              try {
+                const url = new URL(image.src);
+                url.searchParams.set('atualizacao', String(Date.now()));
+                image.src = url.toString();
+              } catch (_) {}
+            });
             Conecta.toast(nextValue ? 'Exibição das fotos de perfil ativada.' : 'Exibição das fotos de perfil desativada.');
           } catch (error) {
             syncProfilePhotosToggle(preferences.exibirFotosPerfil);
@@ -272,6 +280,54 @@
           hibernateStatus.textContent = error.message || 'Não foi possível hibernar sua conta.';
           hibernateConfirm.disabled = false;
           hibernateOpen.disabled = false;
+        }
+      });
+      const deleteOpen = document.getElementById('settings-delete-open');
+      const deleteForm = document.getElementById('settings-delete-form');
+      const deletePassword = document.getElementById('settings-delete-password');
+      const deleteConfirmation = document.getElementById('settings-delete-confirmation');
+      const deleteStatus = document.getElementById('settings-delete-status');
+      const deleteConfirm = document.getElementById('settings-delete-confirm');
+      const deleteCancel = document.getElementById('settings-delete-cancel');
+      deleteOpen?.addEventListener('click', () => {
+        deleteForm.hidden = false;
+        deleteStatus.textContent = 'A exclusão é permanente. Confirme sua senha e digite EXCLUIR CONTA.';
+        deletePassword.focus();
+      });
+      deleteCancel?.addEventListener('click', () => {
+        deleteForm.hidden = true;
+        deletePassword.value = '';
+        deleteConfirmation.value = '';
+        deleteStatus.textContent = '';
+      });
+      deleteConfirm?.addEventListener('click', async () => {
+        const senha = deletePassword.value;
+        const confirmacao = deleteConfirmation.value.trim();
+        if (!senha) {
+          deleteStatus.textContent = 'Informe sua senha para continuar.';
+          deletePassword.focus();
+          return;
+        }
+        if (confirmacao !== 'EXCLUIR CONTA') {
+          deleteStatus.textContent = 'Digite exatamente EXCLUIR CONTA para confirmar.';
+          deleteConfirmation.focus();
+          return;
+        }
+        deleteConfirm.disabled = true;
+        deleteCancel.disabled = true;
+        deleteOpen.disabled = true;
+        deleteStatus.textContent = 'Excluindo sua conta e os arquivos associados...';
+        try {
+          await Conecta.api('/api/conta/excluir', {
+            method: 'POST',
+            body: JSON.stringify({ senha, confirmacao })
+          });
+          window.location.replace('/pages/login.html?conta=excluida');
+        } catch (error) {
+          deleteStatus.textContent = error.message || 'Não foi possível excluir sua conta.';
+          deleteConfirm.disabled = false;
+          deleteCancel.disabled = false;
+          deleteOpen.disabled = false;
         }
       });
       const isCompany = user.tipo === 'empresa';
