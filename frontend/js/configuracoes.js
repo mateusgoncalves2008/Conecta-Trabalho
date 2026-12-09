@@ -4,8 +4,6 @@
     security: ['Acesso e segurança', 'Cuide do acesso e da proteção da sua conta.'],
     visibility: ['Visibilidade', 'Controle como seu perfil aparece para outras pessoas e empresas.'],
     privacy: ['Privacidade e Preferências', 'Gerencie as autorizações e preferências de uso da sua conta.'],
-    notifications: ['Notificações', 'Escolha como acompanhar as novidades da plataforma.'],
-    general: ['Preferências gerais', 'Personalize sua experiência no ConectaTrabalho.']
   };
 
   const updateStatus = isPublic => {
