@@ -99,8 +99,8 @@
     const total = Number(carousel.dataset.mediaCount) || 1;
     const current = Math.round(viewport.scrollLeft / viewport.clientWidth);
     const next = control.hasAttribute('data-carousel-go')
-      ? Number(control.dataset.savedCarouselGo)
-      : current + Number(control.dataset.savedCarouselStep);
+      ? Number(control.dataset.carouselGo)
+      : current + Number(control.dataset.carouselStep);
     viewport.scrollTo({left: Math.max(0,Math.min(total - 1,next)) * viewport.clientWidth,behavior:'smooth'});
   });
   list.addEventListener('scroll', event => {
@@ -118,8 +118,8 @@
         dot.setAttribute('aria-current',String(i === index));
       });
       carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
-        button.disabled = (button.dataset.savedCarouselStep === '-1' && index === 0) ||
-          (button.dataset.savedCarouselStep === '1' && index === total - 1);
+        button.disabled = (button.dataset.carouselStep === '-1' && index === 0) ||
+          (button.dataset.carouselStep === '1' && index === total - 1);
       });
   }, true);
   list.addEventListener('click',async event => {
