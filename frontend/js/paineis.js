@@ -354,12 +354,6 @@
       Conecta.api('/api/painel/candidato'),
       Conecta.api('/api/perfil')
     ]);
-    const applications = data.candidaturas || [];
-    const active = applications.filter(item => ['recebida', 'em_analise'].includes(item.status)).length;
-    const interviews = applications.filter(item => item.status === 'entrevista').length;
-    document.getElementById('candidate-total').textContent = applications.length;
-    document.getElementById('candidate-active').textContent = active;
-    document.getElementById('candidate-interviews').textContent = interviews;
     renderCandidateProfile(profileData.perfil || {});
     await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
