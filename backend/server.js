@@ -419,6 +419,20 @@ const recordSecuritySession = async (req, userId) => {
     [req.sessionID, userId, clean(req.get('user-agent'), 500), clean(req.ip, 100)]
   );
 };
+const registerLoginDevice = async (req, userId) => {
+  await securitySchemaReady;
+  const agent = clean(req.get('user-agent'), 500);
+  const known = await pool.query(
+    `SELECT COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE user_agent=$2)::int AS same_device
+     FROM sessoes_dispositivos WHERE usuario_id=$1`,
+    [userId, agent]
+  );
+  if (known.rows[0].total > 0 && known.rows[0].same_device === 0) {
+    await recordSecurityEvent(userId, 'novo_dispositivo', { dispositivo: securityDeviceName(agent) });
+  }
+  await recordSecuritySession(req, userId);
+};
 const securityDeviceName = agent => {
   const value = String(agent || '');
   const os = /Windows/i.test(value) ? 'Windows' : /Android/i.test(value) ? 'Android' : /iPhone|iPad|iOS/i.test(value) ? 'iPhone/iPad' : /Mac OS/i.test(value) ? 'macOS' : /Linux/i.test(value) ? 'Linux' : 'Dispositivo';
@@ -895,7 +909,7 @@ app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
     req.session.user = publicUser(user);
     req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
-      await recordSecuritySession(req, user.id);
+      await registerLoginDevice(req, user.id);
       await recordSecurityEvent(user.id, 'login_realizado', { dispositivo: securityDeviceName(req.get('user-agent')) });
       res.json({ sucesso: true, usuario: req.session.user, contaReativada });
     });
@@ -927,7 +941,7 @@ app.post('/api/login/2fa', limitLogin, asyncRoute(async (req, res) => {
     req.session.user = publicUser(user);
     req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
-      await recordSecuritySession(req, user.id);
+      await registerLoginDevice(req, user.id);
       await recordSecurityEvent(user.id, 'login_2fa_realizado');
       res.json({ sucesso: true, usuario: req.session.user, contaReativada });
     });
@@ -1019,7 +1033,7 @@ app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,r
 }));
 app.get('/api/seguranca/historico', auth, asyncRoute(async (req,res) => {
   const result = await pool.query('SELECT tipo,detalhes,criado_em FROM eventos_seguranca WHERE usuario_id=$1 ORDER BY criado_em DESC LIMIT 50', [req.session.user.id]);
-  const labels = { login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
+  const labels = { novo_dispositivo:'Novo dispositivo acessou sua conta', login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
   res.json({ eventos:result.rows.map(row=>({ titulo:labels[row.tipo]||'Atividade de segurança',data:row.criado_em,detalhes:row.detalhes||{} })) });
 }));
 
@@ -1032,6 +1046,7 @@ app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) =>
   if (!(await bcrypt.compare(senha, result.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha informada está incorreta.' });
   await pool.query('UPDATE usuarios SET conta_hibernada_em=NOW() WHERE id=$1', [req.session.user.id]);
   await pool.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1', [req.session.user.id]);
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'A conta foi hibernada, mas não foi possível encerrar a sessão. Saia da conta.' });
     res.clearCookie('conecta.sid');
