@@ -1072,3 +1072,9 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
   body.auth-page .login-card-heading { display: none; }
   body.auth-page .auth-intro h1 { margin-top: 0; }
 }
+
+
+/* Aproxima o link de cadastro do botão principal de acesso. */
+body.auth-page .auth-card .auth-switch {
+  margin-top: 9px;
+}
