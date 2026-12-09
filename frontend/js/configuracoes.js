@@ -374,11 +374,38 @@
         button.disabled = true; setSecurityMessage(twoFactorStatus, 'Preparando configuração...');
         try {
           const result = await Conecta.api('/api/seguranca/2fa/iniciar',{method:'POST',body:JSON.stringify({senha:password.value})});
-          document.getElementById('security-2fa-secret').textContent = result.segredo;
-          document.getElementById('security-2fa-uri').textContent = 'Se o aplicativo permitir, você também pode inserir este endereço: ' + result.uri;
-          password.value = ''; twoFactorSetup.hidden = false; setSecurityMessage(twoFactorStatus, 'A chave foi criada. Confirme com o código atual do aplicativo para ativar.', 'success');
+          const secretElement = document.getElementById('security-2fa-secret');
+          const uriElement = document.getElementById('security-2fa-uri');
+          const qrElement = document.getElementById('security-2fa-qrcode');
+          secretElement.textContent = result.segredo;
+          uriElement.textContent = result.uri;
+          qrElement.replaceChildren();
+          twoFactorSetup.hidden = false;
+          if (window.QRCode) {
+            new window.QRCode(qrElement, {
+              text: result.uri,
+              width: 220,
+              height: 220,
+              colorDark: '#111111',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+            setSecurityMessage(twoFactorStatus, 'Escaneie o QR Code com seu aplicativo autenticador e informe o código de 6 dígitos.', 'success');
+          } else {
+            setSecurityMessage(twoFactorStatus, 'Não foi possível carregar o QR Code. Use a chave manual abaixo ou recarregue a página.', 'error');
+          }
+          password.value = '';
         } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível iniciar a configuração.', 'error'); }
         finally { button.disabled = false; }
+      });
+      document.getElementById('security-2fa-copy-secret')?.addEventListener('click', async () => {
+        const secret = document.getElementById('security-2fa-secret')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(secret);
+          setSecurityMessage(twoFactorStatus, 'Chave manual copiada.', 'success');
+        } catch {
+          setSecurityMessage(twoFactorStatus, 'Não foi possível copiar automaticamente. Selecione e copie a chave manual.', 'error');
+        }
       });
       document.getElementById('security-2fa-activate')?.addEventListener('click', async () => {
         const code = document.getElementById('security-2fa-code');
