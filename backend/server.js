@@ -35,6 +35,7 @@ pool.on('error', error => console.error('Erro no PostgreSQL:', error.message));
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 const directives = helmet.contentSecurityPolicy.getDefaultDirectives();
+directives['script-src'] = ["'self'", 'https://cdnjs.cloudflare.com'];
 delete directives['upgrade-insecure-requests'];
 app.use(helmet({ contentSecurityPolicy: { directives }, crossOriginEmbedderPolicy: false }));
 // Entrega arquivos estáticos antes de abrir sessão no PostgreSQL.
