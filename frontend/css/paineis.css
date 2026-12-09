@@ -1250,8 +1250,8 @@ html[data-theme="dark"] .job-intro-close{border-color:#40536a;color:#b8c6d6}
 .candidate-academic-item:hover .candidate-academic-actions,.candidate-academic-item:focus-within .candidate-academic-actions{opacity:1}
 .candidate-academic-actions button{width:34px;height:34px;border:1px solid #e0e5ea;border-radius:8px;background:#fff;color:#66717d;cursor:pointer}
 .candidate-academic-actions button:hover{color:var(--orange);border-color:var(--orange)}
-.candidate-academic-add{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 15px;border:1.5px solid #2877b9;border-radius:24px;background:#fff;color:#1769aa;font-size:15px;font-weight:650;cursor:pointer}
-.candidate-academic-add:hover{background:#f2f8fd}
+.candidate-academic-add{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 15px;border:1.5px solid var(--orange);border-radius:24px;background:#fff;color:var(--orange);font-size:15px;font-weight:650;cursor:pointer;transition:background .18s ease,color .18s ease}
+.candidate-academic-add:hover{background:rgba(242,140,40,.10);color:var(--orange)}
 .candidate-academic-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,25,38,.55)}
 .candidate-academic-modal.is-open{display:flex}
 .candidate-academic-dialog{width:min(560px,100%);max-height:min(90vh,760px);overflow:auto;padding:26px;background:#fff;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.22)}
