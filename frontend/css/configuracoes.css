@@ -505,3 +505,55 @@ html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .setting
   .security-form{gap:10px}
   .security-form .button{width:100%;justify-self:stretch}
 }
+
+/* QR Code da autenticação em duas etapas */
+.security-qr-wrap{
+  display:grid;
+  justify-items:center;
+  gap:12px;
+  padding:18px 14px;
+  border:1px solid var(--line,#e1e5e9);
+  border-radius:12px;
+  background:var(--surface-soft,#f7f8fa);
+}
+.security-qr-code{
+  width:244px;
+  min-height:244px;
+  display:grid;
+  place-items:center;
+  padding:12px;
+  border-radius:8px;
+  background:#fff;
+}
+.security-qr-code canvas,.security-qr-code img{
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+.security-qr-wrap>span{
+  color:var(--muted,#667487);
+  font-size:12px;
+  line-height:1.5;
+  text-align:center;
+}
+.security-manual-key{
+  padding:12px 0;
+  border-bottom:1px solid var(--line,#e1e5e9);
+}
+.security-manual-key summary{
+  color:var(--muted,#667487);
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+}
+.security-manual-key p{
+  color:var(--muted,#667487);
+  font-size:12px;
+  line-height:1.55;
+}
+.security-manual-key .button{margin-top:10px}
+html[data-theme="dark"] .security-qr-wrap{background:#172538;border-color:#354255}
+html[data-theme="dark"] .security-manual-key{border-color:#354255}
+@media(max-width:420px){
+  .security-qr-code{width:224px;min-height:224px}
+}
