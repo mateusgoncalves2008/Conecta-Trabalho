@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const list = document.getElementById('saved-publications-list');
-  const loadMore = document.getElementById('saved-load-more');
+  const loadSentinel = document.getElementById('saved-load-sentinel');
   const tabs = Array.from(document.querySelectorAll('[data-category]'));
   const backLink = document.getElementById('saved-back-link');
   if (!list || !window.Conecta) return;
@@ -50,7 +50,6 @@
   async function load(reset) {
     if (loading) return;
     loading = true;
-    loadMore.disabled = true;
     if (reset) {
       cursor = 0;
       list.setAttribute('aria-busy','true');
@@ -64,7 +63,6 @@
       if (!list.querySelector('.saved-post-card') && posts.length === 0) showEmpty();
       else posts.forEach(post => list.insertAdjacentHTML('beforeend',renderPost(post)));
       cursor = result.proximoCursor;
-      loadMore.hidden = cursor === null;
       list.setAttribute('aria-busy','false');
     } catch (error) {
       if (reset) list.innerHTML = '<div class="saved-error-state"><h2>Não foi possível carregar seus salvos</h2><p>' + esc(error.message || 'Verifique sua conexão e tente novamente.') + '</p><button type="button" data-retry-saved>Tentar novamente</button></div>';
@@ -72,7 +70,6 @@
       list.setAttribute('aria-busy','false');
     } finally {
       loading = false;
-      loadMore.disabled = false;
     }
   }
 
@@ -86,7 +83,6 @@
     });
     load(true);
   }));
-  loadMore.addEventListener('click',() => load(false));
   list.addEventListener('click',async event => {
     if (event.target.closest('[data-retry-saved]')) return load(true);
     const button = event.target.closest('[data-remove-saved]');
@@ -112,6 +108,13 @@
       Conecta.toast(error.message || 'Não foi possível remover a publicação.');
     }
   });
+
+  if (loadSentinel && 'IntersectionObserver' in window) {
+    const savedObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && cursor !== null && !loading) load(false);
+    }, { rootMargin: '500px 0px' });
+    savedObserver.observe(loadSentinel);
+  }
 
   (async () => {
     try {
