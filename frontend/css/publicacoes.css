@@ -1015,3 +1015,5 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
   100%{opacity:0;transform:translate(-50%,-50%) scale(1.22)}
 }
 @media(prefers-reduced-motion:reduce){.publication-like-burst{animation-duration:.01ms}}
+
+.feed-load-sentinel{height:1px;min-height:1px;pointer-events:none}
