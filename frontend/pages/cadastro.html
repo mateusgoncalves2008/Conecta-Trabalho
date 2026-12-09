@@ -7,9 +7,9 @@
   <title>Cadastrar | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261210-password-toggle2">
   <link rel="stylesheet" href="../css/login.css">
-  <link rel="stylesheet" href="../css/cadastro.css?v=20261210-mobile-layout1">
+  <link rel="stylesheet" href="../css/cadastro.css?v=20261210-wizard1">
   <script src="../js/main.js?v=20261210-password-toggle2" defer></script>
-  <script src="../js/cadastro.js?v=20261203-consent1" defer></script>
+  <script src="../js/cadastro.js?v=20261210-wizard1" defer></script>
 </head>
 <body class="auth-page">
   <a class="back-link" href="../">← Voltar ao início</a>
@@ -30,6 +30,12 @@
 
       <form id="register-form" novalidate>
         <div id="registration-fields" class="form-fields">
+          <div class="signup-progress" id="signup-progress" aria-label="Etapas do cadastro">
+            <div class="signup-progress-track" aria-hidden="true"><span id="signup-progress-fill"></span></div>
+            <div class="signup-progress-step is-active" id="signup-progress-step-1"><span class="signup-progress-dot">1</span><span>Dados básicos</span></div>
+            <div class="signup-progress-step" id="signup-progress-step-2"><span class="signup-progress-dot">2</span><span>Finalização</span></div>
+          </div>
+          <div class="signup-stage signup-stage-first" id="signup-stage-1">
           <label class="field">
             Quero me cadastrar como
             <select name="tipo" id="account-type" required>
@@ -66,7 +72,10 @@
             <span id="email-label">E-mail</span>
             <input name="email" type="text" required maxlength="160" autocomplete="email" placeholder="Digite seu usuário ou e-mail">
           </label>
-
+          <button class="button button-primary button-full signup-next-button" id="signup-next" type="button">Continuar</button>
+          </div>
+          <div class="signup-stage signup-stage-second" id="signup-stage-2">
+          <button class="signup-stage-back" id="signup-stage-back" type="button">← Voltar para dados básicos</button>
           <label class="field">
             <span id="phone-label">Telefone (opcional)</span>
             <input name="telefone" id="phone-input" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 (33) 99999-9999">
@@ -97,6 +106,7 @@
             <label class="signup-consent"><input type="checkbox" name="videosComAudio" id="signup-audio-consent"><span><strong>Tentar iniciar vídeos com áudio</strong><small>Os vídeos tentarão reproduzir com som quando o navegador permitir. Caso contrário, começarão sem áudio.</small></span></label>
           </section>
           <button class="button button-primary button-full" id="register-submit" type="submit">Criar conta</button>
+          </div>
         </div>
 
         <div id="company-code-step" class="company-code-step hidden">
