@@ -442,9 +442,10 @@
         result.sessoes.forEach(item => {
           const row = document.createElement('div'); row.className = 'security-list-item';
           const copy = document.createElement('div'); copy.className = 'security-list-copy';
-          const title = document.createElement('strong'); title.textContent = item.dispositivo;
+          const title = document.createElement('strong'); title.textContent = item.marca + ' · ' + item.modelo;
+          const deviceType = document.createElement('small'); deviceType.textContent = 'Tipo: ' + item.tipo;
           const detail = document.createElement('small'); detail.textContent = 'Último acesso: ' + new Date(item.ultimoAcessoEm).toLocaleString('pt-BR');
-          copy.append(title,detail); row.append(copy);
+          copy.append(title,deviceType,detail); row.append(copy);
           if (!item.atual) {
             const end = document.createElement('button'); end.type = 'button'; end.className = 'button button-secondary'; end.textContent = 'Desconectar';
             end.addEventListener('click', async () => {
