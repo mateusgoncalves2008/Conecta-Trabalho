@@ -447,9 +447,22 @@ const registerLoginDevice = async (req, userId) => {
 };
 const securityDeviceName = agent => {
   const value = String(agent || '');
-  const os = /Windows/i.test(value) ? 'Windows' : /Android/i.test(value) ? 'Android' : /iPhone|iPad|iOS/i.test(value) ? 'iPhone/iPad' : /Mac OS/i.test(value) ? 'macOS' : /Linux/i.test(value) ? 'Linux' : 'Dispositivo';
-  const browser = /Edg\//i.test(value) ? 'Microsoft Edge' : /Chrome\//i.test(value) ? 'Google Chrome' : /Firefox\//i.test(value) ? 'Firefox' : /Safari\//i.test(value) && !/Chrome\//i.test(value) ? 'Safari' : 'Navegador';
-  return os + ' · ' + browser;
+  const modelMatch = value.match(/Android[^;)]*;\s*([^;)]+)|\b(SM-[A-Z0-9]+)\b|\b(moto\s+[a-z0-9() +.-]+?)(?:\s+Build|\s+\))/i);
+  const model = (modelMatch?.[1] || modelMatch?.[2] || modelMatch?.[3] || '').trim();
+  if (/iPhone/i.test(value)) return 'iPhone · Celular';
+  if (/iPad/i.test(value)) return 'iPad · Tablet';
+  if (/Android/i.test(value)) {
+    if (/^SM-X/i.test(model)) return 'Samsung Galaxy Tab · Tablet';
+    if (/^SM-/i.test(model)) {
+      const code = model.match(/SM-[A-Z](\d{3,4})/i)?.[1] || '';
+      const samsungModels = { A155:'Samsung A15', A156:'Samsung A15 5G', A145:'Samsung A14', A146:'Samsung A14 5G', A055:'Samsung A05', A057:'Samsung A05s', A165:'Samsung A16', A166:'Samsung A16 5G', A256:'Samsung A25 5G', A346:'Samsung A34 5G', A356:'Samsung A35 5G', A546:'Samsung A54 5G', A556:'Samsung A55 5G', S911:'Samsung S23', S921:'Samsung S24', S931:'Samsung S25' };
+      return (samsungModels[code] || 'Samsung') + ' · Celular';
+    }
+    if (/moto/i.test(model)) return model.replace(/\s+Build.*$/i, '').trim() + ' · Celular';
+    return 'Celular Android';
+  }
+  if (/Windows|Macintosh|Mac OS|X11|Linux/i.test(value)) return 'Notebook';
+  return 'Dispositivo';
 };
 
 const auth = (req, res, next) => {
