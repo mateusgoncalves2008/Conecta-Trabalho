@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/global.css?v=20261208-toast-drain1">
   <link rel="stylesheet" href="../css/login.css">
   <script src="../js/main.js?v=20261208-toast-drain1" defer></script>
-  <script src="../js/login.js?v=20261207-reactivate1" defer></script>
+  <script src="../js/login.js?v=20261210-2fa1" defer></script>
 </head>
 <body class="auth-page">
   <header class="auth-topbar">
@@ -48,6 +48,9 @@
         </label>
         <label class="field">Senha
           <input type="password" name="senha" autocomplete="current-password" required maxlength="72" placeholder="Sua senha">
+        </label>
+        <label class="field" id="login-two-factor-field" hidden>Código de autenticação
+          <input type="text" id="login-two-factor" name="codigo2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Código de 6 dígitos">
         </label>
         <button class="button button-primary button-full" type="submit">Entrar</button>
         <p class="form-feedback" id="form-feedback" aria-live="polite"></p>
