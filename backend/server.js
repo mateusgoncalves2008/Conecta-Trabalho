@@ -1019,7 +1019,7 @@ app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,r
 }));
 app.get('/api/seguranca/historico', auth, asyncRoute(async (req,res) => {
   const result = await pool.query('SELECT tipo,detalhes,criado_em FROM eventos_seguranca WHERE usuario_id=$1 ORDER BY criado_em DESC LIMIT 50', [req.session.user.id]);
-  const labels = { login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada',2fa_ativada:'Autenticação em duas etapas ativada',2fa_desativada:'Autenticação em duas etapas desativada',2fa_codigo_invalido:'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
+  const labels = { login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
   res.json({ eventos:result.rows.map(row=>({ titulo:labels[row.tipo]||'Atividade de segurança',data:row.criado_em,detalhes:row.detalhes||{} })) });
 }));
 
