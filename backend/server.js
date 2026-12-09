@@ -444,7 +444,25 @@ const auth = (req, res, next) => {
   if (!req.session.user) return res.status(401).json({ erro: 'Faça login para continuar.' });
   securitySchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(async result => {
     if (!result.rowCount || result.rows[0].conta_hibernada_em) return res.status(403).json({ codigo: 'CONTA_HIBERNADA', erro: 'Esta conta está em hibernação. Entre novamente para reativá-la.' });
-    await pool.query('UPDATE sessoes_dispositivos SET ultimo_acesso_em=NOW() WHERE session_id=$1 AND usuario_id=$2 AND ultimo_acesso_em < NOW() - INTERVAL \'2 minutes\'', [req.sessionID, req.session.user.id]);
+    const tracked = await pool.query(
+      `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
+       VALUES($1,$2,$3,$4) ON CONFLICT(session_id) DO NOTHING RETURNING session_id`,
+      [req.sessionID, req.session.user.id, clean(req.get('user-agent'),500), clean(req.ip,100)]
+    );
+    await pool.query(
+      `UPDATE sessoes_dispositivos SET ultimo_acesso_em=NOW()
+       WHERE session_id=$1 AND usuario_id=$2 AND ultimo_acesso_em < NOW() - INTERVAL '2 minutes'`,
+      [req.sessionID, req.session.user.id]
+    );
+    if (tracked.rowCount) {
+      const active = await pool.query(
+        `SELECT COUNT(*)::int AS total FROM sessoes_dispositivos d
+         JOIN sessoes s ON s.sid=d.session_id
+         WHERE d.usuario_id=$1 AND s.expire>NOW()`,
+        [req.session.user.id]
+      );
+      if (active.rows[0].total > 1) await recordSecurityEvent(req.session.user.id,'novo_dispositivo',{dispositivo:securityDeviceName(req.get('user-agent'))});
+    }
     next();
   }).catch(next);
 };
