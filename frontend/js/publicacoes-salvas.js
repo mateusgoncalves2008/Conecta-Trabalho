@@ -22,13 +22,13 @@
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="lazy" src="' + url + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
     }).join('');
     const controls = media.length > 1
-      ? '<button type="button" class="publication-carousel-arrow previous" data-saved-carousel-step="-1" aria-label="Foto anterior" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
-        '<button type="button" class="publication-carousel-arrow next" data-saved-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
+      ? '<button type="button" class="publication-carousel-arrow previous" data-carousel-step="-1" aria-label="Foto anterior" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+        '<button type="button" class="publication-carousel-arrow next" data-carousel-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
         '<div class="publication-carousel-counter" aria-live="polite">1/' + media.length + '</div>' +
         '<div class="publication-carousel-dots" aria-label="Selecionar foto">' + media.map((item,index) =>
-          '<button type="button" class="publication-carousel-dot' + (index === 0 ? ' is-active' : '') + '" data-saved-carousel-go="' + index + '" aria-label="Ir para foto ' + (index + 1) + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>'
+          '<button type="button" class="publication-carousel-dot' + (index === 0 ? ' is-active' : '') + '" data-carousel-go="' + index + '" aria-label="Ir para foto ' + (index + 1) + '" aria-current="' + (index === 0 ? 'true' : 'false') + '"></button>'
         ).join('') + '</div>' : '';
-    return '<div class="publication-media' + (media.length === 1 ? ' single' : ' is-carousel') + '" data-saved-carousel data-media-count="' + media.length + '">' +
+    return '<div class="publication-media' + (media.length === 1 ? ' single' : ' is-carousel') + '" data-publication-carousel data-media-count="' + media.length + '">' +
       '<div class="publication-media-viewport"><div class="publication-media-track">' + slides + '</div></div>' + controls + '</div>';
   };
   const renderPost = post => {
@@ -91,22 +91,24 @@
     load(true);
   }));
   list.addEventListener('click', event => {
-    const control = event.target.closest('[data-saved-carousel-step], [data-saved-carousel-go]');
+    const control = event.target.closest('[data-carousel-step], [data-carousel-go]');
     if (!control) return;
-    const carousel = control.closest('[data-saved-carousel]');
+    const carousel = control.closest('[data-publication-carousel]');
     const viewport = carousel && carousel.querySelector('.publication-media-viewport');
     if (!viewport) return;
     const total = Number(carousel.dataset.mediaCount) || 1;
     const current = Math.round(viewport.scrollLeft / viewport.clientWidth);
-    const next = control.hasAttribute('data-saved-carousel-go')
+    const next = control.hasAttribute('data-carousel-go')
       ? Number(control.dataset.savedCarouselGo)
       : current + Number(control.dataset.savedCarouselStep);
     viewport.scrollTo({left: Math.max(0,Math.min(total - 1,next)) * viewport.clientWidth,behavior:'smooth'});
   });
-  list.addEventListener('scroll', () => {
-    list.querySelectorAll('[data-saved-carousel]').forEach(carousel => {
-      const viewport = carousel.querySelector('.publication-media-viewport');
-      if (!viewport || !viewport.clientWidth) return;
+  list.addEventListener('scroll', event => {
+    const viewport = event.target;
+    if (!viewport.matches?.('.publication-media-viewport')) return;
+    const carousel = viewport.closest('[data-publication-carousel]');
+    if (!carousel) return;
+    if (!viewport.clientWidth) return;
       const total = Number(carousel.dataset.mediaCount) || 1;
       const index = Math.max(0,Math.min(total - 1,Math.round(viewport.scrollLeft / viewport.clientWidth)));
       const counter = carousel.querySelector('.publication-carousel-counter');
@@ -115,12 +117,11 @@
         dot.classList.toggle('is-active',i === index);
         dot.setAttribute('aria-current',String(i === index));
       });
-      carousel.querySelectorAll('[data-saved-carousel-step]').forEach(button => {
+      carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
         button.disabled = (button.dataset.savedCarouselStep === '-1' && index === 0) ||
           (button.dataset.savedCarouselStep === '1' && index === total - 1);
       });
-    });
-  }, {capture:true,passive:true});
+  }, true);
   list.addEventListener('click',async event => {
     if (event.target.closest('[data-retry-saved]')) return load(true);
     const button = event.target.closest('[data-remove-saved]');
