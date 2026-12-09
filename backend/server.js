@@ -450,19 +450,32 @@ const securityDeviceName = agent => {
   const modelMatch = value.match(/Android[^;)]*;\s*([^;)]+)|\b(SM-[A-Z0-9]+)\b|\b(moto\s+[a-z0-9() +.-]+?)(?:\s+Build|\s+\))/i);
   const model = (modelMatch?.[1] || modelMatch?.[2] || modelMatch?.[3] || '').trim();
   if (/iPhone/i.test(value)) return 'Apple iPhone · Celular';
-  if (/iPad/i.test(value)) return 'Apple iPad · Tablet';
+  if (/iPad/i.test(value)) return 'Apple iPad · Tablet (modelo não informado)';
   if (/Android/i.test(value)) {
-    if (/^SM-X/i.test(model)) return 'Samsung Galaxy Tab · Tablet';
+    if (/^SM-X/i.test(model)) {
+      const code = model.match(/SM-X(\d{3,4})/i)?.[1] || '';
+      const samsungTablets = {
+        110:'Galaxy Tab A9',115:'Galaxy Tab A9 LTE',210:'Galaxy Tab A9+',216:'Galaxy Tab A9+ 5G',
+        510:'Galaxy Tab S9 FE',516:'Galaxy Tab S9 FE 5G',610:'Galaxy Tab S9 FE+',616:'Galaxy Tab S9 FE+ 5G',
+        710:'Galaxy Tab S9',716:'Galaxy Tab S9 5G',810:'Galaxy Tab S9+',816:'Galaxy Tab S9+ 5G',
+        910:'Galaxy Tab S9 Ultra',916:'Galaxy Tab S9 Ultra 5G',
+        520:'Galaxy Tab S10 FE',526:'Galaxy Tab S10 FE 5G',620:'Galaxy Tab S10 FE+',626:'Galaxy Tab S10 FE+ 5G',
+        820:'Galaxy Tab S10+',826:'Galaxy Tab S10+ 5G',920:'Galaxy Tab S10 Ultra',926:'Galaxy Tab S10 Ultra 5G',
+        730:'Galaxy Tab S11',736:'Galaxy Tab S11 5G',930:'Galaxy Tab S11 Ultra',936:'Galaxy Tab S11 Ultra 5G'
+      };
+      return 'Samsung ' + (samsungTablets[code] || 'Galaxy Tab (' + model + ')') + ' · Tablet';
+    }
     if (/^SM-/i.test(model)) {
       const code = model.match(/SM-[A-Z](\d{3,4})/i)?.[1] || '';
       const samsungModels = { A155:'Galaxy A15', A156:'Galaxy A15 5G', A145:'Galaxy A14', A146:'Galaxy A14 5G', A055:'Galaxy A05', A057:'Galaxy A05s', A165:'Galaxy A16', A166:'Galaxy A16 5G', A256:'Galaxy A25 5G', A346:'Galaxy A34 5G', A356:'Galaxy A35 5G', A546:'Galaxy A54 5G', A556:'Galaxy A55 5G', S911:'Galaxy S23', S921:'Galaxy S24', S931:'Galaxy S25' };
-      return 'Samsung ' + (samsungModels[code] || 'Galaxy') + ' · Celular';
+      return 'Samsung ' + (samsungModels[code] || 'Galaxy (' + model + ')') + ' · Celular';
     }
     if (/moto/i.test(model)) return 'Motorola ' + model.replace(/^moto\s*/i, 'Moto ').replace(/\s+Build.*$/i, '').trim() + ' · Celular';
+    if (model && !/^Linux$/i.test(model)) return model + ' · Android';
     return 'Android · Celular';
   }
-  if (/Windows|Macintosh|Mac OS|X11|Linux/i.test(value)) return 'Notebook';
-  return 'Dispositivo';
+  if (/Windows|Macintosh|Mac OS|X11|Linux/i.test(value)) return 'Notebook · modelo não informado';
+  return 'Dispositivo · modelo não informado';
 };
 
 const auth = (req, res, next) => {
