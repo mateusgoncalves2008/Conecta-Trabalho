@@ -52,6 +52,8 @@ document.addEventListener('DOMContentLoaded', () => {
       cnpjField.classList.add('hidden');
       cnpjInput.disabled = true;
       cnpjInput.required = false;
+      razaoSocialInput.disabled = false;
+      nomeFantasiaInput.disabled = false;
       razaoSocialInput.value = 'Empresa de Teste';
       nomeFantasiaInput.value = 'Empresa de Teste';
       cnpjFeedback.textContent = 'CNPJ dispensado no modo de teste local.';
