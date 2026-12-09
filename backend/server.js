@@ -848,7 +848,7 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
     req.session.regenerate(error => {
       if (error) return res.status(500).json({ erro: 'Conta criada, mas não foi possível iniciar sua sessão. Faça login.' });
       req.session.user = publicUser(result.rows[0]);
-      req.session.save(saveError => {
+      req.session.save(async saveError => {
         if (saveError) return res.status(500).json({ erro: 'Conta criada, mas não foi possível salvar sua sessão. Faça login.' });
         await recordSecuritySession(req, result.rows[0].id);
         await recordSecurityEvent(result.rows[0].id, 'conta_criada');
