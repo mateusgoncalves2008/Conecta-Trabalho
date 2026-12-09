@@ -1,11 +1,11 @@
 /* Feed em três colunas: perfil, publicações e rodapé institucional. */
-.publicacoes-layout{display:grid;grid-template-columns:minmax(205px,240px) minmax(0,620px) minmax(190px,240px);align-items:start;gap:20px;width:min(1320px,calc(100% - 48px));margin:0 auto;padding:28px 0 64px}
+.publicacoes-layout{display:grid;grid-template-columns:minmax(205px,240px) minmax(0,620px) minmax(190px,240px);align-items:stretch;gap:20px;width:min(1320px,calc(100% - 48px));min-height:calc(100vh - 78px);margin:0 auto;padding:28px 0 24px}
 .publicacoes-main{width:100%;min-width:0;margin:0;padding:0;min-height:60vh}
-.feed-profile-sidebar,.feed-right-sidebar{position:sticky;top:94px;min-width:0}
+.feed-profile-sidebar,.feed-right-sidebar{position:sticky;top:94px;min-width:0}.feed-right-sidebar{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100vh - 172px)}
 .feed-profile-sidebar[hidden]{display:none!important}
 .feed-profile-card,.feed-profile-extra{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px rgba(20,43,73,.045)}
 .feed-profile-cover{position:relative;display:block;height:92px;overflow:hidden;background:#dfe5eb}
-.feed-profile-cover img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#dfe5eb}
+.feed-profile-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;background:#dfe5eb}
 .feed-profile-cover-pattern{display:block;width:100%;height:100%;background:linear-gradient(135deg,#233b55 0%,#53677b 48%,#d5dce3 49%,#aebbc8 100%)}
 .feed-profile-avatar{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 18px;overflow:hidden;border:3px solid var(--surface);border-radius:50%;background:var(--soft);color:var(--navy);font-size:22px;font-weight:750}
 .feed-profile-avatar img{width:100%;height:100%;object-fit:cover}
@@ -49,14 +49,14 @@
 .like-toggle-button strong{font-size:15px}
 @media(max-width:1100px){
  .publicacoes-layout{grid-template-columns:minmax(190px,220px) minmax(0,1fr);width:min(940px,calc(100% - 36px));gap:16px}
- .feed-right-sidebar{grid-column:2;position:static}
+ .feed-right-sidebar{grid-column:2;position:static;min-height:calc(100vh - 170px)}
  .feed-right-sidebar .site-footer-simple{padding:12px 4px 0}
 }
 @media(max-width:700px){
  .publicacoes-layout{display:block;width:calc(100% - 24px);padding:18px 0 42px}
  .feed-profile-sidebar{position:static;margin-bottom:14px}
  .feed-profile-extra{display:none}
- .feed-right-sidebar{margin-top:22px}
+ .feed-right-sidebar{display:flex;justify-content:flex-end;min-height:calc(100vh - 150px);margin-top:22px}
  .feed-right-sidebar .site-footer-simple{padding:10px 8px}
  .publicacoes-main{padding:0}
  .publicacoes-heading{margin-bottom:15px}
