@@ -120,7 +120,7 @@
           (button.dataset.savedCarouselStep === '1' && index === total - 1);
       });
     });
-  }, {passive:true});
+  }, {capture:true,passive:true});
   list.addEventListener('click',async event => {
     if (event.target.closest('[data-retry-saved]')) return load(true);
     const button = event.target.closest('[data-remove-saved]');
