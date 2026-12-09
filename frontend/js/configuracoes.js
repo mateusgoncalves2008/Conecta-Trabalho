@@ -453,18 +453,38 @@
           icon.append(iconGlyph);
           const copy = document.createElement('div'); copy.className = 'security-list-copy';
           const title = document.createElement('strong'); title.textContent = item.dispositivo || (item.modelo + ' · ' + item.tipo);
-          copy.append(title); row.append(icon,copy);
-          if (!item.atual) {
-            const end = document.createElement('button'); end.type = 'button'; end.className = 'button button-secondary'; end.textContent = 'Desconectar';
-            end.addEventListener('click', async () => {
-              end.disabled = true;
-              try { await Conecta.api('/api/seguranca/sessoes/'+encodeURIComponent(item.id),{method:'DELETE'}); await loadSecuritySessions(); setSecurityMessage(sessionsStatus, 'Dispositivo desconectado.', 'success'); }
-              catch(error) { setSecurityMessage(sessionsStatus, error.message, 'error'); end.disabled = false; }
+          const status = document.createElement('small'); status.className = 'security-device-status';
+          status.textContent = item.atual ? 'Este dispositivo' : item.ativo ? 'Conectado' : 'Desconectado';
+          copy.append(title,status); row.append(icon,copy);
+          const actions = document.createElement('div'); actions.className = 'security-device-actions';
+          if (!item.atual && item.ativo) {
+            const disconnect = document.createElement('button'); disconnect.type = 'button'; disconnect.className = 'button button-secondary'; disconnect.textContent = 'Desconectar';
+            disconnect.addEventListener('click', async () => {
+              if (!window.confirm('Deseja desconectar este dispositivo da sua conta?')) return;
+              disconnect.disabled = true;
+              try {
+                await Conecta.api('/api/seguranca/sessoes/'+encodeURIComponent(item.id),{method:'DELETE'});
+                await loadSecuritySessions();
+                setSecurityMessage(sessionsStatus, 'Dispositivo desconectado. O registro continua na lista.', 'success');
+              } catch(error) { setSecurityMessage(sessionsStatus, error.message || 'Não foi possível desconectar o dispositivo.', 'error'); disconnect.disabled = false; }
             });
-            row.append(end);
+            actions.append(disconnect);
+          } else if (!item.atual && !item.ativo) {
+            const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button button-secondary'; remove.textContent = 'Excluir';
+            remove.addEventListener('click', async () => {
+              if (!window.confirm('Deseja excluir este dispositivo da lista?')) return;
+              remove.disabled = true;
+              try {
+                await Conecta.api('/api/seguranca/dispositivos/'+encodeURIComponent(item.id),{method:'DELETE'});
+                await loadSecuritySessions();
+                setSecurityMessage(sessionsStatus, 'Dispositivo removido da lista.', 'success');
+              } catch(error) { setSecurityMessage(sessionsStatus, error.message || 'Não foi possível excluir o dispositivo.', 'error'); remove.disabled = false; }
+            });
+            actions.append(remove);
           }
+          if (actions.childElementCount) row.append(actions);
           sessionsList.append(row);
-        });
+        });;
       };
       document.getElementById('security-refresh-sessions')?.addEventListener('click', () => loadSecuritySessions().catch(error => { setSecurityMessage(sessionsStatus, error.message, 'error'); }));
       document.getElementById('security-end-other-sessions')?.addEventListener('click', async () => {
