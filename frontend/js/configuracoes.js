@@ -331,22 +331,28 @@
         }
       });
 
+      const setSecurityMessage = (element, message, type = 'info') => {
+        if (!element) return;
+        element.textContent = message || '';
+        element.classList.remove('is-error', 'is-success', 'is-info');
+        if (message) element.classList.add(type === 'error' ? 'is-error' : type === 'success' ? 'is-success' : 'is-info');
+      };
       const securityPasswordStatus = document.getElementById('security-password-status');
       document.getElementById('security-change-password')?.addEventListener('click', async () => {
         const current = document.getElementById('security-current-password');
         const next = document.getElementById('security-new-password');
         const confirm = document.getElementById('security-confirm-password');
-        if (!current.value || next.value.length < 8) { securityPasswordStatus.textContent = 'Informe a senha atual e uma nova senha com pelo menos 8 caracteres.'; return; }
-        if (next.value !== confirm.value) { securityPasswordStatus.textContent = 'As novas senhas não coincidem.'; confirm.focus(); return; }
+        if (!current.value || next.value.length < 8) { setSecurityMessage(securityPasswordStatus, 'Informe a senha atual e uma nova senha com pelo menos 8 caracteres.', 'error'); return; }
+        if (next.value !== confirm.value) { setSecurityMessage(securityPasswordStatus, 'As novas senhas não coincidem.', 'error'); confirm.focus(); return; }
         const button = document.getElementById('security-change-password');
-        button.disabled = true; securityPasswordStatus.textContent = 'Atualizando senha...';
+        button.disabled = true; setSecurityMessage(securityPasswordStatus, 'Atualizando senha...');
         try {
           const result = await Conecta.api('/api/seguranca/senha',{method:'POST',body:JSON.stringify({senhaAtual:current.value,novaSenha:next.value})});
           current.value = next.value = confirm.value = '';
-          securityPasswordStatus.textContent = result.mensagem || 'Senha atualizada.';
+          setSecurityMessage(securityPasswordStatus, result.mensagem || 'Senha atualizada.', 'success');
           Conecta.toast('Senha alterada com sucesso.');
           await loadSecuritySessions();
-        } catch(error) { securityPasswordStatus.textContent = error.message || 'Não foi possível alterar a senha.'; }
+        } catch(error) { setSecurityMessage(securityPasswordStatus, error.message || 'Não foi possível alterar a senha.', 'error'); }
         finally { button.disabled = false; }
       });
       const twoFactorState = document.getElementById('security-2fa-state');
@@ -365,13 +371,13 @@
       document.getElementById('security-2fa-begin')?.addEventListener('click', async () => {
         const password = document.getElementById('security-2fa-password');
         const button = document.getElementById('security-2fa-begin');
-        button.disabled = true; twoFactorStatus.textContent = 'Preparando configuração...';
+        button.disabled = true; setSecurityMessage(twoFactorStatus, 'Preparando configuração...');
         try {
           const result = await Conecta.api('/api/seguranca/2fa/iniciar',{method:'POST',body:JSON.stringify({senha:password.value})});
           document.getElementById('security-2fa-secret').textContent = result.segredo;
           document.getElementById('security-2fa-uri').textContent = 'Se o aplicativo permitir, você também pode inserir este endereço: ' + result.uri;
-          password.value = ''; twoFactorSetup.hidden = false; twoFactorStatus.textContent = 'A chave foi criada. Confirme com o código atual do aplicativo para ativar.';
-        } catch(error) { twoFactorStatus.textContent = error.message || 'Não foi possível iniciar a configuração.'; }
+          password.value = ''; twoFactorSetup.hidden = false; setSecurityMessage(twoFactorStatus, 'A chave foi criada. Confirme com o código atual do aplicativo para ativar.', 'success');
+        } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível iniciar a configuração.', 'error'); }
         finally { button.disabled = false; }
       });
       document.getElementById('security-2fa-activate')?.addEventListener('click', async () => {
@@ -380,24 +386,24 @@
         button.disabled = true;
         try {
           await Conecta.api('/api/seguranca/2fa/ativar',{method:'POST',body:JSON.stringify({codigo:code.value})});
-          code.value = ''; twoFactorStatus.textContent = 'Autenticação em duas etapas ativada com sucesso.';
+          code.value = ''; setSecurityMessage(twoFactorStatus, 'Autenticação em duas etapas ativada com sucesso.', 'success');
           Conecta.toast('Autenticação em duas etapas ativada.');
           await loadTwoFactor(); await loadSecurityHistory();
-        } catch(error) { twoFactorStatus.textContent = error.message || 'Não foi possível ativar a autenticação.'; }
+        } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível ativar a autenticação.', 'error'); }
         finally { button.disabled = false; }
       });
       document.getElementById('security-2fa-turn-off')?.addEventListener('click', async () => {
         const password = document.getElementById('security-2fa-disable-password');
         const code = document.getElementById('security-2fa-disable-code');
         const button = document.getElementById('security-2fa-turn-off');
-        if (!password.value || !code.value) { twoFactorStatus.textContent = 'Informe sua senha e o código do aplicativo.'; return; }
+        if (!password.value || !code.value) { setSecurityMessage(twoFactorStatus, 'Informe sua senha e o código do aplicativo.', 'error'); return; }
         if (!window.confirm('Deseja desativar a autenticação em duas etapas?')) return;
         button.disabled = true;
         try {
           await Conecta.api('/api/seguranca/2fa',{method:'DELETE',body:JSON.stringify({senha:password.value,codigo:code.value})});
-          password.value = code.value = ''; twoFactorStatus.textContent = 'Autenticação em duas etapas desativada.';
+          password.value = code.value = ''; setSecurityMessage(twoFactorStatus, 'Autenticação em duas etapas desativada.', 'success');
           await loadTwoFactor(); await loadSecurityHistory();
-        } catch(error) { twoFactorStatus.textContent = error.message || 'Não foi possível desativar a autenticação.'; }
+        } catch(error) { setSecurityMessage(twoFactorStatus, error.message || 'Não foi possível desativar a autenticação.', 'error'); }
         finally { button.disabled = false; }
       });
       const sessionsList = document.getElementById('security-sessions-list');
@@ -416,20 +422,20 @@
             const end = document.createElement('button'); end.type = 'button'; end.className = 'button button-secondary'; end.textContent = 'Desconectar';
             end.addEventListener('click', async () => {
               end.disabled = true;
-              try { await Conecta.api('/api/seguranca/sessoes/'+encodeURIComponent(item.id),{method:'DELETE'}); await loadSecuritySessions(); sessionsStatus.textContent = 'Dispositivo desconectado.'; }
-              catch(error) { sessionsStatus.textContent = error.message; end.disabled = false; }
+              try { await Conecta.api('/api/seguranca/sessoes/'+encodeURIComponent(item.id),{method:'DELETE'}); await loadSecuritySessions(); setSecurityMessage(sessionsStatus, 'Dispositivo desconectado.', 'success'); }
+              catch(error) { setSecurityMessage(sessionsStatus, error.message, 'error'); end.disabled = false; }
             });
             row.append(end);
           }
           sessionsList.append(row);
         });
       };
-      document.getElementById('security-refresh-sessions')?.addEventListener('click', () => loadSecuritySessions().catch(error => { sessionsStatus.textContent = error.message; }));
+      document.getElementById('security-refresh-sessions')?.addEventListener('click', () => loadSecuritySessions().catch(error => { setSecurityMessage(sessionsStatus, error.message, 'error'); }));
       document.getElementById('security-end-other-sessions')?.addEventListener('click', async () => {
         if (!window.confirm('Deseja desconectar todos os outros dispositivos?')) return;
         const button = document.getElementById('security-end-other-sessions'); button.disabled = true;
-        try { const result = await Conecta.api('/api/seguranca/sessoes/encerrar-outras',{method:'POST'}); sessionsStatus.textContent = result.total + ' sessão(ões) encerrada(s).'; await loadSecuritySessions(); }
-        catch(error) { sessionsStatus.textContent = error.message; }
+        try { const result = await Conecta.api('/api/seguranca/sessoes/encerrar-outras',{method:'POST'}); setSecurityMessage(sessionsStatus, result.total + ' sessão(ões) encerrada(s).', 'success'); await loadSecuritySessions(); }
+        catch(error) { setSecurityMessage(sessionsStatus, error.message, 'error'); }
         finally { button.disabled = false; }
       });
       const historyList = document.getElementById('security-history-list');
