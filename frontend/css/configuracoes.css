@@ -341,3 +341,12 @@ html[data-theme="dark"] .settings-language-row select{
 #settings-show-profile-photos.is-enabled .settings-switch{background:#c95730}
 #settings-show-profile-photos.is-enabled .settings-switch>span{transform:translateX(22px)}
 #settings-show-profile-photos:focus-visible{outline:3px solid rgba(214,107,61,.35);outline-offset:-3px}
+
+/* Exclusão permanente da conta */
+.settings-delete-button{border-color:rgba(190,45,45,.35);color:#b42318;background:transparent}
+.settings-delete-button:hover{background:rgba(180,35,24,.07)}
+.settings-delete-form{border-color:rgba(180,35,24,.28)}
+.settings-delete-form label{display:block;margin:12px 0 6px;font-size:13px;font-weight:650;color:var(--ink)}
+.settings-delete-form input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.settings-delete-confirm{background:#b42318}
+.settings-delete-confirm:hover{background:#941f17}
