@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../css/login.css">
   <link rel="stylesheet" href="../css/cadastro.css?v=20261210-company-wizard1">
   <script src="../js/main.js?v=20261210-password-toggle2" defer></script>
-  <script src="../js/cadastro.js?v=20261210-company-wizard1" defer></script>
+  <script src="../js/cadastro.js?v=20261210-company-edit-company-names1" defer></script>
 </head>
 <body class="auth-page">
   <a class="back-link" href="../">← Voltar ao início</a>
@@ -60,12 +60,12 @@
 
             <label class="field">
               Razão social
-              <input name="razaoSocial" id="razao-social" type="text" maxlength="160" readonly disabled placeholder="Preenchida pela consulta do CNPJ">
+              <input name="razaoSocial" id="razao-social" type="text" maxlength="160" autocomplete="organization" placeholder="Digite a razão social">
             </label>
 
             <label class="field">
               Nome fantasia
-              <input name="nomeFantasia" id="nome-fantasia" type="text" maxlength="160" readonly disabled placeholder="Preenchido pela consulta do CNPJ">
+              <input name="nomeFantasia" id="nome-fantasia" type="text" maxlength="160" autocomplete="organization" placeholder="Digite o nome fantasia">
             </label>
           </div>
 
