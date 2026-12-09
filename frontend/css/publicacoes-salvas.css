@@ -64,3 +64,5 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
  .saved-remove-button{font-size:10px}
  .saved-media-item{aspect-ratio:4/3}
 }
+
+.feed-load-sentinel{height:1px;min-height:1px;pointer-events:none}
