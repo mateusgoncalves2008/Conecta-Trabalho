@@ -330,10 +330,107 @@ const profileSchemaReady = pool.query(`
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 `);
+
+const securitySchemaReady = profileSchemaReady.then(() => pool.query(`
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS autenticacao_2fa_ativa BOOLEAN NOT NULL DEFAULT FALSE;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS autenticacao_2fa_segredo TEXT;
+  CREATE TABLE IF NOT EXISTS sessoes_dispositivos (
+    session_id TEXT PRIMARY KEY,
+    usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    user_agent TEXT,
+    ip_address TEXT,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ultimo_acesso_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  CREATE INDEX IF NOT EXISTS idx_sessoes_dispositivos_usuario
+    ON sessoes_dispositivos(usuario_id, ultimo_acesso_em DESC);
+  CREATE TABLE IF NOT EXISTS eventos_seguranca (
+    id BIGSERIAL PRIMARY KEY,
+    usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    tipo VARCHAR(60) NOT NULL,
+    detalhes JSONB NOT NULL DEFAULT '{}'::jsonb,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  CREATE INDEX IF NOT EXISTS idx_eventos_seguranca_usuario_data
+    ON eventos_seguranca(usuario_id, criado_em DESC);
+`));
+const securityKey = crypto.createHash('sha256').update(process.env.SESSION_SECRET).digest();
+const encryptSecuritySecret = value => {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', securityKey, iv);
+  const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
+  return [iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), encrypted.toString('base64url')].join('.');
+};
+const decryptSecuritySecret = value => {
+  const [iv, tag, encrypted] = String(value || '').split('.');
+  if (!iv || !tag || !encrypted) throw new Error('Segredo de autenticação inválido.');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', securityKey, Buffer.from(iv, 'base64url'));
+  decipher.setAuthTag(Buffer.from(tag, 'base64url'));
+  return Buffer.concat([decipher.update(Buffer.from(encrypted, 'base64url')), decipher.final()]).toString('utf8');
+};
+const base32Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const base32Encode = buffer => {
+  let bits = 0, value = 0, output = '';
+  for (const byte of buffer) {
+    value = (value << 8) | byte; bits += 8;
+    while (bits >= 5) { output += base32Alphabet[(value >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits) output += base32Alphabet[(value << (5 - bits)) & 31];
+  return output;
+};
+const base32Decode = value => {
+  let bits = 0, buffer = 0;
+  const output = [];
+  for (const char of String(value).replace(/=+$/,'').toUpperCase()) {
+    const index = base32Alphabet.indexOf(char);
+    if (index < 0) throw new Error('Segredo TOTP inválido.');
+    buffer = (buffer << 5) | index; bits += 5;
+    if (bits >= 8) { output.push((buffer >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return Buffer.from(output);
+};
+const createTotpSecret = () => base32Encode(crypto.randomBytes(20));
+const createTotpCode = (secret, timestamp = Date.now()) => {
+  const counter = Math.floor(timestamp / 30000);
+  const data = Buffer.alloc(8); data.writeBigUInt64BE(BigInt(counter));
+  const digest = crypto.createHmac('sha1', base32Decode(secret)).update(data).digest();
+  const offset = digest[digest.length - 1] & 15;
+  const number = (digest.readUInt32BE(offset) & 0x7fffffff) % 1000000;
+  return String(number).padStart(6, '0');
+};
+const verifyTotpCode = (secret, supplied) => {
+  const code = String(supplied || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return false;
+  const now = Date.now();
+  return [-1,0,1].some(step => {
+    const expected = createTotpCode(secret, now + step * 30000);
+    const a = Buffer.from(expected), b = Buffer.from(code);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+};
+const recordSecurityEvent = (userId, type, details = {}) =>
+  pool.query('INSERT INTO eventos_seguranca(usuario_id,tipo,detalhes) VALUES($1,$2,$3::jsonb)', [userId, type, JSON.stringify(details)]).catch(error => console.warn('Falha ao registrar evento de segurança:', error.message));
+const recordSecuritySession = async (req, userId) => {
+  await securitySchemaReady;
+  await pool.query(
+    `INSERT INTO sessoes_dispositivos(session_id,usuario_id,user_agent,ip_address)
+     VALUES($1,$2,$3,$4)
+     ON CONFLICT(session_id) DO UPDATE SET ultimo_acesso_em=NOW(),user_agent=EXCLUDED.user_agent,ip_address=EXCLUDED.ip_address`,
+    [req.sessionID, userId, clean(req.get('user-agent'), 500), clean(req.ip, 100)]
+  );
+};
+const securityDeviceName = agent => {
+  const value = String(agent || '');
+  const os = /Windows/i.test(value) ? 'Windows' : /Android/i.test(value) ? 'Android' : /iPhone|iPad|iOS/i.test(value) ? 'iPhone/iPad' : /Mac OS/i.test(value) ? 'macOS' : /Linux/i.test(value) ? 'Linux' : 'Dispositivo';
+  const browser = /Edg\//i.test(value) ? 'Microsoft Edge' : /Chrome\//i.test(value) ? 'Google Chrome' : /Firefox\//i.test(value) ? 'Firefox' : /Safari\//i.test(value) && !/Chrome\//i.test(value) ? 'Safari' : 'Navegador';
+  return os + ' · ' + browser;
+};
+
 const auth = (req, res, next) => {
   if (!req.session.user) return res.status(401).json({ erro: 'Faça login para continuar.' });
-  profileSchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(result => {
+  securitySchemaReady.then(() => pool.query('SELECT conta_hibernada_em FROM usuarios WHERE id=$1', [req.session.user.id])).then(async result => {
     if (!result.rowCount || result.rows[0].conta_hibernada_em) return res.status(403).json({ codigo: 'CONTA_HIBERNADA', erro: 'Esta conta está em hibernação. Entre novamente para reativá-la.' });
+    await pool.query('UPDATE sessoes_dispositivos SET ultimo_acesso_em=NOW() WHERE session_id=$1 AND usuario_id=$2 AND ultimo_acesso_em < NOW() - INTERVAL \'2 minutes\'', [req.sessionID, req.session.user.id]);
     next();
   }).catch(next);
 };
@@ -753,6 +850,8 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
       req.session.user = publicUser(result.rows[0]);
       req.session.save(saveError => {
         if (saveError) return res.status(500).json({ erro: 'Conta criada, mas não foi possível salvar sua sessão. Faça login.' });
+        await recordSecuritySession(req, result.rows[0].id);
+        await recordSecurityEvent(result.rows[0].id, 'conta_criada');
         res.status(201).json({ sucesso: true, usuario: req.session.user });
       });
     });
@@ -762,15 +861,29 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
   }
 }));
 
+
 app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
-  await profileSchemaReady;
+  await securitySchemaReady;
   const email = clean(req.body.email, 160).toLowerCase();
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
   if (!validEmail(email) || !senha) return res.status(400).json({ erro: 'Informe e-mail e senha.' });
   const result = await pool.query('SELECT * FROM usuarios WHERE email=$1', [email]);
   const user = result.rows[0];
   if (!user || !(await bcrypt.compare(senha, user.senha_hash))) {
+    if (user) await recordSecurityEvent(user.id, 'login_falhou');
     return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
+  }
+  if (user.autenticacao_2fa_ativa) {
+    req.session.regenerate(error => {
+      if (error) return res.status(500).json({ erro: 'Não foi possível iniciar a verificação de segurança.' });
+      req.session.pendingTwoFactorUserId = user.id;
+      req.session.pendingTwoFactorExpires = Date.now() + 5 * 60 * 1000;
+      req.session.save(saveError => {
+        if (saveError) return res.status(500).json({ erro: 'Não foi possível iniciar a verificação de segurança.' });
+        res.json({ twoFactorRequired: true });
+      });
+    });
+    return;
   }
   const contaReativada = Boolean(user.conta_hibernada_em);
   if (contaReativada) {
@@ -780,11 +893,134 @@ app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
   req.session.regenerate(error => {
     if (error) return res.status(500).json({ erro: 'Não foi possível iniciar sua sessão.' });
     req.session.user = publicUser(user);
-    req.session.save(saveError => {
+    req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
+      await recordSecuritySession(req, user.id);
+      await recordSecurityEvent(user.id, 'login_realizado', { dispositivo: securityDeviceName(req.get('user-agent')) });
       res.json({ sucesso: true, usuario: req.session.user, contaReativada });
     });
   });
+}));
+app.post('/api/login/2fa', limitLogin, asyncRoute(async (req, res) => {
+  await securitySchemaReady;
+  const userId = req.session.pendingTwoFactorUserId;
+  if (!userId || !req.session.pendingTwoFactorExpires || Date.now() > req.session.pendingTwoFactorExpires) {
+    return res.status(401).json({ erro: 'A verificação expirou. Entre novamente.' });
+  }
+  const result = await pool.query('SELECT * FROM usuarios WHERE id=$1 AND autenticacao_2fa_ativa=TRUE', [userId]);
+  const user = result.rows[0];
+  if (!user?.autenticacao_2fa_segredo) return res.status(401).json({ erro: 'A autenticação em duas etapas não está disponível. Entre novamente.' });
+  let secret;
+  try { secret = decryptSecuritySecret(user.autenticacao_2fa_segredo); }
+  catch (_) { return res.status(500).json({ erro: 'Não foi possível validar a autenticação em duas etapas.' }); }
+  if (!verifyTotpCode(secret, req.body.codigo)) {
+    await recordSecurityEvent(user.id, '2fa_codigo_invalido');
+    return res.status(401).json({ erro: 'Código de autenticação incorreto.' });
+  }
+  const contaReativada = Boolean(user.conta_hibernada_em);
+  if (contaReativada) {
+    await pool.query('UPDATE usuarios SET conta_hibernada_em=NULL WHERE id=$1', [user.id]);
+    user.conta_hibernada_em = null;
+  }
+  req.session.regenerate(error => {
+    if (error) return res.status(500).json({ erro: 'Não foi possível iniciar sua sessão.' });
+    req.session.user = publicUser(user);
+    req.session.save(async saveError => {
+      if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
+      await recordSecuritySession(req, user.id);
+      await recordSecurityEvent(user.id, 'login_2fa_realizado');
+      res.json({ sucesso: true, usuario: req.session.user, contaReativada });
+    });
+  });
+}));
+
+app.get('/api/seguranca/resumo', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
+  const result = await pool.query('SELECT autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
+  res.json({ autenticacaoDuasEtapas: result.rows[0]?.autenticacao_2fa_ativa === true });
+}));
+app.post('/api/seguranca/senha', auth, limitLogin, asyncRoute(async (req,res) => {
+  const atual = typeof req.body.senhaAtual === 'string' ? req.body.senhaAtual : '';
+  const nova = typeof req.body.novaSenha === 'string' ? req.body.novaSenha : '';
+  if (!atual || nova.length < 8 || nova.length > 72) return res.status(400).json({ erro: 'A nova senha deve ter entre 8 e 72 caracteres.' });
+  const found = await pool.query('SELECT senha_hash FROM usuarios WHERE id=$1', [req.session.user.id]);
+  if (!found.rowCount || !(await bcrypt.compare(atual, found.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha atual está incorreta.' });
+  const hash = await bcrypt.hash(nova,12);
+  await pool.query('UPDATE usuarios SET senha_hash=$1 WHERE id=$2', [hash, req.session.user.id]);
+  await pool.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1 AND sid<>$2", [String(req.session.user.id), req.sessionID]);
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1 AND session_id<>$2', [req.session.user.id, req.sessionID]);
+  await recordSecurityEvent(req.session.user.id, 'senha_alterada');
+  res.json({ sucesso:true, mensagem:'Senha alterada. Os outros dispositivos foram desconectados.' });
+}));
+app.post('/api/seguranca/2fa/iniciar', auth, limitLogin, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
+  const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
+  const account = await pool.query('SELECT email,senha_hash,autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
+  if (!account.rowCount || !(await bcrypt.compare(senha, account.rows[0].senha_hash))) return res.status(401).json({ erro:'Confirme sua senha para configurar a autenticação em duas etapas.' });
+  if (account.rows[0].autenticacao_2fa_ativa) return res.status(409).json({ erro:'A autenticação em duas etapas já está ativa.' });
+  const secret = createTotpSecret();
+  await pool.query('UPDATE usuarios SET autenticacao_2fa_segredo=$1 WHERE id=$2', [encryptSecuritySecret(secret), req.session.user.id]);
+  const label = encodeURIComponent('ConectaTrabalho:' + account.rows[0].email);
+  const uri = 'otpauth://totp/' + label + '?secret=' + secret + '&issuer=ConectaTrabalho&algorithm=SHA1&digits=6&period=30';
+  res.json({ segredo:secret, uri });
+}));
+app.post('/api/seguranca/2fa/ativar', auth, limitLogin, asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT autenticacao_2fa_segredo,autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
+  if (!result.rowCount || !result.rows[0].autenticacao_2fa_segredo) return res.status(400).json({ erro:'Inicie a configuração antes de confirmar.' });
+  if (result.rows[0].autenticacao_2fa_ativa) return res.status(409).json({ erro:'A autenticação em duas etapas já está ativa.' });
+  const secret = decryptSecuritySecret(result.rows[0].autenticacao_2fa_segredo);
+  if (!verifyTotpCode(secret, req.body.codigo)) return res.status(400).json({ erro:'Código inválido. Confira o aplicativo autenticador e tente novamente.' });
+  await pool.query('UPDATE usuarios SET autenticacao_2fa_ativa=TRUE WHERE id=$1', [req.session.user.id]);
+  await recordSecurityEvent(req.session.user.id, '2fa_ativada');
+  res.json({ sucesso:true, ativa:true });
+}));
+app.delete('/api/seguranca/2fa', auth, limitLogin, asyncRoute(async (req,res) => {
+  const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
+  const result = await pool.query('SELECT senha_hash,autenticacao_2fa_segredo,autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
+  if (!result.rowCount || !(await bcrypt.compare(senha,result.rows[0].senha_hash))) return res.status(401).json({ erro:'Senha incorreta.' });
+  if (!result.rows[0].autenticacao_2fa_ativa || !result.rows[0].autenticacao_2fa_segredo) return res.status(400).json({ erro:'A autenticação em duas etapas não está ativa.' });
+  if (!verifyTotpCode(decryptSecuritySecret(result.rows[0].autenticacao_2fa_segredo),req.body.codigo)) return res.status(401).json({ erro:'Código de autenticação incorreto.' });
+  await pool.query('UPDATE usuarios SET autenticacao_2fa_ativa=FALSE,autenticacao_2fa_segredo=NULL WHERE id=$1', [req.session.user.id]);
+  await recordSecurityEvent(req.session.user.id, '2fa_desativada');
+  res.json({ sucesso:true, ativa:false });
+}));
+app.get('/api/seguranca/sessoes', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
+  const result = await pool.query(
+    `SELECT d.session_id,d.user_agent,d.ip_address,d.criado_em,d.ultimo_acesso_em,
+       (d.session_id=$2) AS atual
+     FROM sessoes_dispositivos d
+     JOIN sessoes s ON s.sid=d.session_id
+     WHERE d.usuario_id=$1 AND s.expire>NOW() AND s.sess->'user'->>'id'=$1::text
+     ORDER BY d.ultimo_acesso_em DESC LIMIT 30`,
+    [req.session.user.id, req.sessionID]
+  );
+  res.json({ sessoes:result.rows.map(row => ({ id:row.session_id, dispositivo:securityDeviceName(row.user_agent), navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual })) });
+}));
+app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
+  if (req.params.id === req.sessionID) return res.status(400).json({ erro:'Use Sair para encerrar o dispositivo atual.' });
+  const removed = await pool.query(
+    "DELETE FROM sessoes WHERE sid=$1 AND sess->'user'->>'id'=$2 RETURNING sid",
+    [req.params.id,String(req.session.user.id)]
+  );
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE session_id=$1 AND usuario_id=$2', [req.params.id,req.session.user.id]);
+  if (!removed.rowCount) return res.status(404).json({ erro:'Sessão não encontrada ou já encerrada.' });
+  await recordSecurityEvent(req.session.user.id,'sessao_encerrada');
+  res.json({ sucesso:true });
+}));
+app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,res) => {
+  const removed = await pool.query(
+    "DELETE FROM sessoes WHERE sess->'user'->>'id'=$1 AND sid<>$2 RETURNING sid",
+    [String(req.session.user.id),req.sessionID]
+  );
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1 AND session_id<>$2', [req.session.user.id,req.sessionID]);
+  await recordSecurityEvent(req.session.user.id,'outras_sessoes_encerradas',{ total:removed.rowCount });
+  res.json({ sucesso:true, total:removed.rowCount });
+}));
+app.get('/api/seguranca/historico', auth, asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT tipo,detalhes,criado_em FROM eventos_seguranca WHERE usuario_id=$1 ORDER BY criado_em DESC LIMIT 50', [req.session.user.id]);
+  const labels = { login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada',2fa_ativada:'Autenticação em duas etapas ativada',2fa_desativada:'Autenticação em duas etapas desativada',2fa_codigo_invalido:'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
+  res.json({ eventos:result.rows.map(row=>({ titulo:labels[row.tipo]||'Atividade de segurança',data:row.criado_em,detalhes:row.detalhes||{} })) });
 }));
 
 app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) => {
@@ -907,6 +1143,8 @@ app.post('/api/conta/excluir', auth, limitLogin, asyncRoute(async (req, res) => 
 }));
 
 app.post('/api/logout', (req, res) => {
+  if (req.session.user) recordSecurityEvent(req.session.user.id, 'logout_realizado');
+  if (req.sessionID) pool.query('DELETE FROM sessoes_dispositivos WHERE session_id=$1', [req.sessionID]).catch(() => {});
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'Não foi possível sair da conta.' });
     res.clearCookie('conecta.sid');
