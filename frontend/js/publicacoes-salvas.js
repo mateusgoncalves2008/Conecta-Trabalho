@@ -100,7 +100,10 @@
         card.classList.add('is-removing');
         window.setTimeout(() => {
           card.remove();
-          if (!list.querySelector('.saved-post-card')) showEmpty();
+          if (!list.querySelector('.saved-post-card')) {
+            if (cursor !== null) load(false);
+            else showEmpty();
+          }
         },180);
       }
       Conecta.toast('Publicação removida dos salvos.');
