@@ -373,3 +373,135 @@ html[data-theme="dark"] .security-form label,html[data-theme="dark"] .security-s
 html[data-theme="dark"] .security-form input{background:#172538;border-color:#52647a;color:#e7edf5}
 html[data-theme="dark"] .security-secret{background:#243348;color:#e7edf5}
 @media(max-width:650px){.security-form{padding:18px}.security-list{padding:4px 18px 12px}.security-card-actions{padding:0 18px 18px}.security-refresh-history{margin-left:18px}.security-list-item{align-items:flex-start;flex-direction:column}}
+
+
+/* Refinamento visual da área de acesso e segurança */
+.settings-panel[data-settings-panel="security"] .settings-card{
+  overflow:hidden;
+  margin-bottom:20px;
+  border-color:#e2e6eb;
+  box-shadow:0 5px 18px rgba(27,42,58,.045);
+}
+.settings-panel[data-settings-panel="security"] .settings-card-heading{
+  padding:25px 26px 17px;
+}
+.settings-panel[data-settings-panel="security"] .settings-card-heading h3{
+  margin:0 0 9px;
+  color:#35465a;
+  font-size:17px;
+  line-height:1.4;
+  letter-spacing:-.15px;
+}
+.settings-panel[data-settings-panel="security"] .settings-card-heading p{
+  max-width:720px;
+  margin:0;
+  color:#788493;
+  font-size:13px;
+  line-height:1.7;
+}
+.security-form{
+  gap:12px;
+  padding-top:12px;
+}
+.security-form label{
+  margin-top:5px;
+  color:#536174;
+  font-size:13px;
+  line-height:1.5;
+}
+.security-form input{
+  margin-bottom:7px;
+  border-color:#dce2e8;
+  background:#fff;
+  color:#35465a;
+}
+.security-form input::placeholder{color:#9aa4b1}
+.security-state{
+  margin:0 0 9px;
+  color:#647286;
+  font-size:14px;
+  line-height:1.65;
+}
+.security-form > p:not(.security-state):not(.settings-status){
+  margin:3px 0 8px;
+  color:#778393;
+  font-size:13px;
+  line-height:1.75;
+}
+.security-form .settings-status,
+.settings-panel[data-settings-panel="security"] > .settings-card > .settings-status{
+  margin:5px 0 0;
+  padding:0;
+  color:#778393;
+  font-size:13px;
+  line-height:1.6;
+}
+.security-form .settings-status.is-error,
+.settings-panel[data-settings-panel="security"] .settings-status.is-error{
+  color:#c93636;
+  font-weight:600;
+}
+.security-form .settings-status.is-success,
+.settings-panel[data-settings-panel="security"] .settings-status.is-success{
+  color:#218653;
+  font-weight:600;
+}
+.security-form .settings-status.is-info,
+.settings-panel[data-settings-panel="security"] .settings-status.is-info{
+  color:#68788b;
+}
+.security-list{
+  padding-top:8px;
+  padding-bottom:16px;
+}
+.security-list-item{
+  gap:18px;
+  padding:17px 0;
+}
+.security-list-item strong{
+  color:#46566a;
+  font-size:13px;
+  line-height:1.55;
+}
+.security-list-item small{
+  color:#8792a0;
+  font-size:12px;
+  line-height:1.55;
+}
+.security-card-actions{
+  gap:10px;
+  padding-top:3px;
+}
+.security-card-actions .button,
+.security-form .button,
+.security-refresh-history{
+  min-height:42px;
+  padding:10px 17px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:650;
+}
+html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .settings-card{
+  border-color:#354255;
+  box-shadow:0 5px 18px rgba(0,0,0,.12);
+}
+html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .settings-card-heading h3,
+html[data-theme="dark"] .security-list-item strong,
+html[data-theme="dark"] .security-form label{
+  color:#d8e1ec;
+}
+html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .settings-card-heading p,
+html[data-theme="dark"] .security-list-item small,
+html[data-theme="dark"] .security-state,
+html[data-theme="dark"] .security-form > p:not(.security-state):not(.settings-status){
+  color:#aab7c7;
+}
+html[data-theme="dark"] .security-form .settings-status.is-error,
+html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .settings-status.is-error{color:#ff8585}
+html[data-theme="dark"] .security-form .settings-status.is-success,
+html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .settings-status.is-success{color:#70d6a0}
+@media(max-width:650px){
+  .settings-panel[data-settings-panel="security"] .settings-card-heading{padding:21px 18px 14px}
+  .security-form{gap:10px}
+  .security-form .button{width:100%;justify-self:stretch}
+}
