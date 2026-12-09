@@ -442,7 +442,7 @@
         result.sessoes.forEach(item => {
           const row = document.createElement('div'); row.className = 'security-list-item';
           const copy = document.createElement('div'); copy.className = 'security-list-copy';
-          const title = document.createElement('strong'); title.textContent = item.dispositivo + (item.atual ? ' · Este dispositivo' : '');
+          const title = document.createElement('strong'); title.textContent = item.dispositivo;
           const detail = document.createElement('small'); detail.textContent = 'Último acesso: ' + new Date(item.ultimoAcessoEm).toLocaleString('pt-BR');
           copy.append(title,detail); row.append(copy);
           if (!item.atual) {
