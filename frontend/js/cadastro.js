@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function lookupCompanyCnpj() {
     const cnpj = normalizeCnpj(cnpjInput.value);
     if (cnpj.length !== 14) {
-      cnpjFeedback.textContent = 'Informe um CNPJ válido para continuar.';
+      cnpjFeedback.textContent = '';
       return false;
     }
     if (cnpjValidated) return true;
