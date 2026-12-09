@@ -1316,7 +1316,8 @@ app.get('/api/imagens/empresa/:empresaId/:fotoId', asyncRoute(async (req, res) =
   const value = result.rows[0].imagem;
   if (typeof value !== 'string' || !value.startsWith('s3:') || !s3) return res.status(404).end();
   const object = await s3.send(new GetObjectCommand({ Bucket: storageBucket, Key: value.slice(3) }));
-  res.type('image/jpeg').set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  res.type(imageContentTypeFromKey(value.slice(3)))
+    .set('Cache-Control', 'public, max-age=31536000, immutable');
   if (object.Body && typeof object.Body.pipe === 'function') return object.Body.pipe(res);
   if (object.Body && typeof object.Body.transformToByteArray === 'function') return res.send(Buffer.from(await object.Body.transformToByteArray()));
   return res.status(502).end();
@@ -1815,14 +1816,16 @@ app.get('/api/empresas/:id', asyncRoute(async (req, res) => {
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Empresa não encontrada.' });
   const profile = result.rows[0];
-  const jobs = await pool.query(
-    `SELECT id,titulo,descricao,requisitos,cidade,modalidade,tipo_contrato,salario,criado_em
-     FROM vagas WHERE empresa_id=$1 AND status='aberta' ORDER BY criado_em DESC`,
-    [companyId]
-  );
+  const [jobs, gallery] = await Promise.all([
+    pool.query(
+      `SELECT id,titulo,descricao,requisitos,cidade,modalidade,tipo_contrato,salario,criado_em
+       FROM vagas WHERE empresa_id=$1 AND status='aberta' ORDER BY criado_em DESC`,
+      [companyId]
+    ),
+    pool.query('SELECT id,criada_em FROM fotos_empresa WHERE empresa_id=$1 ORDER BY criada_em DESC LIMIT 4', [profile.id])
+  ]);
   profile.foto_perfil = imageReference(profile.id, 'foto_perfil', profile.foto_perfil);
   profile.banner_perfil = imageReference(profile.id, 'banner_perfil', profile.banner_perfil);
-  const gallery = await pool.query('SELECT id,criada_em FROM fotos_empresa WHERE empresa_id=$1 ORDER BY criada_em DESC LIMIT 4', [profile.id]);
   profile.fotos = gallery.rows.map(photo => ({ id: photo.id, criada_em: photo.criada_em, url: '/api/imagens/empresa/' + profile.id + '/' + photo.id }));
   res.json({ empresa: profile, vagas: jobs.rows });
 }));
