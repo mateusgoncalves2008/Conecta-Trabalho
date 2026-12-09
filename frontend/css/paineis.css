@@ -432,6 +432,7 @@ html[data-theme=dark] .accessibility-launcher:focus-visible svg{
 .candidate-identity-copy>span:last-child{color:var(--muted);font-size:13px}
 .candidate-edit-button{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;margin-bottom:8px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 .candidate-edit-button svg{width:17px;height:17px;flex:0 0 17px}
+.candidate-edit-button i{font-size:16px;line-height:1}
 .candidate-contact-line{display:flex;flex-wrap:wrap;gap:12px 24px;padding:18px 28px 22px 164px;color:var(--muted);font-size:13px}
 .candidate-profile-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
 .candidate-profile-main-column,.candidate-profile-side{display:grid;gap:18px;min-width:0}
