@@ -433,6 +433,25 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     return res.status(502).end();
   }));
 
+  router.get('/salvas', member, asyncRoute(async (req, res) => {
+    await schemaReady;
+    const limit = Math.min(Math.max(Number(req.query.limit) || 15, 1), 30);
+    const cursor = Math.max(0, Number(req.query.cursor) || 0);
+    const category = ['posts','videos'].includes(req.query.categoria) ? req.query.categoria : 'tudo';
+    const result = await pool.query("SELECT p.id,p.descricao,p.criada_em,sv.salva_em,u.id AS autor_id,COALESCE(NULLIF(u.nome_empresa,''),NULLIF(u.nome_fantasia,''),u.nome) AS nome_exibicao,u.tipo,u.titulo_profissional,u.foto_perfil,u.visibilidade_foto FROM publicacoes_salvas sv JOIN publicacoes p ON p.id=sv.publicacao_id JOIN usuarios u ON u.id=p.autor_id WHERE sv.usuario_id=$1 AND ($2='tudo' OR ($2='videos' AND EXISTS(SELECT 1 FROM publicacao_midias m WHERE m.publicacao_id=p.id AND m.tipo='video')) OR ($2='posts' AND NOT EXISTS(SELECT 1 FROM publicacao_midias m WHERE m.publicacao_id=p.id AND m.tipo='video'))) ORDER BY sv.salva_em DESC LIMIT $3 OFFSET $4", [req.session.user.id,category,limit+1,cursor]);
+    const rows = result.rows.slice(0,limit);
+    const ids = rows.map(row => row.id);
+    const media = ids.length ? await pool.query('SELECT id,publicacao_id,tipo,mime_type,legendas_status FROM publicacao_midias WHERE publicacao_id=ANY($1::bigint[]) ORDER BY ordem,id',[ids]) : {rows:[]};
+    const output = [];
+    for (const row of rows) {
+      const items = [];
+      for (const item of media.rows) if (String(item.publicacao_id)===String(row.id)) items.push({id:item.id,tipo:item.tipo,mimeType:item.mime_type,legendasStatus:item.legendas_status,url:mediaUrl(item.id)});
+      const visible = String(req.session.user.id)===String(row.autor_id) || row.visibilidade_foto==='todos' || row.visibilidade_foto==='usuarios';
+      output.push({id:row.id,descricao:row.descricao,criadaEm:row.criada_em,salvaEm:row.salva_em,autor:{id:row.autor_id,nome:row.nome_exibicao,tipo:row.tipo,tituloProfissional:row.titulo_profissional,foto:visible?imageReference(row.autor_id,'foto_perfil',row.foto_perfil):null},midias:items,minhaSalva:true,minha:String(req.session.user.id)===String(row.autor_id),reacoes:[],minhaCurtida:false,totalComentarios:0});
+    }
+    res.set('Cache-Control','private, no-store');
+    res.json({publicacoes:output,proximoCursor:result.rows.length>limit?cursor+limit:null});
+  }));
   router.get('/', member, asyncRoute(async (req, res) => {
     await schemaReady;
     scheduleStagingCleanup();
