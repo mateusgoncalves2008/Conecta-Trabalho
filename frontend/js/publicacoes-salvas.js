@@ -18,7 +18,7 @@
     if (!media || !media.length) return '';
     const slides = media.map((item,index) => {
       const url = esc(item.url);
-      if (item.tipo === 'video') return '<div class="publication-media-slide" data-media-slide="' + index + '"><video controls playsinline preload="metadata" src="' + url + '" aria-label="Vídeo publicado"></video></div>';
+      if (item.tipo === 'video') return '<div class="publication-media-slide" data-media-slide="' + index + '"><div class="publication-video-player"><video controls playsinline preload="metadata" src="' + url + '" aria-label="Vídeo publicado"></video></div></div>';
       return '<div class="publication-media-slide" data-media-slide="' + index + '"><img loading="lazy" src="' + url + '" alt="Foto ' + (index + 1) + ' da publicação"></div>';
     }).join('');
     const controls = media.length > 1
