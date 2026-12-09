@@ -910,7 +910,7 @@ app.post('/api/cadastro', limitLogin, asyncRoute(async (req, res) => {
 
 
 app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
-  await securitySchemaReady;
+  await securitySchemaReady.catch(error => console.warn('Autenticação adicional indisponível:', error.message));
   const email = clean(req.body.email, 160).toLowerCase();
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
   if (!validEmail(email) || !senha) return res.status(400).json({ erro: 'Informe e-mail e senha.' });
@@ -987,6 +987,7 @@ app.get('/api/seguranca/resumo', auth, asyncRoute(async (req,res) => {
   res.json({ autenticacaoDuasEtapas: result.rows[0]?.autenticacao_2fa_ativa === true });
 }));
 app.post('/api/seguranca/senha', auth, limitLogin, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   const atual = typeof req.body.senhaAtual === 'string' ? req.body.senhaAtual : '';
   const nova = typeof req.body.novaSenha === 'string' ? req.body.novaSenha : '';
   if (!atual || nova.length < 8 || nova.length > 72) return res.status(400).json({ erro: 'A nova senha deve ter entre 8 e 72 caracteres.' });
@@ -1012,6 +1013,7 @@ app.post('/api/seguranca/2fa/iniciar', auth, limitLogin, asyncRoute(async (req,r
   res.json({ segredo:secret, uri });
 }));
 app.post('/api/seguranca/2fa/ativar', auth, limitLogin, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   const result = await pool.query('SELECT autenticacao_2fa_segredo,autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
   if (!result.rowCount || !result.rows[0].autenticacao_2fa_segredo) return res.status(400).json({ erro:'Inicie a configuração antes de confirmar.' });
   if (result.rows[0].autenticacao_2fa_ativa) return res.status(409).json({ erro:'A autenticação em duas etapas já está ativa.' });
@@ -1022,6 +1024,7 @@ app.post('/api/seguranca/2fa/ativar', auth, limitLogin, asyncRoute(async (req,re
   res.json({ sucesso:true, ativa:true });
 }));
 app.delete('/api/seguranca/2fa', auth, limitLogin, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   const senha = typeof req.body.senha === 'string' ? req.body.senha : '';
   const result = await pool.query('SELECT senha_hash,autenticacao_2fa_segredo,autenticacao_2fa_ativa FROM usuarios WHERE id=$1', [req.session.user.id]);
   if (!result.rowCount || !(await bcrypt.compare(senha,result.rows[0].senha_hash))) return res.status(401).json({ erro:'Senha incorreta.' });
@@ -1045,6 +1048,7 @@ app.get('/api/seguranca/sessoes', auth, asyncRoute(async (req,res) => {
   res.json({ sessoes:result.rows.map(row => ({ id:row.session_id, dispositivo:securityDeviceName(row.user_agent), navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual })) });
 }));
 app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   if (req.params.id === req.sessionID) return res.status(400).json({ erro:'Use Sair para encerrar o dispositivo atual.' });
   const removed = await pool.query(
     "DELETE FROM sessoes WHERE sid=$1 AND sess->'user'->>'id'=$2 RETURNING sid",
@@ -1056,6 +1060,7 @@ app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
   res.json({ sucesso:true });
 }));
 app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   const removed = await pool.query(
     "DELETE FROM sessoes WHERE sess->'user'->>'id'=$1 AND sid<>$2 RETURNING sid",
     [String(req.session.user.id),req.sessionID]
@@ -1065,6 +1070,7 @@ app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,r
   res.json({ sucesso:true, total:removed.rowCount });
 }));
 app.get('/api/seguranca/historico', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
   const result = await pool.query('SELECT tipo,detalhes,criado_em FROM eventos_seguranca WHERE usuario_id=$1 ORDER BY criado_em DESC LIMIT 50', [req.session.user.id]);
   const labels = { novo_dispositivo:'Novo dispositivo acessou sua conta', login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
   res.json({ eventos:result.rows.map(row=>({ titulo:labels[row.tipo]||'Atividade de segurança',data:row.criado_em,detalhes:row.detalhes||{} })) });
@@ -1079,7 +1085,7 @@ app.post('/api/conta/hibernar', auth, limitLogin, asyncRoute(async (req, res) =>
   if (!(await bcrypt.compare(senha, result.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha informada está incorreta.' });
   await pool.query('UPDATE usuarios SET conta_hibernada_em=NOW() WHERE id=$1', [req.session.user.id]);
   await pool.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1", [String(req.session.user.id)]);
-  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1', [req.session.user.id]);
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1', [req.session.user.id]).catch(() => {});
   req.session.destroy(error => {
     if (error) return res.status(500).json({ erro: 'A conta foi hibernada, mas não foi possível encerrar a sessão. Saia da conta.' });
     res.clearCookie('conecta.sid');
