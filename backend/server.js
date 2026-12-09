@@ -428,10 +428,10 @@ const registerLoginDevice = async (req, userId) => {
      FROM sessoes_dispositivos WHERE usuario_id=$1`,
     [userId, agent]
   );
-  if (known.rows[0].total > 0 && known.rows[0].same_device === 0) {
-    await recordSecurityEvent(userId, 'novo_dispositivo', { dispositivo: securityDeviceName(agent) });
-  }
+  const novoDispositivo = known.rows[0].total > 0 && known.rows[0].same_device === 0;
+  if (novoDispositivo) await recordSecurityEvent(userId, 'novo_dispositivo', { dispositivo: securityDeviceName(agent) });
   await recordSecuritySession(req, userId);
+  return novoDispositivo;
 };
 const securityDeviceName = agent => {
   const value = String(agent || '');
@@ -927,9 +927,9 @@ app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
     req.session.user = publicUser(user);
     req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
-      await registerLoginDevice(req, user.id);
+      const alertaSeguranca = await registerLoginDevice(req, user.id);
       await recordSecurityEvent(user.id, 'login_realizado', { dispositivo: securityDeviceName(req.get('user-agent')) });
-      res.json({ sucesso: true, usuario: req.session.user, contaReativada });
+      res.json({ sucesso: true, usuario: req.session.user, contaReativada, alertaSeguranca });
     });
   });
 }));
@@ -959,9 +959,9 @@ app.post('/api/login/2fa', limitLogin, asyncRoute(async (req, res) => {
     req.session.user = publicUser(user);
     req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
-      await registerLoginDevice(req, user.id);
+      const alertaSeguranca = await registerLoginDevice(req, user.id);
       await recordSecurityEvent(user.id, 'login_2fa_realizado');
-      res.json({ sucesso: true, usuario: req.session.user, contaReativada });
+      res.json({ sucesso: true, usuario: req.session.user, contaReativada, alertaSeguranca });
     });
   });
 }));
