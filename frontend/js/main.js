@@ -264,7 +264,7 @@
     // Tema claro/escuro compartilhado entre todas as páginas
     const authThemeSlot = document.querySelector('.auth-topbar .auth-theme-slot');
     const isMobileAuth = Boolean(authThemeSlot && window.matchMedia('(max-width: 760px)').matches);
-    const themeButtonHost = isMobileAuth ? authThemeSlot : document.querySelector('.header-actions, .dashboard-user, .auth-intro');
+    const themeButtonHost = document.body.classList.contains('auth-page') ? null : (isMobileAuth ? authThemeSlot : document.querySelector('.header-actions, .dashboard-user, .auth-intro'));
     const savedTheme = localStorage.getItem('conecta-theme') || 'light';
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const resolveTheme = preference => preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
@@ -313,7 +313,7 @@
     let accessibilitySettings = { ...accessibilityDefaults };
     try { accessibilitySettings = { ...accessibilityDefaults, ...JSON.parse(localStorage.getItem('conecta-accessibility') || '{}') }; } catch {}
     // Disponibiliza a central de acessibilidade em todas as páginas do site.
-    if (!document.getElementById('accessibility-open')) {
+    if (!document.body.classList.contains('auth-page') && !document.getElementById('accessibility-open')) {
       const launcher = document.createElement('button');
       launcher.className = 'accessibility-launcher';
       launcher.type = 'button';
@@ -325,7 +325,7 @@
       document.body.appendChild(launcher);
     }
 
-    if (!document.getElementById('accessibility-modal')) {
+    if (!document.body.classList.contains('auth-page') && !document.getElementById('accessibility-modal')) {
       const modal = document.createElement('div');
       modal.className = 'accessibility-backdrop';
       modal.id = 'accessibility-modal';
