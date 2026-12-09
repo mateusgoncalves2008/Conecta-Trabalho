@@ -1065,10 +1065,12 @@ app.get('/api/seguranca/sessoes', auth, asyncRoute(async (req,res) => {
   await securitySchemaReady;
   const result = await pool.query(
     `SELECT d.session_id,d.user_agent,d.ip_address,d.criado_em,d.ultimo_acesso_em,
-       (d.session_id=$2) AS atual
+       (d.session_id=$2) AS atual,
+       (s.sid IS NOT NULL) AS ativo
      FROM sessoes_dispositivos d
-     JOIN sessoes s ON s.sid=d.session_id
-     WHERE d.usuario_id=$1 AND s.expire>NOW() AND s.sess->'user'->>'id'=$1::text
+     LEFT JOIN sessoes s ON s.sid=d.session_id AND s.expire>NOW()
+       AND s.sess->'user'->>'id'=$1::text
+     WHERE d.usuario_id=$1
      ORDER BY d.ultimo_acesso_em DESC LIMIT 30`,
     [req.session.user.id, req.sessionID]
   );
@@ -1083,7 +1085,7 @@ app.get('/api/seguranca/sessoes', auth, asyncRoute(async (req,res) => {
     else if (/^moto/i.test(dispositivo)) { marca = 'Motorola'; modelo = dispositivo.replace(/\\s*·\\s*Celular$/i, ''); tipo = 'Celular'; }
     else if (/^Notebook$/i.test(dispositivo)) { marca = 'Não identificada'; modelo = 'Notebook'; tipo = 'Notebook'; }
     else if (/^Celular Android$/i.test(dispositivo)) { marca = 'Não identificada'; modelo = 'Android'; tipo = 'Celular'; }
-    return { id:row.session_id, dispositivo, marca, modelo, tipo, navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual };
+    return { id:row.session_id, dispositivo, marca, modelo, tipo, navegador:clean(row.user_agent,180), ip:row.ip_address, criadaEm:row.criado_em, ultimoAcessoEm:row.ultimo_acesso_em, atual:row.atual, ativo:row.ativo };
   }) });
 }));
 app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
@@ -1093,9 +1095,24 @@ app.delete('/api/seguranca/sessoes/:id', auth, asyncRoute(async (req,res) => {
     "DELETE FROM sessoes WHERE sid=$1 AND sess->'user'->>'id'=$2 RETURNING sid",
     [req.params.id,String(req.session.user.id)]
   );
-  await pool.query('DELETE FROM sessoes_dispositivos WHERE session_id=$1 AND usuario_id=$2', [req.params.id,req.session.user.id]);
   if (!removed.rowCount) return res.status(404).json({ erro:'Sessão não encontrada ou já encerrada.' });
   await recordSecurityEvent(req.session.user.id,'sessao_encerrada');
+  res.json({ sucesso:true });
+}));
+app.delete('/api/seguranca/dispositivos/:id', auth, asyncRoute(async (req,res) => {
+  await securitySchemaReady;
+  if (req.params.id === req.sessionID) return res.status(400).json({ erro:'Não é possível excluir o dispositivo desta sessão.' });
+  const active = await pool.query(
+    "SELECT 1 FROM sessoes WHERE sid=$1 AND expire>NOW() AND sess->'user'->>'id'=$2 LIMIT 1",
+    [req.params.id,String(req.session.user.id)]
+  );
+  if (active.rowCount) return res.status(409).json({ erro:'Desconecte o dispositivo antes de excluí-lo.' });
+  const removed = await pool.query(
+    'DELETE FROM sessoes_dispositivos WHERE session_id=$1 AND usuario_id=$2 RETURNING session_id',
+    [req.params.id,req.session.user.id]
+  );
+  if (!removed.rowCount) return res.status(404).json({ erro:'Registro do dispositivo não encontrado.' });
+  await recordSecurityEvent(req.session.user.id,'dispositivo_removido');
   res.json({ sucesso:true });
 }));
 app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,res) => {
@@ -1104,14 +1121,13 @@ app.post('/api/seguranca/sessoes/encerrar-outras', auth, asyncRoute(async (req,r
     "DELETE FROM sessoes WHERE sess->'user'->>'id'=$1 AND sid<>$2 RETURNING sid",
     [String(req.session.user.id),req.sessionID]
   );
-  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1 AND session_id<>$2', [req.session.user.id,req.sessionID]);
   await recordSecurityEvent(req.session.user.id,'outras_sessoes_encerradas',{ total:removed.rowCount });
   res.json({ sucesso:true, total:removed.rowCount });
 }));
 app.get('/api/seguranca/historico', auth, asyncRoute(async (req,res) => {
   await securitySchemaReady;
   const result = await pool.query('SELECT tipo,detalhes,criado_em FROM eventos_seguranca WHERE usuario_id=$1 ORDER BY criado_em DESC LIMIT 50', [req.session.user.id]);
-  const labels = { novo_dispositivo:'Novo dispositivo acessou sua conta', login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',outras_sessoes_encerradas:'Outras sessões encerradas' };
+  const labels = { novo_dispositivo:'Novo dispositivo acessou sua conta', login_realizado:'Login realizado',login_2fa_realizado:'Login com autenticação em duas etapas',login_falhou:'Tentativa de login inválida',senha_alterada:'Senha alterada','2fa_ativada':'Autenticação em duas etapas ativada','2fa_desativada':'Autenticação em duas etapas desativada','2fa_codigo_invalido':'Código de autenticação inválido',sessao_encerrada:'Sessão encerrada',dispositivo_removido:'Dispositivo removido da lista',outras_sessoes_encerradas:'Outras sessões encerradas' };
   res.json({ eventos:result.rows.map(row=>({ titulo:labels[row.tipo]||'Atividade de segurança',data:row.criado_em,detalhes:row.detalhes||{} })) });
 }));
 
