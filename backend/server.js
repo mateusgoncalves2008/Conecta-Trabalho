@@ -64,6 +64,11 @@ const limitCnpj = rateLimit({
   standardHeaders: 'draft-7', legacyHeaders: false,
   message: { erro: 'Muitas consultas de CNPJ. Aguarde alguns minutos.' }
 });
+const limitLocationLookup = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 30,
+  standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { erro: 'Muitas consultas de localização. Aguarde alguns minutos.' }
+});
 const limitCompanySignup = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 5,
   standardHeaders: 'draft-7', legacyHeaders: false,
@@ -564,6 +569,46 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
     idioma: result.rows[0].idioma_interface || 'pt-BR',
     exibirFotosPerfil: result.rows[0].exibir_fotos_perfil !== false
   }});
+}));
+
+app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (req, res) => {
+  const latitude = Number(req.query.latitude);
+  const longitude = Number(req.query.longitude);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    return res.status(400).json({ erro: 'Coordenadas de localização inválidas.' });
+  }
+  let response;
+  try {
+    const params = new URLSearchParams({
+      latitude: String(latitude),
+      longitude: String(longitude),
+      localityLanguage: 'pt'
+    });
+    response = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?' + params.toString(), {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch (error) {
+    console.error('Falha ao consultar serviço de localização:', error.message);
+    return res.status(502).json({ erro: 'O serviço de localização está temporariamente indisponível. Tente novamente.' });
+  }
+  if (!response.ok) {
+    return res.status(502).json({ erro: 'Não foi possível consultar sua cidade agora. Tente novamente.' });
+  }
+  let place;
+  try {
+    place = await response.json();
+  } catch {
+    return res.status(502).json({ erro: 'O serviço de localização retornou uma resposta inválida.' });
+  }
+  const city = clean(place.city || place.locality ||
+    place.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name, 100);
+  const state = clean(place.principalSubdivision, 100);
+  const uf = clean(String(place.principalSubdivisionCode || '').split('-').pop(), 2);
+  if (!city) return res.status(404).json({ erro: 'Não foi possível identificar uma cidade para esta localização.' });
+  res.set('Cache-Control', 'no-store');
+  res.json({ cidade: city, estado: state, uf: /^[A-Z]{2}$/.test(uf) ? uf : '' });
 }));
 
 app.put('/api/localizacao', auth, asyncRoute(async (req, res) => {
