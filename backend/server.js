@@ -425,7 +425,8 @@ const registerLoginDevice = async (req, userId) => {
   const known = await pool.query(
     `SELECT COUNT(*)::int AS total,
        COUNT(*) FILTER (WHERE user_agent=$2)::int AS same_device
-     FROM sessoes_dispositivos WHERE usuario_id=$1`,
+     FROM sessoes_dispositivos d JOIN sessoes s ON s.sid=d.session_id
+     WHERE d.usuario_id=$1 AND s.expire>NOW()`,
     [userId, agent]
   );
   const novoDispositivo = known.rows[0].total > 0 && known.rows[0].same_device === 0;
