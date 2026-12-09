@@ -367,7 +367,7 @@
         twoFactorDisable.hidden = !state.autenticacaoDuasEtapas;
         if (state.autenticacaoDuasEtapas) twoFactorSetup.hidden = true;
       };
-      await loadTwoFactor().catch(error => { twoFactorState.textContent = error.message || 'Não foi possível carregar a configuração.'; });
+      await loadTwoFactor().catch(error => { setSecurityMessage(twoFactorState, error.message || 'Não foi possível carregar a configuração.', 'error'); });
       document.getElementById('security-2fa-begin')?.addEventListener('click', async () => {
         const password = document.getElementById('security-2fa-password');
         const button = document.getElementById('security-2fa-begin');
