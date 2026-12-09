@@ -440,11 +440,20 @@
         const result = await Conecta.api('/api/seguranca/sessoes');
         if (!result.sessoes.length) { sessionsList.textContent = 'Nenhum dispositivo registrado ainda. Entre novamente para registrar esta sessão.'; return; }
         result.sessoes.forEach(item => {
-          const row = document.createElement('div'); row.className = 'security-list-item';
+          const row = document.createElement('div'); row.className = 'security-list-item security-device-item';
+          const icon = document.createElement('span'); icon.className = 'security-device-icon';
+          const deviceType = String(item.tipo || '').toLowerCase();
+          const deviceName = String(item.dispositivo || item.modelo || '').toLowerCase();
+          const iconClass = deviceType.includes('tablet') || deviceName.includes('ipad') || deviceName.includes('tab')
+            ? 'fa-tablet-screen-button'
+            : deviceType.includes('celular') || deviceName.includes('iphone') || deviceName.includes('android') || deviceName.includes('moto') || deviceName.includes('samsung')
+              ? 'fa-mobile-screen-button'
+              : 'fa-laptop';
+          const iconGlyph = document.createElement('i'); iconGlyph.className = 'fa-solid ' + iconClass; iconGlyph.setAttribute('aria-hidden', 'true');
+          icon.append(iconGlyph);
           const copy = document.createElement('div'); copy.className = 'security-list-copy';
           const title = document.createElement('strong'); title.textContent = item.dispositivo || (item.modelo + ' · ' + item.tipo);
-          const detail = document.createElement('small'); detail.textContent = 'Último acesso: ' + new Date(item.ultimoAcessoEm).toLocaleString('pt-BR');
-          copy.append(title,detail); row.append(copy);
+          copy.append(title); row.append(icon,copy);
           if (!item.atual) {
             const end = document.createElement('button'); end.type = 'button'; end.className = 'button button-secondary'; end.textContent = 'Desconectar';
             end.addEventListener('click', async () => {
