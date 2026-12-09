@@ -436,8 +436,9 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
   router.get('/salvas', member, asyncRoute(async (req, res) => {
     await schemaReady;
     const limit = Math.min(Math.max(Number(req.query.limit) || 15, 1), 30);
-    const cursor = Math.max(0, Number(req.query.cursor) || 0);
+    const cursor = Number(req.query.cursor) || 0;
     const category = ['posts','videos'].includes(req.query.categoria) ? req.query.categoria : 'tudo';
+    if (!Number.isSafeInteger(cursor) || cursor < 0) return res.status(400).json({ erro: 'Página inválida.' });
     const result = await pool.query("SELECT p.id,p.descricao,p.criada_em,sv.salva_em,u.id AS autor_id,COALESCE(NULLIF(u.nome_empresa,''),NULLIF(u.nome_fantasia,''),u.nome) AS nome_exibicao,u.tipo,u.titulo_profissional,u.foto_perfil,u.visibilidade_foto FROM publicacoes_salvas sv JOIN publicacoes p ON p.id=sv.publicacao_id JOIN usuarios u ON u.id=p.autor_id WHERE sv.usuario_id=$1 AND ($2='tudo' OR ($2='videos' AND EXISTS(SELECT 1 FROM publicacao_midias m WHERE m.publicacao_id=p.id AND m.tipo='video')) OR ($2='posts' AND NOT EXISTS(SELECT 1 FROM publicacao_midias m WHERE m.publicacao_id=p.id AND m.tipo='video'))) ORDER BY sv.salva_em DESC LIMIT $3 OFFSET $4", [req.session.user.id,category,limit+1,cursor]);
     const rows = result.rows.slice(0,limit);
     const ids = rows.map(row => row.id);
