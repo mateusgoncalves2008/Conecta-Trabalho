@@ -600,3 +600,8 @@ html[data-theme="dark"] .security-device-icon{
 .security-device-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
 .security-device-actions .button{min-height:36px;padding:7px 12px;font-size:12px;white-space:nowrap}
 @media(max-width:520px){.security-device-actions{width:100%;margin-left:56px}.security-device-actions .button{flex:1}}
+
+
+/* Espaçamento mais compacto entre os cartões da área de segurança */
+.settings-panel[data-settings-panel="security"]{gap:10px}
+.settings-panel[data-settings-panel="security"] .settings-card-heading{padding-top:18px;padding-bottom:12px}
