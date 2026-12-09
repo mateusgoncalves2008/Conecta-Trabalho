@@ -33,7 +33,8 @@
           <div class="signup-progress" id="signup-progress" aria-label="Etapas do cadastro">
             <div class="signup-progress-track" aria-hidden="true"><span id="signup-progress-fill"></span></div>
             <div class="signup-progress-step is-active" id="signup-progress-step-1"><span class="signup-progress-dot">1</span><span>Dados básicos</span></div>
-            <div class="signup-progress-step" id="signup-progress-step-2"><span class="signup-progress-dot">2</span><span>Finalização</span></div>
+            <div class="signup-progress-step" id="signup-progress-step-2"><span class="signup-progress-dot">2</span><span>Contato</span></div>
+            <div class="signup-progress-step" id="signup-progress-step-3"><span class="signup-progress-dot">3</span><span>Segurança</span></div>
           </div>
           <div class="signup-stage signup-stage-first" id="signup-stage-1">
           <label class="field">
@@ -75,7 +76,7 @@
           <button class="button button-primary button-full signup-next-button" id="signup-next" type="button">Continuar</button>
           </div>
           <div class="signup-stage signup-stage-second is-hidden" id="signup-stage-2">
-          <button class="signup-stage-back" id="signup-stage-back" type="button">← Voltar para dados básicos</button>
+          <button class="signup-stage-back" id="signup-stage-back-2" type="button" aria-label="Voltar para dados básicos">← Voltar</button>
           <label class="field">
             <span id="phone-label">Telefone (opcional)</span>
             <input name="telefone" id="phone-input" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 (33) 99999-9999">
@@ -88,6 +89,17 @@
             <small class="field-hint" id="signup-location-feedback" aria-live="polite">Com sua autorização, podemos preencher a cidade automaticamente.</small>
           </label>
 
+          <section class="signup-consents" aria-labelledby="signup-consents-title">
+            <h3 id="signup-consents-title">Termos e preferências</h3>
+            <label class="signup-consent signup-consent-required"><input type="checkbox" name="termosAceitos" id="signup-terms" required><span>Li e aceito os <a href="termos-privacidade.html" target="_blank" rel="noopener noreferrer">Termos de Uso e a Política de Privacidade</a>. <strong>(Obrigatório)</strong></span></label>
+            <input type="hidden" name="termosVersao" value="2026-12-03">
+            <label class="signup-consent"><input type="checkbox" name="compartilharLocalizacao" id="signup-location-consent"><span><strong>Permitir uso da minha localização</strong><small>Usaremos sua localização quando você solicitar recursos como encontrar oportunidades próximas. O navegador também pedirá permissão para acessar a localização.</small></span></label>
+            <label class="signup-consent"><input type="checkbox" name="videosComAudio" id="signup-audio-consent"><span><strong>Tentar iniciar vídeos com áudio</strong><small>Os vídeos tentarão reproduzir com som quando o navegador permitir. Caso contrário, começarão sem áudio.</small></span></label>
+          </section>
+          <button class="button button-primary button-full signup-next-button" id="signup-next-2" type="button">Continuar</button>
+          </div>
+          <div class="signup-stage signup-stage-third is-hidden" id="signup-stage-3">
+          <button class="signup-stage-back" id="signup-stage-back-3" type="button" aria-label="Voltar para contato e preferências">← Voltar</button>
           <label class="field">
             Senha
             <input name="senha" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
@@ -97,14 +109,6 @@
             Confirmar senha
             <input name="confirmarSenha" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Digite a senha novamente">
           </label>
-
-          <section class="signup-consents" aria-labelledby="signup-consents-title">
-            <h3 id="signup-consents-title">Termos e preferências</h3>
-            <label class="signup-consent signup-consent-required"><input type="checkbox" name="termosAceitos" id="signup-terms" required><span>Li e aceito os <a href="termos-privacidade.html" target="_blank" rel="noopener noreferrer">Termos de Uso e a Política de Privacidade</a>. <strong>(Obrigatório)</strong></span></label>
-            <input type="hidden" name="termosVersao" value="2026-12-03">
-            <label class="signup-consent"><input type="checkbox" name="compartilharLocalizacao" id="signup-location-consent"><span><strong>Permitir uso da minha localização</strong><small>Usaremos sua localização quando você solicitar recursos como encontrar oportunidades próximas. O navegador também pedirá permissão para acessar a localização.</small></span></label>
-            <label class="signup-consent"><input type="checkbox" name="videosComAudio" id="signup-audio-consent"><span><strong>Tentar iniciar vídeos com áudio</strong><small>Os vídeos tentarão reproduzir com som quando o navegador permitir. Caso contrário, começarão sem áudio.</small></span></label>
-          </section>
           <button class="button button-primary button-full" id="register-submit" type="submit">Criar conta</button>
           </div>
         </div>
