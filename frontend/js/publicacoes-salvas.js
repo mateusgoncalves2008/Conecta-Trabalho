@@ -41,7 +41,7 @@
       '<header class="saved-post-header"><a class="saved-post-author-avatar" href="' + esc(profileUrl(author)) + '">' + avatar + '</a>' +
       '<div class="saved-post-author-copy"><a href="' + esc(profileUrl(author)) + '">' + esc(author.nome || 'Usuário') + '</a><small>' + esc(detail) + ' · ' + esc(dateText(post.criadaEm)) + '</small></div>' +
       '<span class="saved-post-kind">' + (isVideo ? 'Vídeo' : 'Post') + '</span></header>' +
-      description + renderMedia(post.midias) +
+      description + '<div class="saved-post-media">' + renderMedia(post.midias) + '</div>' +
       '<footer class="saved-post-footer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.7L6 21V4.75Z"/></svg> Salvo em ' + esc(dateText(post.salvaEm)) + '</span>' +
       '<button type="button" class="saved-remove-button" data-remove-saved="' + esc(post.id) + '">Remover dos salvos</button></footer></article>';
   };
@@ -107,20 +107,19 @@
     const viewport = event.target;
     if (!viewport.matches?.('.publication-media-viewport')) return;
     const carousel = viewport.closest('[data-publication-carousel]');
-    if (!carousel) return;
-    if (!viewport.clientWidth) return;
-      const total = Number(carousel.dataset.mediaCount) || 1;
-      const index = Math.max(0,Math.min(total - 1,Math.round(viewport.scrollLeft / viewport.clientWidth)));
-      const counter = carousel.querySelector('.publication-carousel-counter');
-      if (counter) counter.textContent = (index + 1) + '/' + total;
-      carousel.querySelectorAll('.publication-carousel-dot').forEach((dot,i) => {
-        dot.classList.toggle('is-active',i === index);
-        dot.setAttribute('aria-current',String(i === index));
-      });
-      carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
-        button.disabled = (button.dataset.carouselStep === '-1' && index === 0) ||
-          (button.dataset.carouselStep === '1' && index === total - 1);
-      });
+    if (!carousel || !viewport.clientWidth) return;
+    const total = Number(carousel.dataset.mediaCount) || 1;
+    const index = Math.max(0, Math.min(total - 1, Math.round(viewport.scrollLeft / viewport.clientWidth)));
+    const counter = carousel.querySelector('.publication-carousel-counter');
+    if (counter) counter.textContent = (index + 1) + '/' + total;
+    carousel.querySelectorAll('.publication-carousel-dot').forEach((dot,i) => {
+      dot.classList.toggle('is-active', i === index);
+      dot.setAttribute('aria-current', String(i === index));
+    });
+    carousel.querySelectorAll('[data-carousel-step]').forEach(button => {
+      button.disabled = (button.dataset.carouselStep === '-1' && index === 0) ||
+        (button.dataset.carouselStep === '1' && index === total - 1);
+    });
   }, true);
   list.addEventListener('click',async event => {
     if (event.target.closest('[data-retry-saved]')) return load(true);
