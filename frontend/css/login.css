@@ -1078,3 +1078,6 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 body.auth-page .auth-card .auth-switch {
   margin-top: 9px;
 }
+
+/* O campo de 2FA só aparece quando o servidor confirma que a conta exige o código. */
+#login-two-factor-field[hidden] { display: none !important; }
