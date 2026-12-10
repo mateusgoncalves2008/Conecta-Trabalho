@@ -6,7 +6,7 @@
   <link rel="icon" href="/img/logo-conectatrabalho.svg" type="image/svg+xml">
   <title>Entrar | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261210-password-toggle2">
-  <link rel="stylesheet" href="../css/login.css?v=20261210-password-recovery2">
+  <link rel="stylesheet" href="../css/login.css?v=20261210-recovery-delivery-info1">
   <script src="../js/main.js?v=20261210-login-no-theme-a11y1" defer></script>
   <script src="../js/login.js?v=20261210-password-recovery2" defer></script>
 </head>
@@ -51,12 +51,13 @@
           <div class="login-card-heading">
             <span class="eyebrow">RECUPERAÇÃO DE CONTA</span>
             <h2 id="recovery-title">Recuperar minha conta</h2>
-            <p class="form-subtitle" id="recovery-description">Informe o e-mail cadastrado para receber um código de confirmação.</p>
+            <p class="form-subtitle" id="recovery-description">Informe o e-mail cadastrado. Enviaremos um código de seis dígitos para esse endereço.</p>
           </div>
           <form id="recovery-email-form" novalidate>
             <label class="field">E-mail cadastrado
               <input type="email" id="recovery-email" autocomplete="email" maxlength="160" required placeholder="Digite seu e-mail">
             </label>
+            <p class="recovery-delivery-note">O código de recuperação chegará na caixa de entrada do seu e-mail. Ele não é enviado ao Google Authenticator ou a outros aplicativos autenticadores; esses aplicativos geram códigos próprios para a verificação em duas etapas.</p>
             <button class="button button-primary button-full" type="submit">Enviar código</button>
           </form>
           <form id="recovery-code-form" hidden novalidate>
