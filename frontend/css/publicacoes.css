@@ -957,17 +957,28 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 }
 
 
-/* Comentários por publicação */
+/* Ações da publicação: curtida e comentários à esquerda; salvar à direita. */
 .publication-actions{gap:5px}
+.reaction-control{flex:1 1 auto;gap:8px}
 .publication-comment-toggle,.publication-save-toggle{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
-  padding:7px 10px;border:1px solid transparent;border-radius:9px;background:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:7px 8px;border:1px solid transparent;border-radius:9px;background:transparent;
   color:var(--muted);font-size:13px;font-weight:600;cursor:pointer
 }
 .publication-comment-toggle:hover,.publication-save-toggle:hover{background:var(--page);color:var(--navy)}
-.publication-comment-toggle i,.publication-save-toggle i{font-size:17px}
+.publication-comment-toggle i,.publication-save-toggle i{
+  display:block;width:27px;height:27px;flex:0 0 27px;font-size:27px;line-height:27px;text-align:center
+}
 .publication-comment-toggle strong{color:var(--ink);font-size:13px}
+.publication-save-toggle{margin-left:auto}
 .publication-save-toggle.is-saved{color:var(--orange-dark)}
+.publication-save-toggle.is-saving i{animation:publication-save-pop .48s cubic-bezier(.2,.8,.25,1)}
+@keyframes publication-save-pop{
+  0%{transform:scale(.65) rotate(-18deg)}
+  45%{transform:scale(1.28) rotate(8deg)}
+  72%{transform:scale(.92) rotate(-3deg)}
+  100%{transform:scale(1) rotate(0)}
+}
 .publication-comments-panel{padding:13px 16px 16px;border-top:1px solid var(--line);background:var(--surface)}
 .publication-comments-panel[hidden]{display:none}
 .publication-comments-list{display:grid;gap:12px;max-height:440px;overflow-y:auto;padding:2px 1px 12px}
