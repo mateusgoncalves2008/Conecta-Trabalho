@@ -1417,7 +1417,7 @@
         });
         return;
       }
-      if (!window.confirm('Deseja remover este comentário?')) return; try { await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios/' + encodeURIComponent(commentId), { method: 'DELETE' }); const post = postsById.get(String(card.dataset.postId)); if (post) post.totalComentarios = Math.max(0, Number(post.totalComentarios || 0) - 1); const count = card.querySelector('[data-comment-total]'); if (count && post) count.textContent = post.totalComentarios.toLocaleString('pt-BR'); await loadPostComments(card, true); } catch (error) { toast(error.message); } return;
+      if (!window.confirm('Deseja excluir este comentário permanentemente? As respostas vinculadas também serão excluídas.')) return; try { const result = await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios/' + encodeURIComponent(commentId), { method: 'DELETE' }); const post = postsById.get(String(card.dataset.postId)); if (post) post.totalComentarios = Math.max(0, Number(post.totalComentarios || 0) - Number(result.removidos || 1)); const count = card.querySelector('[data-comment-total]'); if (count && post) count.textContent = post.totalComentarios.toLocaleString('pt-BR'); await loadPostComments(card, true); toast('Comentário excluído.'); } catch (error) { toast(error.message); } return;
     }
     if (action === 'follow-company') {
       if (!currentUser || currentUser.tipo !== 'candidato') {
