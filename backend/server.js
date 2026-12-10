@@ -73,6 +73,11 @@ const limitCompanySignup = rateLimit({
   standardHeaders: 'draft-7', legacyHeaders: false,
   message: { erro: 'Muitas tentativas de cadastro empresarial. Aguarde alguns minutos.' }
 });
+const limitPasswordRecovery = rateLimit({
+  windowMs: 60 * 60 * 1000, limit: 5,
+  standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { erro: 'Muitas solicitações de recuperação. Tente novamente mais tarde.' }
+});
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -358,6 +363,15 @@ const securitySchemaReady = profileSchemaReady.then(() => pool.query(`
   );
   CREATE INDEX IF NOT EXISTS idx_eventos_seguranca_usuario_data
     ON eventos_seguranca(usuario_id, criado_em DESC);
+  CREATE TABLE IF NOT EXISTS recuperacao_senhas (
+    usuario_id BIGINT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    codigo_hash TEXT,
+    expira_em TIMESTAMPTZ NOT NULL,
+    tentativas INTEGER NOT NULL DEFAULT 0,
+    token_hash TEXT,
+    token_expira_em TIMESTAMPTZ,
+    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
 `));
 const securityKey = crypto.createHash('sha256').update(process.env.SESSION_SECRET).digest();
 const encryptSecuritySecret = value => {
@@ -755,6 +769,43 @@ const sendCompanyVerificationEmail = async (email, code, companyName) => {
 const hashVerificationCode = code => crypto.createHash('sha256')
   .update(code + ':' + process.env.SESSION_SECRET).digest('hex');
 
+const sendPasswordRecoveryEmail = async (email, code) => {
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+    const error = new Error('O envio de e-mails ainda não está configurado no servidor.');
+    error.statusCode = 503;
+    throw error;
+  }
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD.replace(/\\s/g, '') },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000
+  });
+  const text = [
+    'ConectaTrabalho', '', 'RECUPERAÇÃO DE CONTA', '',
+    'Recebemos uma solicitação para redefinir a senha da sua conta.',
+    'Use o código abaixo para continuar:', '', code, '',
+    'Este código expira em 10 minutos e só pode ser usado uma vez.',
+    'Se você não solicitou esta recuperação, ignore este e-mail.'
+  ].join('\\n');
+  const html = [
+    '<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><body style="margin:0;padding:32px 12px;background:#f3f5f8;font-family:Arial,sans-serif;color:#263445">',
+    '<table role="presentation" width="100%" style="max-width:540px;margin:auto;background:#fff;border:1px solid #e4e8ee;border-radius:12px;padding:28px"><tr><td>',
+    '<p style="margin:0 0 8px;color:#e96f35;font-weight:700;letter-spacing:1px;font-size:12px">RECUPERAÇÃO DE CONTA</p>',
+    '<h1 style="margin:0 0 16px;color:#142b49;font-size:24px">Redefina sua senha</h1>',
+    '<p style="font-size:15px;line-height:1.6">Use este código para confirmar que você tem acesso ao e-mail da sua conta:</p>',
+    '<p style="margin:22px 0;padding:18px;text-align:center;background:#f4f6f9;border-radius:10px;color:#142b49;font-size:34px;font-weight:700;letter-spacing:8px">' + code + '</p>',
+    '<p style="font-size:13px;line-height:1.6;color:#667386">O código expira em 10 minutos e só pode ser usado uma vez. Se você não solicitou esta recuperação, ignore esta mensagem.</p>',
+    '<p style="margin-top:24px;padding-top:16px;border-top:1px solid #e9edf2;color:#7a8797;font-size:12px">ConectaTrabalho · Conectando talentos a oportunidades.</p>',
+    '</td></tr></table></body></html>'
+  ].join('');
+  await transporter.sendMail({
+    from: '"ConectaTrabalho" <' + process.env.GMAIL_USER + '>',
+    to: email,
+    subject: 'Código para recuperar sua conta | ConectaTrabalho',
+    text, html
+  });
+};
+
 
 app.get('/api/config', (_req, res) => {
   res.json({});
@@ -1029,6 +1080,94 @@ app.post('/api/login/2fa', limitLogin, asyncRoute(async (req, res) => {
       res.json({ sucesso: true, usuario: req.session.user, contaReativada, alertaSeguranca });
     });
   });
+}));
+
+
+app.post('/api/recuperar-senha/solicitar', limitPasswordRecovery, asyncRoute(async (req, res) => {
+  await securitySchemaReady;
+  const email = clean(req.body.email, 160).toLowerCase();
+  if (!validEmail(email)) return res.status(400).json({ erro: 'Informe um endereço de e-mail válido.' });
+  const generic = { sucesso: true, mensagem: 'Se existir uma conta com esse e-mail, enviaremos um código de recuperação.' };
+  const found = await pool.query('SELECT id,email FROM usuarios WHERE email=$1', [email]);
+  if (!found.rowCount) return res.json(generic);
+  const user = found.rows[0];
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  await pool.query(
+    `INSERT INTO recuperacao_senhas(usuario_id,codigo_hash,expira_em,tentativas,token_hash,token_expira_em,atualizado_em)
+     VALUES($1,$2,NOW() + INTERVAL '10 minutes',0,NULL,NULL,NOW())
+     ON CONFLICT(usuario_id) DO UPDATE SET codigo_hash=EXCLUDED.codigo_hash,expira_em=EXCLUDED.expira_em,
+       tentativas=0,token_hash=NULL,token_expira_em=NULL,atualizado_em=NOW()`,
+    [user.id, hashVerificationCode(code)]
+  );
+  try {
+    await sendPasswordRecoveryEmail(user.email, code);
+  } catch (error) {
+    await pool.query('DELETE FROM recuperacao_senhas WHERE usuario_id=$1', [user.id]);
+    console.error('Falha ao enviar código de recuperação:', error.message);
+    return res.status(503).json({ erro: 'Não foi possível enviar o código agora. Tente novamente mais tarde.' });
+  }
+  res.json(generic);
+}));
+
+app.post('/api/recuperar-senha/confirmar-codigo', limitPasswordRecovery, asyncRoute(async (req, res) => {
+  await securitySchemaReady;
+  const email = clean(req.body.email, 160).toLowerCase();
+  const code = clean(req.body.codigo, 6);
+  if (!validEmail(email) || !/^\\d{6}$/.test(code)) return res.status(400).json({ erro: 'Informe o e-mail e o código de 6 dígitos.' });
+  const result = await pool.query(
+    `SELECT r.*,u.email FROM recuperacao_senhas r
+     JOIN usuarios u ON u.id=r.usuario_id WHERE u.email=$1`,
+    [email]
+  );
+  if (!result.rowCount) return res.status(400).json({ erro: 'Código inválido ou expirado. Solicite outro código.' });
+  const recovery = result.rows[0];
+  if (!recovery.codigo_hash || new Date(recovery.expira_em).getTime() <= Date.now()) {
+    await pool.query('DELETE FROM recuperacao_senhas WHERE usuario_id=$1', [recovery.usuario_id]);
+    return res.status(400).json({ erro: 'Código inválido ou expirado. Solicite outro código.' });
+  }
+  if (recovery.tentativas >= 5) {
+    await pool.query('DELETE FROM recuperacao_senhas WHERE usuario_id=$1', [recovery.usuario_id]);
+    return res.status(429).json({ erro: 'Limite de tentativas atingido. Solicite um novo código.' });
+  }
+  const suppliedHash = hashVerificationCode(code);
+  const expected = Buffer.from(recovery.codigo_hash, 'hex');
+  const supplied = Buffer.from(suppliedHash, 'hex');
+  const valid = expected.length === supplied.length && crypto.timingSafeEqual(expected, supplied);
+  if (!valid) {
+    await pool.query('UPDATE recuperacao_senhas SET tentativas=tentativas+1 WHERE usuario_id=$1', [recovery.usuario_id]);
+    return res.status(400).json({ erro: 'Código incorreto. Confira o e-mail e tente novamente.' });
+  }
+  const resetToken = crypto.randomBytes(32).toString('base64url');
+  await pool.query(
+    `UPDATE recuperacao_senhas SET codigo_hash=NULL,token_hash=$1,
+       token_expira_em=NOW() + INTERVAL '10 minutes',tentativas=0,atualizado_em=NOW()
+     WHERE usuario_id=$2`,
+    [hashVerificationCode(resetToken), recovery.usuario_id]
+  );
+  res.json({ sucesso: true, resetToken });
+}));
+
+app.post('/api/recuperar-senha/redefinir', limitPasswordRecovery, asyncRoute(async (req, res) => {
+  await securitySchemaReady;
+  const resetToken = clean(req.body.resetToken, 100);
+  const novaSenha = typeof req.body.novaSenha === 'string' ? req.body.novaSenha : '';
+  if (!resetToken || novaSenha.length < 8 || novaSenha.length > 72) {
+    return res.status(400).json({ erro: 'A nova senha deve ter entre 8 e 72 caracteres.' });
+  }
+  const tokenHash = hashVerificationCode(resetToken);
+  const result = await pool.query(
+    'SELECT usuario_id FROM recuperacao_senhas WHERE token_hash=$1 AND token_expira_em>NOW()',
+    [tokenHash]
+  );
+  if (!result.rowCount) return res.status(400).json({ erro: 'A confirmação expirou. Solicite um novo código.' });
+  const userId = result.rows[0].usuario_id;
+  const passwordHash = await bcrypt.hash(novaSenha, 12);
+  await pool.query('UPDATE usuarios SET senha_hash=$1 WHERE id=$2', [passwordHash, userId]);
+  await pool.query('DELETE FROM sessoes WHERE sess->\'user\'->>\'id\'=$1', [String(userId)]);
+  await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1', [userId]);
+  await pool.query('DELETE FROM recuperacao_senhas WHERE usuario_id=$1', [userId]);
+  await recordSecurityEvent(userId, 'senha_redefinida_por_email');
+  res.json({ sucesso: true, mensagem: 'Senha alterada com sucesso. Entre com sua nova senha.' });
 }));
 
 app.get('/api/seguranca/resumo', auth, asyncRoute(async (req,res) => {
