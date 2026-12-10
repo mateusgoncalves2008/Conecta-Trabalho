@@ -777,37 +777,67 @@ const sendPasswordRecoveryEmail = async (email, code) => {
     error.statusCode = 503;
     throw error;
   }
+
   const transporter = nodemailer.createTransport({
     service: 'gmail',
-    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, '') },
-    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD.replace(/\\s/g, '')
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000
   });
+
   const text = [
-    'ConectaTrabalho', '', 'RECUPERAÇÃO DE CONTA', '',
-    'Recebemos uma solicitação para redefinir a senha da sua conta.',
-    'Use o código abaixo para continuar:', '', code, '',
+    'ConectaTrabalho',
+    '',
+    'RECUPERAÇÃO DE CONTA',
+    '',
+    'Olá!',
+    'Recebemos uma solicitação para recuperar a senha da sua conta no ConectaTrabalho.',
+    'Utilize o código abaixo para confirmar sua identidade:',
+    '',
+    code,
+    '',
     'Este código expira em 10 minutos e só pode ser usado uma vez.',
-    'Se você não solicitou esta recuperação, ignore este e-mail.'
-  ].join('\n');
+    '',
+    'Se você não solicitou a recuperação, ignore esta mensagem. Nenhuma ação é necessária.',
+    '',
+    'ConectaTrabalho - Conectando talentos a oportunidades.'
+  ].join('\\n');
+
   const html = [
-    '<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><body style="margin:0;padding:32px 12px;background:#f3f5f8;font-family:Arial,sans-serif;color:#263445">',
-    '<table role="presentation" width="100%" style="max-width:540px;margin:auto;background:#fff;border:1px solid #e4e8ee;border-radius:12px;padding:28px"><tr><td>',
-    '<p style="margin:0 0 8px;color:#e96f35;font-weight:700;letter-spacing:1px;font-size:12px">RECUPERAÇÃO DE CONTA</p>',
-    '<h1 style="margin:0 0 16px;color:#142b49;font-size:24px">Redefina sua senha</h1>',
-    '<p style="font-size:15px;line-height:1.6">Use este código para confirmar que você tem acesso ao e-mail da sua conta:</p>',
-    '<p style="margin:22px 0;padding:18px;text-align:center;background:#f4f6f9;border-radius:10px;color:#142b49;font-size:34px;font-weight:700;letter-spacing:8px">' + code + '</p>',
-    '<p style="font-size:13px;line-height:1.6;color:#667386">O código expira em 10 minutos e só pode ser usado uma vez. Se você não solicitou esta recuperação, ignore esta mensagem.</p>',
-    '<p style="margin-top:24px;padding-top:16px;border-top:1px solid #e9edf2;color:#7a8797;font-size:12px">ConectaTrabalho · Conectando talentos a oportunidades.</p>',
-    '</td></tr></table></body></html>'
+    '<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recupere sua senha</title></head>',
+    '<body style="margin:0;padding:0;background-color:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#263445;">',
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Seu código para recuperar a senha do ConectaTrabalho.</div>',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f5f8;padding:32px 12px;"><tr><td align="center">',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e4e8ee;border-radius:12px;overflow:hidden;">',
+    '<tr><td align="center" style="padding:22px 28px 20px;border-bottom:1px solid #e9edf2;background-color:#ffffff;"><table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0"><tr>',
+    '<td align="center" style="font-family:Arial,Helvetica,sans-serif;font-size:25px;font-weight:700;letter-spacing:-1px;line-height:1.2;white-space:nowrap;"><span style="color:#142b49;">Conecta</span><span style="color:#e96f35;">Trabalho</span></td>',
+    '</tr></table></td></tr>',
+    '<tr><td style="padding:34px 28px 12px;"><p style="margin:0 0 10px;color:#e96f35;font-size:12px;font-weight:700;letter-spacing:1.2px;">RECUPERAÇÃO DE CONTA</p>',
+    '<h1 style="margin:0 0 18px;color:#142b49;font-size:25px;line-height:1.25;">Recupere sua senha</h1>',
+    '<p style="margin:0 0 12px;font-size:15px;line-height:1.7;">Olá!</p>',
+    '<p style="margin:0;font-size:15px;line-height:1.7;">Recebemos uma solicitação para recuperar a senha da sua conta no ConectaTrabalho. Utilize o código abaixo para confirmar sua identidade.</p></td></tr>',
+    '<tr><td align="center" style="padding:22px 28px 18px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:340px;background-color:#f4f6f9;border:1px solid #e1e6ed;border-radius:10px;"><tr>',
+    '<td align="center" style="padding:20px 12px;"><p style="margin:0 0 8px;color:#667386;font-size:12px;font-weight:700;letter-spacing:1px;">SEU CÓDIGO DE RECUPERAÇÃO</p>',
+    '<p style="margin:0;color:#142b49;font-family:Arial,Helvetica,sans-serif;font-size:34px;font-weight:700;letter-spacing:8px;">' + code + '</p></td></tr></table></td></tr>',
+    '<tr><td style="padding:4px 28px 30px;"><p style="margin:0 0 12px;color:#263445;font-size:14px;line-height:1.7;"><strong>Importante:</strong> este código expira em 10 minutos e só pode ser usado uma vez.</p>',
+    '<p style="margin:0;color:#667386;font-size:13px;line-height:1.7;">Se você não solicitou a recuperação, ignore esta mensagem. Nenhuma ação é necessária.</p></td></tr>',
+    '<tr><td style="border-top:1px solid #e9edf2;padding:18px 28px;background-color:#fafbfd;"><p style="margin:0;color:#7a8797;font-size:12px;line-height:1.6;">Esta é uma mensagem automática do ConectaTrabalho. Por favor, não responda a este e-mail.</p>',
+    '<p style="margin:7px 0 0;color:#7a8797;font-size:12px;">Conectando talentos a oportunidades.</p></td></tr>',
+    '</table></td></tr></table></body></html>'
   ].join('');
+
   await transporter.sendMail({
     from: '"ConectaTrabalho" <' + process.env.GMAIL_USER + '>',
     to: email,
     subject: 'Código para recuperar sua conta | ConectaTrabalho',
-    text, html
+    text,
+    html
   });
 };
-
 
 app.get('/api/config', (_req, res) => {
   res.json({});
