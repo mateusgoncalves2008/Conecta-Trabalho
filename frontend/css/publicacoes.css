@@ -987,6 +987,8 @@ html[data-theme="dark"] .publication-viewer-topbar button{color:var(--ink,#f3f4f
 .publication-comment-form textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);font:inherit;font-size:13px;line-height:1.45}
 .publication-comment-form button{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:var(--orange);color:#fff;cursor:pointer}
 .publication-comment-form button:disabled{opacity:.55;cursor:wait}
+.publication-comment-edit-cancel{flex:0 0 auto!important;width:auto!important;padding:0 10px!important;border-radius:10px!important;background:transparent!important;color:var(--muted)!important;font-size:12px!important}
+.publication-comment-edit-cancel:hover{color:var(--ink)!important}
 .publication-comment-reply-form{margin:8px 0 5px}
 .publication-comments-empty,.publication-comments-loading,.publication-comments-error{margin:8px 0;color:var(--muted);font-size:12px;text-align:center}
 html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
