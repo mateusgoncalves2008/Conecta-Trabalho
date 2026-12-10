@@ -611,9 +611,11 @@
   }
   function renderCommentsList(panel, comments) {
     const list = panel.querySelector('[data-comments-list]');
-    const roots = comments.filter(item => !item.comentarioPaiId);
+    // Filtra registros removidos mesmo se uma versão antiga da API ainda os retornar.
+    const visibleComments = comments.filter(item => !item.removido);
+    const roots = visibleComments.filter(item => !item.comentarioPaiId);
     const replies = new Map();
-    comments.filter(item => item.comentarioPaiId).forEach(item => { const key = String(item.comentarioPaiId); if (!replies.has(key)) replies.set(key, []); replies.get(key).push(item); });
+    visibleComments.filter(item => item.comentarioPaiId).forEach(item => { const key = String(item.comentarioPaiId); if (!replies.has(key)) replies.set(key, []); replies.get(key).push(item); });
     list.innerHTML = roots.map(item => renderCommentItem(item, false) + (replies.get(String(item.id)) || []).map(reply => renderCommentItem(reply, true)).join('')).join('') || '<p class="publication-comments-empty">Ainda não há comentários. Seja a primeira pessoa a comentar.</p>';
   }
   async function loadPostComments(card, force) {
