@@ -9,7 +9,6 @@ const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { rateLimit } = require('express-rate-limit');
-const nodemailer = require('nodemailer');
 const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const Usuario = require('./models/Usuario');
 const Vaga = require('./models/Vaga');
@@ -694,24 +693,43 @@ const lookupCnpj = async cnpj => {
   }
   return data;
 };
-const sendCompanyVerificationEmail = async (email, code, companyName) => {
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-    const error = new Error('O envio de e-mails ainda não está configurado no servidor.');
+const sendEmailViaResend = async ({ to, subject, text, html }) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    const error = new Error('Configure RESEND_API_KEY e RESEND_FROM_EMAIL no ambiente do servidor.');
     error.statusCode = 503;
     throw error;
   }
 
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, '')
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + apiKey,
+      'Content-Type': 'application/json'
     },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000
+    body: JSON.stringify({ from, to: [to], subject, text, html }),
+    signal: AbortSignal.timeout(15000)
   });
 
+  const responseText = await response.text();
+  let result = {};
+  try { result = responseText ? JSON.parse(responseText) : {}; } catch (_) {}
+  if (!response.ok) {
+    const detail = clean(result.message || result.name || responseText, 300);
+    const error = new Error('Resend recusou o envio (HTTP ' + response.status + ')' + (detail ? ': ' + detail : '.'));
+    error.statusCode = response.status >= 500 ? 503 : 502;
+    throw error;
+  }
+  if (!result.id) {
+    const error = new Error('Resend não confirmou o recebimento do e-mail.');
+    error.statusCode = 503;
+    throw error;
+  }
+  return result;
+};
+
+const sendCompanyVerificationEmail = async (email, code, companyName) => {
   const safeCompanyName = String(companyName)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -759,8 +777,7 @@ const sendCompanyVerificationEmail = async (email, code, companyName) => {
     '</table></td></tr></table></body></html>'
   ].join('');
 
-  await transporter.sendMail({
-    from: '"ConectaTrabalho" <' + process.env.GMAIL_USER + '>',
+  await sendEmailViaResend({
     to: email,
     subject: 'Confirme seu e-mail | ConectaTrabalho',
     text,
@@ -772,23 +789,6 @@ const hashVerificationCode = code => crypto.createHash('sha256')
   .update(code + ':' + process.env.SESSION_SECRET).digest('hex');
 
 const sendPasswordRecoveryEmail = async (email, code) => {
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-    const error = new Error('O envio de e-mails ainda não está configurado no servidor.');
-    error.statusCode = 503;
-    throw error;
-  }
-
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_APP_PASSWORD.replace(/\\s/g, '')
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000
-  });
-
   const text = [
     'ConectaTrabalho',
     '',
@@ -830,8 +830,7 @@ const sendPasswordRecoveryEmail = async (email, code) => {
     '</table></td></tr></table></body></html>'
   ].join('');
 
-  await transporter.sendMail({
-    from: '"ConectaTrabalho" <' + process.env.GMAIL_USER + '>',
+  await sendEmailViaResend({
     to: email,
     subject: 'Código para recuperar sua conta | ConectaTrabalho',
     text,
