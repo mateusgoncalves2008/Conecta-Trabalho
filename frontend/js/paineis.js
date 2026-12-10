@@ -366,6 +366,7 @@
     await loadSavedJobs();
     await loadFollowedCompanies();
     await loadCompanyNotifications();
+    await loadCandidateSuggestions();
     const photoVisibility = profileData.perfil?.visibilidade_foto || 'todos';
     const visibilityLabel = document.getElementById('candidate-photo-visibility-label');
     const visibilityNames = { conexoes: 'Conexões', rede: 'Sua rede', usuarios: 'Todos os usuários', todos: 'Todos' };
