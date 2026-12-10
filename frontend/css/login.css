@@ -1124,3 +1124,13 @@ body.auth-page .auth-card .auth-switch {
 .login-recovery-hint[hidden] { display: none !important; }
 .login-recovery-hint a { color: var(--orange); font-weight: 700; text-decoration: none; }
 .login-recovery-hint a:hover { text-decoration: underline; }
+
+
+/* Explica onde o código de recuperação será recebido. */
+.recovery-delivery-note {
+  margin: -2px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+html[data-theme="dark"] .recovery-delivery-note { color: #c1ccda; }
