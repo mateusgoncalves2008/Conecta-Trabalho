@@ -471,6 +471,11 @@
     if (Number.isNaN(date.getTime())) return '';
     return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
   };
+  const formatCommentDate = value => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(date);
+  };
   const formatBytes = bytes => bytes >= 1024 * 1024
     ? (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB'
     : Math.ceil(bytes / 1024) + ' KB';
@@ -602,7 +607,7 @@
     const avatar = comment.autor && comment.autor.foto ? '<img src="' + escapeHTML(comment.autor.foto) + '" alt="">' : '<span>' + escapeHTML(initials(comment.autor && comment.autor.nome || 'Usuário')) + '</span>';
     const text = comment.removido ? 'Este comentário foi removido.' : escapeHTML(comment.comentario || '');
     const actions = comment.removido ? '' : '<div class="publication-comment-actions">' + (!comment.podeEditar ? '<button type="button" data-action="comment-reply" data-comment-id="' + comment.id + '">Responder</button>' : '') + (comment.podeEditar ? '<button type="button" data-action="comment-edit" data-comment-id="' + comment.id + '">Editar</button>' : '') + (comment.podeExcluir ? '<button type="button" data-action="comment-delete" data-comment-id="' + comment.id + '">Excluir</button>' : '') + '</div>';
-    return '<article class="publication-comment' + (nested ? ' is-reply' : '') + '" data-comment-id="' + comment.id + '"><div class="publication-comment-avatar">' + avatar + '</div><div class="publication-comment-content"><div class="publication-comment-bubble"><strong>' + escapeHTML(comment.autor && comment.autor.nome || 'Usuário') + '</strong><p>' + text + '</p><small>' + escapeHTML(formatDate(comment.criadoEm)) + '</small></div>' + actions + '</div></article>';
+    return '<article class="publication-comment' + (nested ? ' is-reply' : '') + '" data-comment-id="' + comment.id + '"><div class="publication-comment-avatar">' + avatar + '</div><div class="publication-comment-content"><div class="publication-comment-bubble"><strong>' + escapeHTML(comment.autor && comment.autor.nome || 'Usuário') + '</strong><p>' + text + '</p><small>' + escapeHTML(formatCommentDate(comment.criadoEm)) + '</small></div>' + actions + '</div></article>';
   }
   function renderCommentsList(panel, comments) {
     const list = panel.querySelector('[data-comments-list]');
@@ -628,8 +633,8 @@
           '<strong data-reaction-total>' + total.toLocaleString('pt-BR') + '</strong>' +
         '</button>' +
       '</div>' +
-      '<button type="button" class="publication-comment-toggle" data-action="comments" data-id="' + post.id + '" aria-expanded="false"><i class="fa-regular fa-comment" aria-hidden="true"></i><span>Comentar</span><strong data-comment-total>' + Number(post.totalComentarios || 0).toLocaleString('pt-BR') + '</strong></button>' +
-      '<button type="button" class="publication-save-toggle' + (post.minhaSalva ? ' is-saved' : '') + '" data-action="save-post" data-id="' + post.id + '" aria-pressed="' + Boolean(post.minhaSalva) + '"><i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span></button>' +
+      '<button type="button" class="publication-comment-toggle" data-action="comments" data-id="' + post.id + '" aria-label="Comentários" title="Comentários" aria-expanded="false"><i class="fa-regular fa-comment" aria-hidden="true"></i><strong data-comment-total>' + Number(post.totalComentarios || 0).toLocaleString('pt-BR') + '</strong></button>' +
+      '<button type="button" class="publication-save-toggle' + (post.minhaSalva ? ' is-saved' : '') + '" data-action="save-post" data-id="' + post.id + '" aria-label="' + (post.minhaSalva ? 'Remover dos salvos' : 'Salvar publicação') + '" title="' + (post.minhaSalva ? 'Remover dos salvos' : 'Salvar publicação') + '" aria-pressed="' + Boolean(post.minhaSalva) + '"><i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i></button>' +
       (post.minha ? '<button type="button" class="report-button" data-action="delete" data-id="' + post.id + '">Excluir</button>' : '') +
       '</div>' +
       '<section class="publication-comments-panel" data-comments-panel hidden><div class="publication-comments-list" data-comments-list></div><form class="publication-comment-form" data-comment-form><textarea name="comentario" maxlength="2000" rows="2" placeholder="Escreva um comentário..." required></textarea><button type="submit" aria-label="Enviar comentário"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button></form></section>';
@@ -1208,7 +1213,7 @@
     const save = postViewer.querySelector('[data-viewer-save]');
     save.classList.toggle('is-saved', activeSaved);
     save.setAttribute('aria-pressed', String(activeSaved));
-    save.innerHTML = '<i class="fa-' + (activeSaved ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (activeSaved ? 'Salvo' : 'Salvar') + '</span>';
+    save.innerHTML = '<i class="fa-' + (activeSaved ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i>';
     observeLazyVideos(postViewer);
     if (!postViewer.open) postViewer.showModal();
     document.body.classList.add('publication-viewer-open');
@@ -1285,7 +1290,7 @@
           post.minhaSalva = Boolean(result.salva);
           save.classList.toggle('is-saved', post.minhaSalva);
           save.setAttribute('aria-pressed', String(post.minhaSalva));
-          save.innerHTML = '<i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span>';
+          save.innerHTML = '<i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i>';
           toast(post.minhaSalva ? 'Publicação salva.' : 'Publicação removida dos salvos.');
         }).catch(error => toast(error.message)).finally(() => { save.disabled = false; });
       }
@@ -1359,7 +1364,7 @@
     }
     if (action === 'save-post') {
       const card = button.closest('.publication-card'); const post = postsById.get(String(id)); if (!card || !post || button.disabled) return; button.disabled = true;
-      try { const result = await api('/api/publicacoes/' + encodeURIComponent(id) + '/salvar', { method: post.minhaSalva ? 'DELETE' : 'POST' }); post.minhaSalva = Boolean(result.salva); button.classList.toggle('is-saved', post.minhaSalva); button.setAttribute('aria-pressed', String(post.minhaSalva)); button.innerHTML = '<i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span>'; toast(post.minhaSalva ? 'Publicação salva.' : 'Publicação removida dos salvos.'); } catch (error) { toast(error.message); } finally { button.disabled = false; } return;
+      try { const result = await api('/api/publicacoes/' + encodeURIComponent(id) + '/salvar', { method: post.minhaSalva ? 'DELETE' : 'POST' }); post.minhaSalva = Boolean(result.salva); button.classList.toggle('is-saved', post.minhaSalva); button.setAttribute('aria-pressed', String(post.minhaSalva)); button.innerHTML = '<i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i>'; toast(post.minhaSalva ? 'Publicação salva.' : 'Publicação removida dos salvos.'); } catch (error) { toast(error.message); } finally { button.disabled = false; } return;
     }
     if (action === 'comment-reply' || action === 'comment-edit' || action === 'comment-delete') {
       const comment = button.closest('[data-comment-id]'); const card = button.closest('.publication-card'); const commentId = comment && comment.dataset.commentId; if (!commentId || !card) return;
