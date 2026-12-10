@@ -630,8 +630,7 @@
       '</div>' +
       '<button type="button" class="publication-comment-toggle" data-action="comments" data-id="' + post.id + '" aria-expanded="false"><i class="fa-regular fa-comment" aria-hidden="true"></i><span>Comentar</span><strong data-comment-total>' + Number(post.totalComentarios || 0).toLocaleString('pt-BR') + '</strong></button>' +
       '<button type="button" class="publication-save-toggle' + (post.minhaSalva ? ' is-saved' : '') + '" data-action="save-post" data-id="' + post.id + '" aria-pressed="' + Boolean(post.minhaSalva) + '"><i class="fa-' + (post.minhaSalva ? 'solid' : 'regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (post.minhaSalva ? 'Salvo' : 'Salvar') + '</span></button>' +
-      (post.minha ? '<button type="button" class="report-button" data-action="delete" data-id="' + post.id + '">Excluir</button>' :
-        '<button type="button" class="report-button" data-action="report" data-id="' + post.id + '">Denunciar</button>') +
+      (post.minha ? '<button type="button" class="report-button" data-action="delete" data-id="' + post.id + '">Excluir</button>' : '') +
       '</div>' +
       '<section class="publication-comments-panel" data-comments-panel hidden><div class="publication-comments-list" data-comments-list></div><form class="publication-comment-form" data-comment-form><textarea name="comentario" maxlength="2000" rows="2" placeholder="Escreva um comentário..." required></textarea><button type="submit" aria-label="Enviar comentário"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button></form></section>';
   }
