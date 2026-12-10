@@ -44,4 +44,131 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (button.textContent !== 'Verificar código') button.textContent = 'Verificar código';
     }
   });
+
+  const recoveryOpen = document.getElementById('open-recovery');
+  const recoveryPanel = document.getElementById('login-recovery');
+  const recoveryBack = document.getElementById('recovery-back');
+  const recoveryEmailForm = document.getElementById('recovery-email-form');
+  const recoveryCodeForm = document.getElementById('recovery-code-form');
+  const recoveryPasswordForm = document.getElementById('recovery-password-form');
+  const recoveryFeedback = document.getElementById('recovery-feedback');
+  const recoveryEmail = document.getElementById('recovery-email');
+  const recoveryCode = document.getElementById('recovery-code');
+  const recoveryTitle = document.getElementById('recovery-title');
+  const recoveryDescription = document.getElementById('recovery-description');
+  let recoveryResetToken = '';
+  let recoveryAddress = '';
+
+  const recoveryMessage = (message, success = false) => {
+    recoveryFeedback.textContent = message;
+    recoveryFeedback.classList.toggle('success', success);
+  };
+  const setRecoveryStep = step => {
+    recoveryEmailForm.hidden = step !== 'email';
+    recoveryCodeForm.hidden = step !== 'code';
+    recoveryPasswordForm.hidden = step !== 'password';
+    recoveryTitle.textContent = step === 'password' ? 'Criar nova senha' : step === 'code' ? 'Confirmar seu e-mail' : 'Recuperar minha conta';
+    recoveryDescription.textContent = step === 'password'
+      ? 'Código confirmado. Agora escolha uma nova senha para sua conta.'
+      : step === 'code'
+        ? 'Enviamos um código de seis dígitos para o e-mail informado. Confira também a pasta de spam.'
+        : 'Informe o e-mail cadastrado para receber um código de confirmação.';
+    recoveryMessage('');
+  };
+
+  recoveryOpen?.addEventListener('click', event => {
+    event.preventDefault();
+    form.hidden = true;
+    document.querySelector('.auth-switch')?.setAttribute('hidden', '');
+    recoveryOpen.hidden = true;
+    recoveryPanel.hidden = false;
+    setRecoveryStep('email');
+    recoveryEmail.focus();
+  });
+  recoveryBack?.addEventListener('click', () => {
+    recoveryPanel.hidden = true;
+    form.hidden = false;
+    document.querySelector('.auth-switch')?.removeAttribute('hidden');
+    recoveryOpen.hidden = false;
+    recoveryResetToken = '';
+    setRecoveryStep('email');
+    feedback.textContent = '';
+  });
+
+  recoveryEmailForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    recoveryMessage('');
+    if (!recoveryEmailForm.reportValidity()) return;
+    const button = recoveryEmailForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = 'Enviando...';
+    recoveryAddress = recoveryEmail.value.trim().toLowerCase();
+    try {
+      const result = await Conecta.api('/api/recuperar-senha/solicitar', {
+        method: 'POST', body: JSON.stringify({ email: recoveryAddress })
+      });
+      recoveryMessage(result.mensagem || 'Se existir uma conta com esse e-mail, enviaremos um código.', true);
+      setRecoveryStep('code');
+      recoveryCode.focus();
+    } catch (error) {
+      recoveryMessage(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Enviar código';
+    }
+  });
+
+  recoveryCodeForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    recoveryMessage('');
+    if (!recoveryCodeForm.reportValidity()) return;
+    const button = recoveryCodeForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = 'Confirmando...';
+    try {
+      const result = await Conecta.api('/api/recuperar-senha/confirmar-codigo', {
+        method: 'POST', body: JSON.stringify({ email: recoveryAddress, codigo: recoveryCode.value.replace(/\\s/g, '') })
+      });
+      recoveryResetToken = result.resetToken;
+      setRecoveryStep('password');
+      document.getElementById('recovery-new-password').focus();
+    } catch (error) {
+      recoveryMessage(error.message);
+      recoveryCode.select();
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Confirmar código';
+    }
+  });
+
+  recoveryPasswordForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    recoveryMessage('');
+    if (!recoveryPasswordForm.reportValidity()) return;
+    const newPassword = document.getElementById('recovery-new-password').value;
+    const confirmPassword = document.getElementById('recovery-confirm-password').value;
+    if (newPassword !== confirmPassword) {
+      recoveryMessage('As senhas não coincidem.');
+      document.getElementById('recovery-confirm-password').focus();
+      return;
+    }
+    const button = recoveryPasswordForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = 'Salvando...';
+    try {
+      const result = await Conecta.api('/api/recuperar-senha/redefinir', {
+        method: 'POST', body: JSON.stringify({ resetToken: recoveryResetToken, novaSenha: newPassword })
+      });
+      recoveryMessage(result.mensagem || 'Senha alterada. Entre com sua nova senha.', true);
+      recoveryPasswordForm.hidden = true;
+      recoveryBack.textContent = 'Voltar para entrar';
+      recoveryBack.focus();
+      recoveryResetToken = '';
+    } catch (error) {
+      recoveryMessage(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Salvar nova senha';
+    }
+  });
 });
