@@ -526,7 +526,8 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
       `SELECT c.id,c.publicacao_id,c.usuario_id,c.comentario_pai_id,c.comentario,c.criado_em,c.atualizado_em,c.removido_em,
         u.nome,COALESCE(NULLIF(u.nome_empresa,''),NULLIF(u.nome_fantasia,''),u.nome) AS nome_exibicao,u.tipo,u.foto_perfil,u.visibilidade_foto
        FROM publicacao_comentarios c JOIN usuarios u ON u.id=c.usuario_id
-       WHERE c.publicacao_id=$1 ORDER BY c.criado_em ASC,c.id ASC LIMIT 300`,
+       WHERE c.publicacao_id=$1 AND c.removido_em IS NULL
+       ORDER BY c.criado_em ASC,c.id ASC LIMIT 300`,
       [postId]
     );
     res.json({ comentarios: result.rows.map(row => ({
