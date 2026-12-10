@@ -6,9 +6,9 @@
   <link rel="icon" href="/img/logo-conectatrabalho.svg" type="image/svg+xml">
   <title>Entrar | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261210-password-toggle2">
-  <link rel="stylesheet" href="../css/login.css?v=20261210-2fa-hidden-fix1">
+  <link rel="stylesheet" href="../css/login.css?v=20261210-password-recovery1">
   <script src="../js/main.js?v=20261210-login-no-theme-a11y1" defer></script>
-  <script src="../js/login.js?v=20261210-2fa2" defer></script>
+  <script src="../js/login.js?v=20261210-password-recovery1" defer></script>
 </head>
 <body class="auth-page">
   <header class="auth-topbar">
@@ -45,6 +45,37 @@
           <button class="button button-primary button-full" type="submit">Entrar</button>
           <p class="form-feedback" id="form-feedback" aria-live="polite"></p>
         </form>
+        <a class="login-recovery-link" href="#recuperar-conta" id="open-recovery">Perdeu a conta?</a>
+        <section class="login-recovery" id="login-recovery" hidden aria-label="Recuperar conta">
+          <div class="login-card-heading">
+            <span class="eyebrow">RECUPERAÇÃO DE CONTA</span>
+            <h2 id="recovery-title">Recuperar minha conta</h2>
+            <p class="form-subtitle" id="recovery-description">Informe o e-mail cadastrado para receber um código de confirmação.</p>
+          </div>
+          <form id="recovery-email-form" novalidate>
+            <label class="field">E-mail cadastrado
+              <input type="email" id="recovery-email" autocomplete="email" maxlength="160" required placeholder="Digite seu e-mail">
+            </label>
+            <button class="button button-primary button-full" type="submit">Enviar código</button>
+          </form>
+          <form id="recovery-code-form" hidden novalidate>
+            <label class="field">Código de autenticação
+              <input type="text" id="recovery-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="Código de 6 dígitos">
+            </label>
+            <button class="button button-primary button-full" type="submit">Confirmar código</button>
+          </form>
+          <form id="recovery-password-form" hidden novalidate>
+            <label class="field">Nova senha
+              <input type="password" id="recovery-new-password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Crie uma nova senha">
+            </label>
+            <label class="field">Confirmar nova senha
+              <input type="password" id="recovery-confirm-password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Digite a nova senha novamente">
+            </label>
+            <button class="button button-primary button-full" type="submit">Salvar nova senha</button>
+          </form>
+          <p class="form-feedback" id="recovery-feedback" aria-live="polite"></p>
+          <button class="login-recovery-back" type="button" id="recovery-back">Voltar para o login</button>
+        </section>
         <p class="auth-switch">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
       </section>
     </section>
