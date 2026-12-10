@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const twoFactorField = document.getElementById('login-two-factor-field');
   const twoFactorInput = document.getElementById('login-two-factor');
   let awaitingTwoFactor = false;
+  let failedPasswordAttempts = 0;
+  const recoveryHint = document.getElementById('login-recovery-hint');
   form.addEventListener('submit', async event => {
     event.preventDefault();
     feedback.textContent = '';
@@ -34,9 +36,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       feedback.textContent = result.alertaSeguranca ? 'Novo dispositivo identificado. Confira o histórico de segurança nas configurações. Redirecionando...' : (result.contaReativada ? 'Sua conta foi reativada. Redirecionando...' : 'Login realizado. Redirecionando...');
       feedback.classList.add('success');
+      failedPasswordAttempts = 0;
+      if (recoveryHint) recoveryHint.hidden = true;
       Conecta.redirectByUser(result.usuario);
     } catch (error) {
       feedback.textContent = error.message;
+      if (!awaitingTwoFactor && /e-mail ou senha incorretos/i.test(error.message)) {
+        failedPasswordAttempts += 1;
+        if (failedPasswordAttempts >= 5 && recoveryHint) recoveryHint.hidden = false;
+      }
       if (awaitingTwoFactor) twoFactorInput.select();
     } finally {
       button.disabled = false;
@@ -75,6 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'Informe o e-mail cadastrado para receber um código de confirmação.';
     recoveryMessage('');
   };
+
+  document.getElementById('login-recovery-hint-link')?.addEventListener('click', event => {
+    event.preventDefault();
+    recoveryOpen?.click();
+  });
 
   recoveryOpen?.addEventListener('click', event => {
     event.preventDefault();
