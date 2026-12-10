@@ -1081,3 +1081,35 @@ body.auth-page .auth-card .auth-switch {
 
 /* O campo de 2FA só aparece quando o servidor confirma que a conta exige o código. */
 #login-two-factor-field[hidden] { display: none !important; }
+
+
+/* Recuperação de conta no login */
+.login-recovery-link {
+  display: inline-block;
+  margin: 0 0 12px;
+  color: var(--orange);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.login-recovery-link:hover { text-decoration: underline; }
+.login-recovery[hidden],
+.login-recovery form[hidden],
+.login-recovery-link[hidden],
+#login-form[hidden],
+.auth-switch[hidden] { display: none !important; }
+.login-recovery .login-card-heading { margin-bottom: 20px; }
+.login-recovery .login-card-heading h2 { margin: 8px 0 6px; color: var(--navy); font-size: 25px; }
+.login-recovery-back {
+  display: block;
+  margin: 16px auto 0;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.login-recovery-back:hover { color: var(--orange); }
