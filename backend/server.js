@@ -23,9 +23,11 @@ const port = Number(process.env.PORT) || 3000;
 if (!process.env.DATABASE_URL) throw new Error('Configure DATABASE_URL no arquivo .env.');
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET deve ter pelo menos 32 caracteres.');
 
+const databaseUrl = production ? new URL(process.env.DATABASE_URL) : null;
+if (databaseUrl) databaseUrl.searchParams.set('sslmode', 'verify-full');
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: production ? { rejectUnauthorized: false } : undefined,
+  connectionString: production ? databaseUrl.toString() : process.env.DATABASE_URL,
   max: 10,
   connectionTimeoutMillis: 10000
 });
