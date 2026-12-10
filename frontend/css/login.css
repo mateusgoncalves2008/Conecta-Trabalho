@@ -1113,3 +1113,14 @@ body.auth-page .auth-card .auth-switch {
   cursor: pointer;
 }
 .login-recovery-back:hover { color: var(--orange); }
+
+
+.login-recovery-hint {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.login-recovery-hint[hidden] { display: none !important; }
+.login-recovery-hint a { color: var(--orange); font-weight: 700; text-decoration: none; }
+.login-recovery-hint a:hover { text-decoration: underline; }
