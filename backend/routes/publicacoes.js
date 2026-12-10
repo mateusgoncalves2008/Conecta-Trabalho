@@ -605,14 +605,25 @@ const createPublicacoesRouter = ({ pool, s3, storageBucket, imageReference, prof
     const postId = Number(req.params.id), commentId = Number(req.params.comentarioId);
     if (!Number.isSafeInteger(postId) || postId < 1 || !Number.isSafeInteger(commentId) || commentId < 1) return res.status(400).json({ erro: 'Comentário inválido.' });
     const result = await pool.query(
-      `UPDATE publicacao_comentarios c SET removido_em=NOW(),comentario='Comentário removido',atualizado_em=NOW()
-       WHERE c.id=$1 AND c.publicacao_id=$2 AND c.removido_em IS NULL
-       AND (c.usuario_id=$3 OR EXISTS (SELECT 1 FROM publicacoes p WHERE p.id=c.publicacao_id AND p.autor_id=$3))
-       RETURNING c.id`,
+      `WITH RECURSIVE alvo AS (
+         SELECT c.id FROM publicacao_comentarios c
+         WHERE c.id=$1 AND c.publicacao_id=$2 AND c.removido_em IS NULL
+           AND (c.usuario_id=$3 OR EXISTS (SELECT 1 FROM publicacoes p WHERE p.id=c.publicacao_id AND p.autor_id=$3))
+       ), arvore AS (
+         SELECT id FROM alvo
+         UNION ALL
+         SELECT c.id FROM publicacao_comentarios c
+         INNER JOIN arvore a ON c.comentario_pai_id=a.id
+       ), apagados AS (
+         DELETE FROM publicacao_comentarios WHERE id IN (SELECT id FROM arvore)
+         RETURNING id
+       )
+       SELECT COUNT(*)::int AS removidos FROM apagados`,
       [commentId, postId, req.session.user.id]
     );
-    if (!result.rowCount) return res.status(404).json({ erro: 'Comentário não encontrado ou você não tem permissão para removê-lo.' });
-    res.json({ sucesso: true });
+    const removidos = Number(result.rows[0]?.removidos || 0);
+    if (!removidos) return res.status(404).json({ erro: 'Comentário não encontrado ou você não tem permissão para removê-lo.' });
+    res.json({ sucesso: true, removidos });
   }));
 
   router.post('/:id/salvar', member, asyncRoute(async (req, res) => {
