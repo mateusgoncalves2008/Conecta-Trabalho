@@ -1368,7 +1368,50 @@
         form.innerHTML = '<textarea name="comentario" maxlength="2000" rows="2" placeholder="Escreva uma resposta..." required></textarea><button type="submit" aria-label="Enviar resposta"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>'; comment.querySelector('.publication-comment-content').appendChild(form); form.querySelector('textarea').focus();
         form.addEventListener('submit', async ev => { ev.preventDefault(); const field = form.querySelector('textarea'); const value = field.value.trim(); if (!value) return; const send = form.querySelector('button'); send.disabled = true; try { await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios', { method: 'POST', body: JSON.stringify({ comentario: value, comentarioPaiId: commentId }) }); const post = postsById.get(String(card.dataset.postId)); if (post) post.totalComentarios = Number(post.totalComentarios || 0) + 1; const count = card.querySelector('[data-comment-total]'); if (count && post) count.textContent = post.totalComentarios.toLocaleString('pt-BR'); await loadPostComments(card, true); toast('Resposta publicada.'); } catch (error) { toast(error.message); } finally { send.disabled = false; } }); return;
       }
-      if (action === 'comment-edit') { const oldText = comment.querySelector('.publication-comment-bubble p').textContent; const value = window.prompt('Edite seu comentário:', oldText); if (value == null || !value.trim() || value.trim() === oldText) return; try { await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios/' + encodeURIComponent(commentId), { method: 'PUT', body: JSON.stringify({ comentario: value.trim() }) }); await loadPostComments(card, true); } catch (error) { toast(error.message); } return; }
+      if (action === 'comment-edit') {
+        const content = comment.querySelector('.publication-comment-content');
+        const bubble = content?.querySelector('.publication-comment-bubble');
+        const oldText = bubble?.querySelector('p')?.textContent || '';
+        if (!content || !bubble || content.querySelector('[data-inline-edit-form]')) return;
+        const form = document.createElement('form');
+        form.className = 'publication-comment-form publication-comment-edit-form';
+        form.dataset.inlineEditForm = 'true';
+        form.innerHTML = '<textarea name="comentario" maxlength="2000" rows="2" required></textarea><button type="submit" aria-label="Salvar edição"><i class="fa-solid fa-check" aria-hidden="true"></i></button><button type="button" class="publication-comment-edit-cancel">Cancelar</button>';
+        form.querySelector('textarea').value = oldText;
+        bubble.hidden = true;
+        const actions = content.querySelector('.publication-comment-actions');
+        if (actions) actions.hidden = true;
+        content.appendChild(form);
+        const field = form.querySelector('textarea');
+        field.focus();
+        field.setSelectionRange(field.value.length, field.value.length);
+        form.querySelector('.publication-comment-edit-cancel').addEventListener('click', () => {
+          form.remove();
+          bubble.hidden = false;
+          if (actions) actions.hidden = false;
+        });
+        form.addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const value = field.value.trim();
+          if (!value || value === oldText || form.dataset.saving === 'true') return;
+          form.dataset.saving = 'true';
+          const save = form.querySelector('[type="submit"]');
+          save.disabled = true;
+          try {
+            await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios/' + encodeURIComponent(commentId), {
+              method: 'PUT',
+              body: JSON.stringify({ comentario: value })
+            });
+            await loadPostComments(card, true);
+            toast('Comentário atualizado.');
+          } catch (error) {
+            toast(error.message || 'Não foi possível editar o comentário.');
+            delete form.dataset.saving;
+            save.disabled = false;
+          }
+        });
+        return;
+      }
       if (!window.confirm('Deseja remover este comentário?')) return; try { await api('/api/publicacoes/' + encodeURIComponent(card.dataset.postId) + '/comentarios/' + encodeURIComponent(commentId), { method: 'DELETE' }); const post = postsById.get(String(card.dataset.postId)); if (post) post.totalComentarios = Math.max(0, Number(post.totalComentarios || 0) - 1); const count = card.querySelector('[data-comment-total]'); if (count && post) count.textContent = post.totalComentarios.toLocaleString('pt-BR'); await loadPostComments(card, true); } catch (error) { toast(error.message); } return;
     }
     if (action === 'follow-company') {
