@@ -703,7 +703,7 @@ const sendCompanyVerificationEmail = async (email, code, companyName) => {
     service: 'gmail',
     auth: {
       user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_APP_PASSWORD.replace(/\\s/g, '')
+      pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, '')
     },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
@@ -777,7 +777,7 @@ const sendPasswordRecoveryEmail = async (email, code) => {
   }
   const transporter = nodemailer.createTransport({
     service: 'gmail',
-    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD.replace(/\\s/g, '') },
+    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, '') },
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000
   });
   const text = [
@@ -786,7 +786,7 @@ const sendPasswordRecoveryEmail = async (email, code) => {
     'Use o código abaixo para continuar:', '', code, '',
     'Este código expira em 10 minutos e só pode ser usado uma vez.',
     'Se você não solicitou esta recuperação, ignore este e-mail.'
-  ].join('\\n');
+  ].join('\n');
   const html = [
     '<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><body style="margin:0;padding:32px 12px;background:#f3f5f8;font-family:Arial,sans-serif;color:#263445">',
     '<table role="presentation" width="100%" style="max-width:540px;margin:auto;background:#fff;border:1px solid #e4e8ee;border-radius:12px;padding:28px"><tr><td>',
