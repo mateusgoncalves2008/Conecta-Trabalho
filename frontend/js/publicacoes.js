@@ -776,7 +776,7 @@
       }
     }
     try {
-      const params = new URLSearchParams({ limit: '10', cursor: String(cursor || 0) });
+      const params = new URLSearchParams({ limit: '10', cursor: String(reset ? 0 : (cursor || 0)) });
       if (publicationSearchTerm.trim()) params.set('q', publicationSearchTerm.trim().slice(0, 100));
       const result = await api('/api/publicacoes?' + params.toString());
       if (feedSkeletonTimer) {
