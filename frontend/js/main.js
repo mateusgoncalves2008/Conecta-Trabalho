@@ -67,8 +67,7 @@
     ['#job-detail-content', 'jobDetail'],
     ['#company-public-content', 'companyProfile'],
     ['#public-candidate-content', 'candidateProfile'],
-    ['#all-jobs', 'jobCards'],
-    ['#featured-jobs', 'jobCards'],
+    // Vagas controla seu próprio skeleton junto ao ciclo real da consulta.
     ['#company-jobs-content', 'companyJobs'],
     ['#directory-results', 'directory'],
     ['#moderation-list', 'reports'],
