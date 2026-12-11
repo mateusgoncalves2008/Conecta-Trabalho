@@ -353,6 +353,18 @@ const securitySchemaReady = profileSchemaReady.then(() => pool.query(`
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     ultimo_acesso_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  CREATE TABLE IF NOT EXISTS dispositivos_confiaveis (
+    id BIGSERIAL PRIMARY KEY,
+    usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    user_agent TEXT,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ultimo_acesso_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expira_em TIMESTAMPTZ NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_dispositivos_confiaveis_usuario
+    ON dispositivos_confiaveis(usuario_id, ultimo_acesso_em DESC);
+
   CREATE INDEX IF NOT EXISTS idx_sessoes_dispositivos_usuario
     ON sessoes_dispositivos(usuario_id, ultimo_acesso_em DESC);
   CREATE TABLE IF NOT EXISTS eventos_seguranca (
@@ -430,6 +442,44 @@ const verifyTotpCode = (secret, supplied) => {
 };
 const recordSecurityEvent = (userId, type, details = {}) =>
   pool.query('INSERT INTO eventos_seguranca(usuario_id,tipo,detalhes) VALUES($1,$2,$3::jsonb)', [userId, type, JSON.stringify(details)]).catch(error => console.warn('Falha ao registrar evento de segurança:', error.message));
+const TRUSTED_DEVICE_COOKIE = 'conecta.device';
+const TRUSTED_DEVICE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const hashTrustedDeviceToken = token => crypto.createHash('sha256').update(String(token)).digest('hex');
+const readTrustedDeviceCookie = req => {
+  const entry = String(req.headers.cookie || '').split(';').map(value => value.trim())
+    .find(value => value.startsWith(TRUSTED_DEVICE_COOKIE + '='));
+  if (!entry) return '';
+  try { return decodeURIComponent(entry.slice(TRUSTED_DEVICE_COOKIE.length + 1)); } catch (_) { return ''; }
+};
+const setTrustedDeviceCookie = (res, token) => res.cookie(TRUSTED_DEVICE_COOKIE, token, {
+  httpOnly: true, secure: production, sameSite: 'lax', path: '/', maxAge: TRUSTED_DEVICE_MAX_AGE
+});
+const clearTrustedDeviceCookie = res => res.clearCookie(TRUSTED_DEVICE_COOKIE, {
+  httpOnly: true, secure: production, sameSite: 'lax', path: '/'
+});
+const findTrustedDevice = async (req, userId) => {
+  const token = readTrustedDeviceCookie(req);
+  if (!/^[A-Za-z0-9_-]{40,100}$/.test(token)) return false;
+  const found = await pool.query(
+    'SELECT id FROM dispositivos_confiaveis WHERE usuario_id=$1 AND token_hash=$2 AND expira_em>NOW()',
+    [userId, hashTrustedDeviceToken(token)]
+  );
+  if (!found.rowCount) return false;
+  await pool.query(
+    "UPDATE dispositivos_confiaveis SET ultimo_acesso_em=NOW(),expira_em=NOW()+INTERVAL '30 days' WHERE id=$1",
+    [found.rows[0].id]
+  );
+  return true;
+};
+const issueTrustedDevice = async (res, userId, req) => {
+  const token = crypto.randomBytes(32).toString('base64url');
+  await pool.query(
+    "INSERT INTO dispositivos_confiaveis(usuario_id,token_hash,user_agent,expira_em) VALUES($1,$2,$3,NOW()+INTERVAL '30 days')",
+    [userId, hashTrustedDeviceToken(token), clean(req.get('user-agent'), 500)]
+  );
+  setTrustedDeviceCookie(res, token);
+};
+
 const recordSecuritySession = async (req, userId) => {
   try {
     await securitySchemaReady;
@@ -1052,7 +1102,7 @@ app.post('/api/login', limitLogin, asyncRoute(async (req, res) => {
     if (user) await recordSecurityEvent(user.id, 'login_falhou');
     return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
   }
-  if (user.autenticacao_2fa_ativa) {
+  if (user.autenticacao_2fa_ativa && !(await findTrustedDevice(req, user.id))) {
     req.session.regenerate(error => {
       if (error) return res.status(500).json({ erro: 'Não foi possível iniciar a verificação de segurança.' });
       req.session.pendingTwoFactorUserId = user.id;
@@ -1107,7 +1157,8 @@ app.post('/api/login/2fa', limitLogin, asyncRoute(async (req, res) => {
     req.session.save(async saveError => {
       if (saveError) return res.status(500).json({ erro: 'Não foi possível salvar sua sessão.' });
       const alertaSeguranca = await registerLoginDevice(req, user.id);
-      await recordSecurityEvent(user.id, 'login_2fa_realizado');
+      await issueTrustedDevice(res, user.id, req);
+      await recordSecurityEvent(user.id, 'login_2fa_realizado', { dispositivoConfiavel: true });
       res.json({ sucesso: true, usuario: req.session.user, contaReativada, alertaSeguranca });
     });
   });
@@ -1196,6 +1247,7 @@ app.post('/api/recuperar-senha/redefinir', limitPasswordRecovery, asyncRoute(asy
   await pool.query('UPDATE usuarios SET senha_hash=$1 WHERE id=$2', [passwordHash, userId]);
   await pool.query('DELETE FROM sessoes WHERE sess->\'user\'->>\'id\'=$1', [String(userId)]);
   await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1', [userId]);
+  await pool.query('DELETE FROM dispositivos_confiaveis WHERE usuario_id=$1', [userId]);
   await pool.query('DELETE FROM recuperacao_senhas WHERE usuario_id=$1', [userId]);
   await recordSecurityEvent(userId, 'senha_redefinida_por_email');
   res.json({ sucesso: true, mensagem: 'Senha alterada com sucesso. Entre com sua nova senha.' });
@@ -1215,6 +1267,8 @@ app.post('/api/seguranca/senha', auth, limitLogin, asyncRoute(async (req,res) =>
   if (!found.rowCount || !(await bcrypt.compare(atual, found.rows[0].senha_hash))) return res.status(401).json({ erro: 'A senha atual está incorreta.' });
   const hash = await bcrypt.hash(nova,12);
   await pool.query('UPDATE usuarios SET senha_hash=$1 WHERE id=$2', [hash, req.session.user.id]);
+  await pool.query('DELETE FROM dispositivos_confiaveis WHERE usuario_id=$1', [req.session.user.id]);
+  clearTrustedDeviceCookie(res);
   await pool.query("DELETE FROM sessoes WHERE sess->'user'->>'id'=$1 AND sid<>$2", [String(req.session.user.id), req.sessionID]);
   await pool.query('DELETE FROM sessoes_dispositivos WHERE usuario_id=$1 AND session_id<>$2', [req.session.user.id, req.sessionID]);
   await recordSecurityEvent(req.session.user.id, 'senha_alterada');
@@ -1251,6 +1305,8 @@ app.delete('/api/seguranca/2fa', auth, limitLogin, asyncRoute(async (req,res) =>
   if (!result.rows[0].autenticacao_2fa_ativa || !result.rows[0].autenticacao_2fa_segredo) return res.status(400).json({ erro:'A autenticação em duas etapas não está ativa.' });
   if (!verifyTotpCode(decryptSecuritySecret(result.rows[0].autenticacao_2fa_segredo),req.body.codigo)) return res.status(401).json({ erro:'Código de autenticação incorreto.' });
   await pool.query('UPDATE usuarios SET autenticacao_2fa_ativa=FALSE,autenticacao_2fa_segredo=NULL WHERE id=$1', [req.session.user.id]);
+  await pool.query('DELETE FROM dispositivos_confiaveis WHERE usuario_id=$1', [req.session.user.id]);
+  clearTrustedDeviceCookie(res);
   await recordSecurityEvent(req.session.user.id, '2fa_desativada');
   res.json({ sucesso:true, ativa:false });
 }));
