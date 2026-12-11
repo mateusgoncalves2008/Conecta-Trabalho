@@ -54,6 +54,7 @@
     root.className = 'company-public-layout';
     root.innerHTML = '<section class="company-public-hero"><div class="company-public-cover">' + banner + '</div><div class="company-public-identity">' + photo + '<div class="company-public-heading"><h1>' + name + '</h1><p class="company-public-tagline">' + safe(profile.titulo_profissional || profile.empresa_setor || '') + '</p><p class="company-public-meta">' + safe(profile.cidade || '') + '</p></div></div></section>';
     root.setAttribute('data-profile-cache-painted', 'true');
+    root.removeAttribute('aria-busy');
   };
   window.ConectaProfileImageCache = { read, write, paintPrivate, paintPublic };
 })();
