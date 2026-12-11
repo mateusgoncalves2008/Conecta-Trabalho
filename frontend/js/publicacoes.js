@@ -539,8 +539,13 @@
       clearTimeout(timeout);
     }
     if (currentUser) {
-      try { const prefs = await api('/api/preferencias'); feedAudioPreference = prefs.preferencias?.videosComAudio === true; }
-      catch (_) { feedAudioPreference = false; }
+      // A preferência de áudio não bloqueia o carregamento do feed.
+      // Ela é recuperada em paralelo enquanto as publicações são consultadas.
+      api('/api/preferencias')
+        .then(prefs => {
+          feedAudioPreference = prefs.preferencias?.videosComAudio === true;
+        })
+        .catch(() => { feedAudioPreference = false; });
       createEntry.hidden = false;
       composer.hidden = true;
       const accountName = currentUser.nomeEmpresa || currentUser.nome || currentUser.nome_empresa || 'Minha conta';
