@@ -361,6 +361,8 @@ async function finishPrivateProfileImageLoading(root,image,cover) {
  const overlay=root?.querySelector('[data-profile-image-loading]');if(overlay)overlay.hidden=true;
 }
 async function loadCandidate() {
+    const cachedProfile = window.ConectaProfileImageCache?.read('private-candidato');
+    if (cachedProfile) { window.ConectaProfileImageCache.paintPrivate('candidato', cachedProfile); const overlay = document.querySelector('#meu-perfil [data-profile-image-loading]'); if (overlay) overlay.hidden = true; }
     const container = document.getElementById('candidate-applications');
     const [data, profileData] = await Promise.all([
       Conecta.api('/api/painel/candidato'),
@@ -368,6 +370,7 @@ async function loadCandidate() {
     ]);
     const applications = Array.isArray(data.candidaturas) ? data.candidaturas : [];
     renderCandidateProfile(profileData.perfil || {});
+    window.ConectaProfileImageCache?.write('private-candidato', profileData.perfil || {});
     await finishPrivateProfileImageLoading(document.getElementById('meu-perfil'),document.getElementById('candidate-profile-avatar'),document.getElementById('candidate-cover'));
     await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
@@ -1396,8 +1399,11 @@ async function loadCandidate() {
   }
 
   async function loadCompanyProfile() {
+    const cachedProfile = window.ConectaProfileImageCache?.read('private-empresa');
+    if (cachedProfile) { window.ConectaProfileImageCache.paintPrivate('empresa', cachedProfile); const overlay = document.querySelector('.company-profile-card [data-profile-image-loading]'); if (overlay) overlay.hidden = true; }
     const data = await Conecta.api('/api/empresa/perfil');
     companyProfileCache = data.perfil || {};
+    window.ConectaProfileImageCache?.write('private-empresa', companyProfileCache);
     const profile = companyProfileCache;
     const companyPhotoVisibility = profile.visibilidade_foto || 'todos';
     const companyVisibilityNames = { usuarios: 'Todos os usuários', todos: 'Todos' };
