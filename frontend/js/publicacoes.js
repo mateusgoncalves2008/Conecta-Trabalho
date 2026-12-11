@@ -711,46 +711,86 @@
   let feedSkeletonTimer = null;
 
   const publicationSearchTerm = new URLSearchParams(window.location.search).get('q') || '';
+  const publicationCacheKey = 'conecta-publication-feed-v1:' +
+    String(currentUser?.id || 'guest') + ':' + publicationSearchTerm.trim().toLowerCase();
+  const publicationCacheTtl = 3 * 60 * 1000;
+
+  function readPublicationCache() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(publicationCacheKey) || 'null');
+      if (!cached || !Array.isArray(cached.publicacoes) ||
+          Date.now() - Number(cached.savedAt || 0) > publicationCacheTtl) return null;
+      return cached;
+    } catch {
+      return null;
+    }
+  }
+
+  function writePublicationCache(result) {
+    try {
+      sessionStorage.setItem(publicationCacheKey, JSON.stringify({
+        publicacoes: result.publicacoes || [],
+        proximoCursor: result.proximoCursor ?? null,
+        savedAt: Date.now()
+      }));
+    } catch {}
+  }
+
+  function displayPostsResult(result, reset) {
+    const posts = Array.isArray(result.publicacoes) ? result.publicacoes : [];
+    if (reset) {
+      feed.innerHTML = '';
+      postsById.clear();
+    }
+    if (!posts.length && reset) {
+      feed.innerHTML = '<div class="feed-empty">Ainda não há publicações. Volte em breve para conferir as novidades.</div>';
+    } else if (posts.length) {
+      posts.forEach(post => postsById.set(String(post.id), post));
+      feed.insertAdjacentHTML('beforeend', posts.map((post, index) => renderPost(post, index)).join(''));
+      observeLazyVideos(feed);
+    }
+    cursor = result.proximoCursor ?? null;
+    feed.setAttribute('aria-busy', 'false');
+    const countLabel = document.getElementById('feed-count-label');
+    if (countLabel) countLabel.textContent = posts.length
+      ? (publicationSearchTerm ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Novidades de candidatos e empresas')
+      : (publicationSearchTerm ? 'Nenhuma publicação encontrada para essa hashtag' : 'Publicações da comunidade');
+  }
 
   async function loadPosts(reset) {
     if (loading) return;
     loading = true;
+    let hasCachedContent = false;
     if (reset) {
       cursor = 0;
-      feed.setAttribute('aria-busy', 'true');
-      feed.innerHTML = '';
-      feedSkeletonTimer = window.setTimeout(() => {
-        if (loading) feed.innerHTML = renderFeedSkeleton();
-      }, 400);
+      const cached = readPublicationCache();
+      if (cached) {
+        displayPostsResult(cached, true);
+        hasCachedContent = true;
+      } else {
+        feed.setAttribute('aria-busy', 'true');
+        feed.innerHTML = '';
+        feedSkeletonTimer = window.setTimeout(() => {
+          if (loading && !hasCachedContent) feed.innerHTML = renderFeedSkeleton();
+        }, 400);
+      }
     }
     try {
-      const params = new URLSearchParams({ limit: '10', cursor: String(cursor) });
+      const params = new URLSearchParams({ limit: '10', cursor: String(cursor || 0) });
       if (publicationSearchTerm.trim()) params.set('q', publicationSearchTerm.trim().slice(0, 100));
       const result = await api('/api/publicacoes?' + params.toString());
       if (feedSkeletonTimer) {
         clearTimeout(feedSkeletonTimer);
         feedSkeletonTimer = null;
       }
-      const posts = result.publicacoes || [];
-      if (reset) feed.innerHTML = '';
-      if (!posts.length && reset) {
-        feed.innerHTML = '<div class="feed-empty">Ainda não há publicações. Volte em breve para conferir as novidades.</div>';
-      } else {
-        posts.forEach(post => postsById.set(String(post.id), post));
-        feed.insertAdjacentHTML('beforeend', posts.map((post, index) => renderPost(post, index)).join(''));
-        observeLazyVideos(feed);
-      }
-      feed.setAttribute('aria-busy', 'false');
-      cursor = result.proximoCursor;
-      document.getElementById('feed-count-label').textContent = posts.length
-        ? (publicationSearchTerm ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Novidades de candidatos e empresas')
-        : (publicationSearchTerm ? 'Nenhuma publicação encontrada para essa hashtag' : 'Publicações da comunidade');
+      if (reset) writePublicationCache(result);
+      displayPostsResult(result, reset);
     } catch (error) {
-      if (reset) {
+      if (reset && !hasCachedContent) {
         feed.setAttribute('aria-busy', 'false');
         feed.innerHTML = '<div class="feed-empty">Não foi possível carregar as publicações. Atualize a página para tentar novamente.</div>';
       }
-      toast(error.message);
+      if (!hasCachedContent) toast(error.message);
     } finally {
       if (feedSkeletonTimer) {
         clearTimeout(feedSkeletonTimer);
