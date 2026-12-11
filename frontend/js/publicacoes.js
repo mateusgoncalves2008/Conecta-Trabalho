@@ -713,7 +713,7 @@
   const publicationSearchTerm = new URLSearchParams(window.location.search).get('q') || '';
   const publicationCacheKey = 'conecta-publication-feed-v1:' +
     String(currentUser?.id || 'guest') + ':' + publicationSearchTerm.trim().toLowerCase();
-  const publicationCacheTtl = 3 * 60 * 1000;
+  const publicationCacheTtl = 24 * 60 * 60 * 1000;
 
   function readPublicationCache() {
     try {
