@@ -348,7 +348,19 @@
     }
   }
 
-  async function loadCandidate() {
+  function waitForProfileImageElement(image, timeoutMs = 4000) {
+ if (!image || !image.getAttribute('src') || image.complete) return Promise.resolve();
+ return Promise.race([new Promise(resolve => { image.addEventListener('load',resolve,{once:true}); image.addEventListener('error',resolve,{once:true}); }),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
+}
+function preloadProfileBackground(element,timeoutMs=4000) {
+ if(!element)return Promise.resolve(); const bg=getComputedStyle(element).backgroundImage; const m=bg&&bg.match(/^url\(["']?(.*?)["']?\)$/); if(!m||!m[1])return Promise.resolve();
+ return Promise.race([new Promise(resolve=>{const img=new Image();img.onload=img.onerror=resolve;img.src=m[1];if(img.complete)resolve();}),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
+}
+async function finishPrivateProfileImageLoading(root,image,cover) {
+ await Promise.all([waitForProfileImageElement(image),preloadProfileBackground(cover)]);
+ const overlay=root?.querySelector('[data-profile-image-loading]');if(overlay)overlay.hidden=true;
+}
+async function loadCandidate() {
     const container = document.getElementById('candidate-applications');
     const [data, profileData] = await Promise.all([
       Conecta.api('/api/painel/candidato'),
@@ -356,6 +368,7 @@
     ]);
     const applications = Array.isArray(data.candidaturas) ? data.candidaturas : [];
     renderCandidateProfile(profileData.perfil || {});
+    await finishPrivateProfileImageLoading(document.getElementById('meu-perfil'),document.getElementById('candidate-profile-avatar'),document.getElementById('candidate-cover'));
     await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
     if (publicProfileToggle) {
@@ -1410,6 +1423,7 @@
     const cover = document.getElementById('company-cover');
     cover.style.backgroundImage = profile.banner_perfil ? 'url("' + profile.banner_perfil + '")' : '';
     cover.classList.toggle('has-image', Boolean(profile.banner_perfil));
+    await finishPrivateProfileImageLoading(document.querySelector('.company-profile-card'),logo,cover);
   }
 
   async function prepareCompanyProfileImage(file, width, height) {
