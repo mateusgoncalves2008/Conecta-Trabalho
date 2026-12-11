@@ -1543,3 +1543,31 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
 .job-intro-dialog {
   max-height: calc(100dvh - var(--modal-menu-offset) - 24px);
 }
+
+
+/* Modal Editar perfil: cabeçalho fixo e rolagem somente no formulário. */
+.candidate-edit-dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - var(--modal-menu-offset, 104px) - 24px);
+  overflow: hidden;
+}
+.candidate-edit-heading {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  background: var(--surface, #fff);
+}
+#candidate-profile-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 760px) {
+  .candidate-edit-dialog {
+    max-height: calc(100dvh - var(--modal-menu-offset, 88px) - 16px);
+  }
+}
