@@ -1503,3 +1503,21 @@ html[data-theme="dark"] .candidate-recommendations-show-all,html[data-theme="dar
 
 /* Mantém Vagas salvas logo após o currículo, sem margem vertical herdada. */
 body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
+
+
+/* Mantém as seções inferiores do candidato com a mesma largura da coluna principal do perfil. */
+body[data-panel="candidato"] #empresas-seguidas,
+body[data-panel="candidato"] #notificacoes-empresas,
+body[data-panel="candidato"] #minhas-candidaturas {
+  width: calc(100% - 302px);
+  max-width: calc(100% - 302px);
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  body[data-panel="candidato"] #empresas-seguidas,
+  body[data-panel="candidato"] #notificacoes-empresas,
+  body[data-panel="candidato"] #minhas-candidaturas {
+    width: 100%;
+    max-width: 100%;
+  }
+}
