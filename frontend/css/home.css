@@ -1776,3 +1776,9 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 .company-public-identity .company-public-secondary-action:hover{background:var(--orange);color:#fff}
 @media(max-width:760px){.company-public-identity .company-public-actions{width:100%}.company-public-identity .company-public-secondary-action{width:auto}.company-public-identity .company-public-followers{margin-left:4px}}
 html[data-theme="dark"] .candidate-public-skills span{background:#1d2d42;border-color:#34465a;color:#d6dfeb}
+
+#public-candidate-content[aria-busy="true"],#company-public-content[aria-busy="true"]{position:relative;min-height:440px;overflow:hidden;border-radius:16px;background:var(--surface)}
+#public-candidate-content[aria-busy="true"]::after,#company-public-content[aria-busy="true"]::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 250px 0 var(--soft);animation:public-profile-skeleton-pulse 1.3s ease-in-out infinite}
+#public-candidate-content[aria-busy="true"]::before,#company-public-content[aria-busy="true"]::before{content:"";position:absolute;z-index:31;top:275px;left:30px;width:112px;height:112px;border:5px solid var(--surface);border-radius:18px;background:var(--soft);box-shadow:160px 12px 0 -48px var(--soft),160px 42px 0 -48px var(--soft),160px 72px 0 -48px var(--soft);pointer-events:none}
+@keyframes public-profile-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.48}}
+@media(prefers-reduced-motion:reduce){#public-candidate-content[aria-busy="true"]::after,#company-public-content[aria-busy="true"]::after{animation:none}}
