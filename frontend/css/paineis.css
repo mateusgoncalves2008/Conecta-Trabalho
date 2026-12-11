@@ -1503,3 +1503,43 @@ html[data-theme="dark"] .candidate-recommendations-show-all,html[data-theme="dar
 
 /* Mantém Vagas salvas logo após o currículo, sem margem vertical herdada. */
 body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
+
+
+/* Modais dos painéis começam abaixo do cabeçalho fixo. */
+:root { --modal-menu-offset: 104px; }
+@media (max-width: 760px) { :root { --modal-menu-offset: 88px; } }
+.candidate-edit-backdrop,
+.candidate-photo-viewer,
+.candidate-image-editor,
+.candidate-photo-update-modal,
+.candidate-camera-modal,
+.company-cover-modal,
+.company-profile-edit-modal,
+.banner-guidelines-backdrop,
+.company-logo-modal,
+.company-photo-update-modal,
+.candidate-academic-modal,
+.candidate-suggestions-backdrop,
+.job-intro-backdrop {
+  top: var(--modal-menu-offset) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.candidate-edit-dialog,
+.candidate-photo-dialog,
+.candidate-image-editor-dialog,
+.candidate-photo-update-dialog,
+.candidate-camera-dialog,
+.company-cover-modal-dialog,
+.company-profile-edit-dialog,
+.company-logo-modal-dialog,
+.company-photo-update-dialog,
+.candidate-academic-dialog,
+.candidate-suggestions-dialog,
+.job-intro-dialog {
+  max-height: calc(100dvh - var(--modal-menu-offset) - 24px);
+}
