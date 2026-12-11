@@ -1499,3 +1499,7 @@ html[data-theme="dark"] .candidate-text-toggle { color: var(--ink); }
 .candidate-suggestions-open{overflow:hidden}
 @media(max-width:760px){.candidate-recommendations-card{padding:18px}.candidate-suggestions-backdrop{padding:10px}.candidate-suggestions-dialog>header{padding:16px}.candidate-suggestions-modal-list{padding:0 16px}}
 html[data-theme="dark"] .candidate-recommendations-show-all,html[data-theme="dark"] .candidate-follow-action{color:var(--ink)}
+
+
+/* Mantém Vagas salvas logo após o currículo, sem margem vertical herdada. */
+body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
