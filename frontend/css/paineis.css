@@ -1571,3 +1571,31 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
     max-height: calc(100dvh - var(--modal-menu-offset, 88px) - 16px);
   }
 }
+
+
+/* Os modais não escurecem a página: somente a janela do modal ganha destaque. */
+.candidate-edit-backdrop,
+.candidate-photo-viewer,
+.candidate-image-editor,
+.candidate-photo-update-modal,
+.candidate-camera-modal,
+.company-cover-modal,
+.company-profile-edit-modal,
+.banner-guidelines-backdrop,
+.company-logo-modal,
+.company-photo-update-modal,
+.candidate-academic-modal,
+.candidate-suggestions-backdrop,
+.job-intro-backdrop,
+.application-modal,
+.accessibility-backdrop {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.company-cover-modal-backdrop,
+.company-profile-edit-backdrop {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
