@@ -709,6 +709,14 @@
   }
 
   let feedSkeletonTimer = null;
+  const feedShell = document.getElementById('publication-feed-shell');
+  const feedLoadingOverlay = document.getElementById('publication-feed-loading-overlay');
+
+  function setFeedSkeletonVisible(visible) {
+    if (!feedShell || !feedLoadingOverlay) return;
+    feedShell.classList.toggle('is-loading', Boolean(visible));
+    feedLoadingOverlay.hidden = !visible;
+  }
 
   const publicationSearchTerm = new URLSearchParams(window.location.search).get('q') || '';
   function getPublicationCacheKey() {
@@ -772,9 +780,10 @@
       } else {
         feed.setAttribute('aria-busy', 'true');
         feed.innerHTML = '';
+        setFeedSkeletonVisible(false);
         feedSkeletonTimer = window.setTimeout(() => {
-          if (loading && !hasCachedContent) feed.innerHTML = renderFeedSkeleton();
-        }, 400);
+          if (loading && !hasCachedContent) setFeedSkeletonVisible(true);
+        }, 250);
       }
     }
     try {
@@ -787,10 +796,12 @@
       }
       if (reset) writePublicationCache(result);
       displayPostsResult(result, reset);
+      if (reset) setFeedSkeletonVisible(false);
     } catch (error) {
       if (reset && !hasCachedContent) {
         feed.setAttribute('aria-busy', 'false');
         feed.innerHTML = '<div class="feed-empty">Não foi possível carregar as publicações. Atualize a página para tentar novamente.</div>';
+        setFeedSkeletonVisible(false);
       }
       if (!hasCachedContent) toast(error.message);
     } finally {
@@ -798,6 +809,7 @@
         clearTimeout(feedSkeletonTimer);
         feedSkeletonTimer = null;
       }
+      if (reset && hasCachedContent) setFeedSkeletonVisible(false);
       loading = false;
     }
   }
