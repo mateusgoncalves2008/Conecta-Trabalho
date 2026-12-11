@@ -9,10 +9,14 @@
   const monthNames = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   if (!id || !/^\d+$/.test(id)) { root.removeAttribute('aria-busy'); root.textContent='Perfil não encontrado.'; return; }
 
+  function waitForProfileImages(container,timeoutMs=4500) {
+    const imgs=Array.from(container.querySelectorAll('.company-public-hero img')).filter(img=>!img.complete);if(!imgs.length)return Promise.resolve();
+    return Promise.race([Promise.all(imgs.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}))),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
+  }
   Promise.all([
     Conecta.api('/api/candidatos/' + encodeURIComponent(id) + '/publico'),
     Conecta.api('/api/me').catch(() => ({ usuario: null }))
-  ]).then(([{perfil:p}, sessionData]) => {
+  ]).then(async ([{perfil:p}, sessionData]) => {
     const currentUser = sessionData.usuario || null;
     const name = p.nome || 'Profissional';
     const photo = p.foto_perfil
@@ -47,7 +51,6 @@
       p.modalidade_preferida ? ['Modalidade',p.modalidade_preferida] : null
     ].filter(Boolean);
     root.className='company-public-layout';
-    root.removeAttribute('aria-busy');
     root.innerHTML =
       '<section class="company-public-hero" aria-labelledby="candidate-public-name">'+
         '<div class="company-public-cover">'+banner+'</div>'+
@@ -65,6 +68,8 @@
           '<button type="button" data-candidate-tab="competencias">Competências</button>'+
         '</nav></section><div class="company-public-tab-content" id="candidate-public-tab-content" aria-live="polite"></div>';
 
+    await waitForProfileImages(root);
+    root.removeAttribute('aria-busy');
     const content=root.querySelector('#candidate-public-tab-content');
     const tabs=[...root.querySelectorAll('[data-candidate-tab]')];
     const details=(info.length||p.curriculo_url)?'<section class="company-public-panel"><span class="company-public-section-kicker">PERFIL PROFISSIONAL</span><h2>Informações profissionais</h2>'+
