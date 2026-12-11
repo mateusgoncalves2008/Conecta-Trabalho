@@ -122,16 +122,16 @@
   // Destaca o item de navegação correspondente à página atual.
   // A classe .active já possui a barra laranja definida no CSS compartilhado.
   const normalizeNavPath = value => {
-    const path = new URL(value, window.location.origin).pathname.replace(/\\/+$/, '') || '/';
+    const path = new URL(value, window.location.origin).pathname.replace(/\/+$/, '') || '/';
     return path.toLowerCase();
   };
   const currentNavPath = normalizeNavPath(window.location.pathname);
   const navAliases = [
     { matches: path => path === '/' || path === '/index.html', target: '/' },
-    { matches: path => /\\/(vagas|vaga-detalhes)\\.html$/.test(path), target: '/pages/vagas.html' },
-    { matches: path => /\\/(publicacoes|publicacoes-salvas)\\.html$/.test(path), target: '/pages/publicacoes.html' },
-    { matches: path => /\\/como-funciona\\.html$/.test(path), target: '/pages/como-funciona.html' },
-    { matches: path => /\\/sobre\\.html$/.test(path), target: '/pages/sobre.html' }
+    { matches: path => /\/(vagas|vaga-detalhes)\.html$/.test(path), target: '/pages/vagas.html' },
+    { matches: path => /\/(publicacoes|publicacoes-salvas)\.html$/.test(path), target: '/pages/publicacoes.html' },
+    { matches: path => /\/como-funciona\.html$/.test(path), target: '/pages/como-funciona.html' },
+    { matches: path => /\/sobre\.html$/.test(path), target: '/pages/sobre.html' }
   ];
   const activeNavAlias = navAliases.find(alias => alias.matches(currentNavPath));
   document.querySelectorAll('.site-header .main-nav a').forEach(link => {
