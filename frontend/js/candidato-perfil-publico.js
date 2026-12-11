@@ -13,11 +13,14 @@
     const imgs=Array.from(container.querySelectorAll('.company-public-hero img')).filter(img=>!img.complete);if(!imgs.length)return Promise.resolve();
     return Promise.race([Promise.all(imgs.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}))),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
   }
+  const cachedPublicProfile = window.ConectaProfileImageCache?.read('public-candidato:' + id);
+  if (cachedPublicProfile) window.ConectaProfileImageCache.paintPublic('candidato', cachedPublicProfile, root);
   Promise.all([
     Conecta.api('/api/candidatos/' + encodeURIComponent(id) + '/publico'),
     Conecta.api('/api/me').catch(() => ({ usuario: null }))
   ]).then(async ([{perfil:p}, sessionData]) => {
     const currentUser = sessionData.usuario || null;
+    window.ConectaProfileImageCache?.write('public-candidato:' + id, p);
     const name = p.nome || 'Profissional';
     const photo = p.foto_perfil
       ? '<img class="company-public-logo" src="'+esc(p.foto_perfil)+'" alt="Foto de '+esc(name)+'">'
