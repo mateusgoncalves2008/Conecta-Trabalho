@@ -1030,3 +1030,12 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
 @media(prefers-reduced-motion:reduce){.publication-like-burst{animation-duration:.01ms}}
 
 .feed-load-sentinel{height:1px;min-height:1px;pointer-events:none}
+
+
+/* O skeleton fica sobre o feed enquanto os dados reais são buscados e renderizados por baixo. */
+.publication-feed-shell{position:relative;min-width:0}
+.publication-feed-loading-overlay{position:absolute;z-index:3;inset:0;display:grid;align-content:start;gap:12px;padding:0;background:var(--page);pointer-events:none}
+.publication-feed-loading-overlay[hidden]{display:none!important}
+.publication-feed-loading-skeleton{display:grid;gap:12px}
+.publication-feed-loading-overlay .publication-skeleton{background:var(--surface)}
+.publication-feed-shell.is-loading .publication-feed{min-height:220px}
