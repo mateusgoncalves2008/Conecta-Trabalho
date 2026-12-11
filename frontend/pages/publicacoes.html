@@ -126,8 +126,29 @@
 
     <section class="feed-section" aria-label="Feed de publicações">
       <div class="feed-heading"><h2>Mais recentes</h2><span id="feed-count-label">Publicações da comunidade</span></div>
-      <div class="publication-feed" id="publication-feed" aria-live="polite">
-        <div class="feed-loading">Carregando publicações...</div>
+      <div class="publication-feed-shell" id="publication-feed-shell">
+        <div class="publication-feed" id="publication-feed" aria-live="polite" aria-busy="false">
+          <div class="feed-loading">Carregando publicações...</div>
+        </div>
+        <div class="publication-feed-loading-overlay" id="publication-feed-loading-overlay" aria-hidden="true" hidden>
+          <div class="publication-feed-loading-skeleton">
+            <article class="publication-skeleton">
+              <div class="skeleton-header"><div class="skeleton-avatar skeleton-pulse"></div><div class="skeleton-author"><div class="skeleton-line skeleton-line-wide skeleton-pulse"></div><div class="skeleton-line skeleton-line-short skeleton-pulse"></div></div></div>
+              <div class="skeleton-description"><div class="skeleton-line skeleton-pulse" style="width:96%"></div><div class="skeleton-line skeleton-pulse"></div><div class="skeleton-line skeleton-pulse"></div></div>
+              <div class="skeleton-media skeleton-pulse"></div><div class="skeleton-actions"><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div></div>
+            </article>
+            <article class="publication-skeleton">
+              <div class="skeleton-header"><div class="skeleton-avatar skeleton-pulse"></div><div class="skeleton-author"><div class="skeleton-line skeleton-line-wide skeleton-pulse"></div><div class="skeleton-line skeleton-line-short skeleton-pulse"></div></div></div>
+              <div class="skeleton-description"><div class="skeleton-line skeleton-pulse" style="width:96%"></div><div class="skeleton-line skeleton-pulse"></div><div class="skeleton-line skeleton-pulse"></div></div>
+              <div class="skeleton-actions"><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div></div>
+            </article>
+            <article class="publication-skeleton">
+              <div class="skeleton-header"><div class="skeleton-avatar skeleton-pulse"></div><div class="skeleton-author"><div class="skeleton-line skeleton-line-wide skeleton-pulse"></div><div class="skeleton-line skeleton-line-short skeleton-pulse"></div></div></div>
+              <div class="skeleton-description"><div class="skeleton-line skeleton-pulse" style="width:96%"></div><div class="skeleton-line skeleton-pulse"></div><div class="skeleton-line skeleton-pulse"></div></div>
+              <div class="skeleton-media skeleton-pulse"></div><div class="skeleton-actions"><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div><div class="skeleton-action skeleton-pulse"></div></div>
+            </article>
+          </div>
+        </div>
       </div>
       <div id="feed-load-sentinel" class="feed-load-sentinel" aria-hidden="true"></div>
     </section>
