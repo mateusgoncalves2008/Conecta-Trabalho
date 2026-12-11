@@ -480,6 +480,24 @@
     ? (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB'
     : Math.ceil(bytes / 1024) + ' KB';
 
+  let sidebarProfilePromise = Promise.resolve();
+
+  function waitForProfileImages(root, timeoutMs = 3500) {
+    if (!root) return Promise.resolve();
+    const images = Array.from(root.querySelectorAll('img')).filter(img =>
+      img.getAttribute('src') && !img.complete
+    );
+    if (!images.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(images.map(img => new Promise(resolve => {
+        if (img.complete) return resolve();
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      }))),
+      new Promise(resolve => window.setTimeout(resolve, timeoutMs))
+    ]);
+  }
+
   async function loadSidebarProfile() {
     const sidebar = document.getElementById('feed-profile-sidebar');
     const card = document.getElementById('feed-profile-card');
@@ -526,6 +544,10 @@
     if (edit) edit.href = currentUser.tipo === 'empresa'
       ? '/pages/empresa.html'
       : '/pages/candidato.html';
+
+    // Só revela o cartão lateral depois que a foto e o banner terminarem
+    // de carregar (ou após o limite de espera, caso uma imagem falhe).
+    await waitForProfileImages(card);
     sidebar.hidden = false;
   }
 
@@ -552,7 +574,7 @@
       document.getElementById('composer-account').textContent = accountName;
       const avatarUrl = currentUser.fotoPerfil || currentUser.foto_perfil || currentUser.foto || currentUser.avatar || '';
       profileAvatar.innerHTML = avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="">' : '<span>' + escapeHTML(initials(accountName)) + '</span>';
-      void loadSidebarProfile();
+      sidebarProfilePromise = loadSidebarProfile();
       void api('/api/publicacoes/moderacao/acesso').then(moderation => {
         if (!moderation.autorizado) return;
         const shortcut = document.createElement('a');
@@ -796,7 +818,16 @@
       }
       if (reset) writePublicationCache(result);
       displayPostsResult(result, reset);
-      if (reset) setFeedSkeletonVisible(false);
+      if (reset) {
+        // Mantém o esqueleto sobre o feed até as fotos dos autores e o
+        // cartão lateral (foto + banner) estarem prontos.
+        await Promise.all([
+          waitForProfileImages(feed),
+          sidebarProfilePromise
+        ]);
+        await waitForProfileImages(feed);
+        setFeedSkeletonVisible(false);
+      }
     } catch (error) {
       if (reset && !hasCachedContent) {
         feed.setAttribute('aria-busy', 'false');
