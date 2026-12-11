@@ -4,6 +4,10 @@
   const profileBackLink = document.getElementById('company-profile-back');
   if (profileBackLink) profileBackLink.hidden = new URLSearchParams(location.search).get('origem') !== 'meu-perfil';
 
+  const requestedCompanyId = new URLSearchParams(location.search).get('id');
+  const cachedPublicCompany = window.ConectaProfileImageCache?.read('public-empresa:' + requestedCompanyId);
+  if (cachedPublicCompany) window.ConectaProfileImageCache.paintPublic('empresa', cachedPublicCompany, root);
+
   function waitForProfileImages(container,timeoutMs=4500) {
     const imgs=Array.from(container.querySelectorAll('.company-public-hero img')).filter(img=>!img.complete);if(!imgs.length)return Promise.resolve();
     return Promise.race([Promise.all(imgs.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}))),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
@@ -204,6 +208,7 @@
         Conecta.api('/api/me').catch(() => ({ usuario: null }))
       ]);
       const company = data.empresa;
+      window.ConectaProfileImageCache?.write('public-empresa:' + id, company);
       const currentUser = sessionData.usuario || null;
       const canFollow = !currentUser || String(currentUser.id) !== String(id);
       const jobs = Array.isArray(data.vagas) ? data.vagas : [];
