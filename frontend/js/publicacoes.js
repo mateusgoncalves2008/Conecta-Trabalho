@@ -711,13 +711,15 @@
   let feedSkeletonTimer = null;
 
   const publicationSearchTerm = new URLSearchParams(window.location.search).get('q') || '';
-  const publicationCacheKey = 'conecta-publication-feed-v1:' +
-    String(currentUser?.id || 'guest') + ':' + publicationSearchTerm.trim().toLowerCase();
+  function getPublicationCacheKey() {
+    return 'conecta-publication-feed-v1:' +
+      String(currentUser?.id || 'guest') + ':' + publicationSearchTerm.trim().toLowerCase();
+  }
   const publicationCacheTtl = 24 * 60 * 60 * 1000;
 
   function readPublicationCache() {
     try {
-      const cached = JSON.parse(sessionStorage.getItem(publicationCacheKey) || 'null');
+      const cached = JSON.parse(sessionStorage.getItem(getPublicationCacheKey()) || 'null');
       if (!cached || !Array.isArray(cached.publicacoes) ||
           Date.now() - Number(cached.savedAt || 0) > publicationCacheTtl) return null;
       return cached;
@@ -728,7 +730,7 @@
 
   function writePublicationCache(result) {
     try {
-      sessionStorage.setItem(publicationCacheKey, JSON.stringify({
+      sessionStorage.setItem(getPublicationCacheKey(), JSON.stringify({
         publicacoes: result.publicacoes || [],
         proximoCursor: result.proximoCursor ?? null,
         savedAt: Date.now()
