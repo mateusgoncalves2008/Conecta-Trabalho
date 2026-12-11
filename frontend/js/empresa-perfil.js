@@ -4,6 +4,10 @@
   const profileBackLink = document.getElementById('company-profile-back');
   if (profileBackLink) profileBackLink.hidden = new URLSearchParams(location.search).get('origem') !== 'meu-perfil';
 
+  function waitForProfileImages(container,timeoutMs=4500) {
+    const imgs=Array.from(container.querySelectorAll('.company-public-hero img')).filter(img=>!img.complete);if(!imgs.length)return Promise.resolve();
+    return Promise.race([Promise.all(imgs.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}))),new Promise(resolve=>window.setTimeout(resolve,timeoutMs))]);
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -218,7 +222,6 @@
       ].filter(Boolean);
 
       root.className = 'company-public-layout';
-      root.removeAttribute('aria-busy');
       root.innerHTML = `
         <section class="company-public-hero" aria-labelledby="company-public-name">
           <div class="company-public-cover">${banner}</div>
@@ -246,6 +249,8 @@
           ${renderSection('inicio', company, jobs, info, website)}
         </div>`;
 
+      await waitForProfileImages(root);
+      root.removeAttribute('aria-busy');
       const actions = root.querySelector('.company-public-actions');
       if (actions && currentUser && String(currentUser.id) === String(id)) {
         const createLink = document.createElement('a');
