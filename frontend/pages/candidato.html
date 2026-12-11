@@ -7,9 +7,9 @@
   <title>Painel do candidato | ConectaTrabalho</title>
   <link rel="stylesheet" href="../css/global.css?v=20261208-toast-drain1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="../css/paineis.css?v=20261204-recommendations1">
+  <link rel="stylesheet" href="../css/paineis.css?v=20261210-profile-image-skeleton1">
   <script src="../js/main.js?v=20261208-toast-drain1" defer></script>
-  <script src="../js/paineis.js?v=20261204-recommendations1" defer></script>
+  <script src="../js/paineis.js?v=20261210-profile-image-skeleton1" defer></script>
 </head>
 <body class="dashboard-page" data-panel="candidato">
   <header class="dashboard-header site-header">
@@ -26,7 +26,7 @@
   </header>
 
   <main class="dashboard-main candidate-profile-page">
-    <section class="candidate-profile-hero" id="meu-perfil"><input type="file" id="candidate-quick-photo-input" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="candidate-quick-cover-input" accept="image/png,image/jpeg,image/webp" hidden>
+    <section class="candidate-profile-hero" id="meu-perfil"><div class="profile-image-loading-overlay" data-profile-image-loading aria-hidden="true"><div class="profile-image-loading-cover"></div><div class="profile-image-loading-row"><i></i><span><b></b><b></b></span></div><div class="profile-image-loading-lines"><b></b><b></b><b></b></div></div><input type="file" id="candidate-quick-photo-input" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="candidate-quick-cover-input" accept="image/png,image/jpeg,image/webp" hidden>
       <div class="candidate-cover" id="candidate-cover"><button type="button" class="candidate-image-change candidate-cover-change" id="candidate-change-cover" aria-label="Alterar banner"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Alterar banner</span></button></div>
       <div class="candidate-identity">
         <div class="candidate-avatar-wrap" id="candidate-avatar-wrap"><img id="candidate-profile-avatar" alt="Foto de perfil" hidden><span id="candidate-profile-initials">CT</span><button type="button" class="candidate-image-change candidate-avatar-change" id="candidate-change-photo" aria-label="Alterar foto de perfil"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Alterar foto</span></button></div>
