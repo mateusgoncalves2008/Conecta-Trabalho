@@ -1689,3 +1689,10 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
     gap: 10px;
   }
 }
+
+/* Foto do perfil: o botão "Alterar foto" é só para computador (hover). No celular, some. */
+@media (hover: none) {
+  .candidate-avatar-change {
+    display: none !important;
+  }
+}

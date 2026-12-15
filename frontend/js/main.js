@@ -1803,4 +1803,15 @@
 
 
   window.Conecta = { api, toast, redirectByUser, renderSkeleton };
+  // Links "Voltar" voltam para a última página visitada; sem histórico, seguem o href.
+  document.addEventListener('click', event => {
+    const backLink = event.target.closest('[data-back-history]');
+    if (!backLink) return;
+    let sameOrigin = false;
+    try { sameOrigin = new URL(document.referrer).origin === window.location.origin; } catch {}
+    if (window.history.length > 1 && sameOrigin) {
+      event.preventDefault();
+      window.history.back();
+    }
+  });
 })();
