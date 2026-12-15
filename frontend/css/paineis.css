@@ -1614,3 +1614,48 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
 @keyframes profile-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.42}}
 @media(max-width:620px){.profile-image-loading-row{gap:12px;padding:0 14px}.profile-image-loading-row>i{width:88px;height:88px;flex-basis:88px}.profile-image-loading-lines{padding-left:114px}}
 @media(prefers-reduced-motion:reduce){.profile-image-loading-overlay *{animation:none!important}}
+
+
+/* ==========================================================
+   PERFIL DO CANDIDATO NO CELULAR: tudo em coluna, sem quebras
+   ========================================================== */
+@media (max-width: 560px) {
+  .candidate-identity {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 0 18px;
+  }
+  .candidate-avatar-wrap {
+    margin-top: -40px;
+  }
+  .candidate-identity-copy {
+    width: 100%;
+    padding: 4px 0 0;
+    text-align: center;
+  }
+  .candidate-identity-copy h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .candidate-identity-copy p,
+  .candidate-identity-copy > span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .candidate-edit-button {
+    position: absolute;
+    top: 118px;
+    right: 14px;
+    margin: 0;
+  }
+  .candidate-contact-line {
+    padding: 12px 18px 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
