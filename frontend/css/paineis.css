@@ -1659,3 +1659,33 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
     overflow-wrap: anywhere;
   }
 }
+
+/* Perfil do candidato no celular: texto e foto cabem sem estourar o card */
+@media (max-width: 560px) {
+  .candidate-avatar-change {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 28px;
+    justify-content: center;
+    font-size: 8px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .candidate-profile-card {
+    padding: 16px;
+  }
+  .candidate-profile-card h2 {
+    font-size: 17px;
+  }
+  .candidate-profile-card p.candidate-profile-text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .candidate-profile-side,
+  .candidate-profile-main-column {
+    gap: 10px;
+  }
+}

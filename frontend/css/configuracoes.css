@@ -651,3 +651,16 @@ html[data-theme="dark"] .security-device-icon{
     padding:7px 18px 16px;
   }
 }
+
+/* Celular: o menu de configurações fica no fluxo normal da página (não desce ao rolar) */
+@media (max-width: 650px) {
+  .settings-sidebar,
+  .settings-sidebar.is-scrolled {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+}

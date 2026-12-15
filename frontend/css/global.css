@@ -2699,3 +2699,14 @@ html[data-theme="dark"] body:has(
     overflow-wrap: anywhere;
   }
 }
+
+/* Menu aberto no celular: a barra de pesquisa e o menu da conta saem da frente */
+@media (max-width: 760px) {
+  .site-header-search { z-index: auto !important; }
+  body:has(.site-header .main-nav.open) .site-header-search,
+  body:has(.site-header .main-nav.open) .account-menu-popover,
+  body:has(.site-header .main-nav.open) .search-suggestions {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
