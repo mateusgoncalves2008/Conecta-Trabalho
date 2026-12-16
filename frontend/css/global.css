@@ -2741,7 +2741,7 @@ html.lenis { scroll-behavior: auto !important; }
   }
 }
 
-/* ===== Tela de carregamento de entrada (ConectaTrabalho) — estilo minimalista ===== */
+
 #ct-preloader {
   position: fixed;
   inset: 0;
@@ -2757,7 +2757,7 @@ html.lenis { scroll-behavior: auto !important; }
 @keyframes ct-curtain { to { transform: translateY(-100%); } }
 .ct-pre-inner { display: grid; justify-items: center; gap: 0; padding: 24px; text-align: center; }
 
-/* Marca: aparece sozinha, sem giros */
+
 .ct-pre-logo {
   display: block;
   width: 56px;
@@ -2767,7 +2767,7 @@ html.lenis { scroll-behavior: auto !important; }
 }
 @keyframes ct-pre-logo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* Nome: revelado da esquerda para a direita, como uma cortina de luz */
+
 .ct-pre-name {
   margin: 28px 0 0;
   font-size: 15px;
@@ -2781,7 +2781,7 @@ html.lenis { scroll-behavior: auto !important; }
 .ct-pre-name span { display: inline-block; }
 @keyframes ct-reveal-x { to { clip-path: inset(0 0 0 0); } }
 
-/* Subtítulo pequeno e espaçado */
+
 .ct-pre-sub {
   margin: 10px 0 0;
   color: rgba(255, 255, 255, .5);
@@ -2792,7 +2792,7 @@ html.lenis { scroll-behavior: auto !important; }
   animation: ct-fade .6s ease 1.2s forwards;
 }
 
-/* Barra fina e status em texto técnico */
+
 .ct-pre-bar {
   position: relative;
   width: min(220px, 60vw);
@@ -2821,7 +2821,7 @@ html.lenis { scroll-behavior: auto !important; }
 @keyframes ct-fade { to { opacity: 1; } }
 .ct-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Saída: tudo some e a tela sobe */
+
 #ct-preloader.is-leaving .ct-pre-logo,
 #ct-preloader.is-leaving .ct-pre-name,
 #ct-preloader.is-leaving .ct-pre-sub,
@@ -2830,12 +2830,12 @@ html.lenis { scroll-behavior: auto !important; }
 
 html.ct-loading, html.ct-loading body { overflow: hidden; }
 
-/* Quem prefere menos movimento vê a tela sem animações */
+
 @media (prefers-reduced-motion: reduce) {
   #ct-preloader *, #ct-preloader { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
 }
 
-/* ===== Menu do celular: visual mais elegante ===== */
+
 @media (max-width: 760px) {
   .site-header .main-nav,
   .site-header .main-nav.open {
@@ -2925,8 +2925,8 @@ html.ct-loading, html.ct-loading body { overflow: hidden; }
   .site-header .main-nav.open a { animation: none !important; }
 }
 
-/* ===== Efeitos de entrada: stagger + movimento elástico ===== */
-/* Só aplica quando o JavaScript está ativo (html.ct-js) */
+
+
 html.ct-js .ct-reveal:not(.ct-reveal-in) {
   opacity: 0;
   transform: translateY(24px) scale(.96);
@@ -2939,7 +2939,7 @@ html.ct-js .ct-reveal.ct-reveal-in {
   opacity: 1;
   transform: none;
 }
-/* Botões com resposta elástica ao toque e ao clique */
+
 .button, button.button, .public-candidate-follow, .directory-filter {
   transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background .15s, border-color .15s, color .15s, box-shadow .15s;
 }
@@ -2950,7 +2950,7 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .button, .button:hover, .button:active { transform: none; transition: background .15s, border-color .15s, color .15s; }
 }
 
-/* ===== Pulso ao confirmar ===== */
+
 .ct-pulse { animation: ct-pulse-kf .55s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes ct-pulse-kf {
   0% { transform: scale(1); }
@@ -2967,8 +2967,7 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .ct-pulse, .toast.show { animation: none; }
 }
 
-/* Cabeçalho em tablet e notebook pequeno (761–1100 px): só a logo, sem o nome,
-   para caber menu, pesquisa, tema e foto dentro da barra */
+
 @media (min-width: 761px) and (max-width: 1100px) {
   .site-header .brand > span:not(.brand-mark) { display: none !important; }
   .site-header .brand .brand-mark-image { width: 38px; height: 38px; flex-basis: 38px; }
@@ -2988,7 +2987,7 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .site-header .header-actions { gap: 8px; }
 }
 
-/* Tablet (761–1100 px): espaçamento equilibrado entre logo, menu, pesquisa e conta */
+
 @media (min-width: 761px) and (max-width: 1100px) {
   .site-header {
     gap: 0 !important;
@@ -3017,7 +3016,7 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .site-header .header-actions { gap: 8px; }
 }
 
-/* ===== Modo escuro: componentes que ainda ficavam brancos ===== */
+
 html[data-theme="dark"] .candidate-academic-section,
 html[data-theme="dark"] .candidate-academic-add,
 html[data-theme="dark"] .candidate-image-editor-dialog,
@@ -3053,7 +3052,7 @@ html[data-theme="dark"] .company-code-notice-icon {
   color: #ffb18b !important;
 }
 
-/* ===== Sistema de curvas: acompanha o "C" arredondado da logo ===== */
+
 .button,
 .search-submit,
 .intro-submit { border-radius: 999px; }
@@ -3066,13 +3065,13 @@ html[data-theme="dark"] .company-code-notice-icon {
 .empty-state { border-radius: 20px; }
 .toast { border-radius: 18px; }
 
-/* Botão de envio travado enquanto a requisição não termina */
+
 button.is-locked, input[type="submit"].is-locked {
   opacity: .62;
   cursor: progress;
 }
 
-/* Botão de entrar bloqueado (sem senha): cor clara, sem clique */
+
 button.is-blocked, button.button-primary.is-blocked {
   background: #d9e0e8 !important;
   border-color: #d9e0e8 !important;
@@ -3088,7 +3087,7 @@ html[data-theme="dark"] button.button-primary.is-blocked {
   color: #6f7f96 !important;
 }
 
-/* Nome da página grande na tela de carregamento */
+
 .ct-pre-page {
   margin: 0 0 14px;
   color: #fff;
@@ -3108,7 +3107,7 @@ html[data-theme="dark"] button.button-primary.is-blocked {
 }
 #ct-preloader.is-leaving .ct-pre-page { opacity: 0; transition: opacity .3s ease; }
 
-/* Rodapé simples: mais respiro, sem setas */
+
 .site-footer.site-footer-simple {
   padding: 56px max(6vw, 24px) 48px;
   gap: 26px;
@@ -3126,7 +3125,7 @@ html[data-theme="dark"] button.button-primary.is-blocked {
   .footer-simple-links { column-gap: 22px; row-gap: 12px; }
 }
 
-/* Menu de vidro mais transparente, com mais desfoque por trás */
+
 .site-header {
   background: rgba(255, 255, 255, .34) !important;
   -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
