@@ -8,10 +8,10 @@
       '': 'Início', 'index.html': 'Início', 'vagas.html': 'Vagas', 'vaga-detalhes.html': 'Vaga',
       'empresa-vagas.html': 'Vagas', 'publicacoes.html': 'Publicações', 'publicacoes-salvas.html': 'Salvos',
       'moderacao-publicacoes.html': 'Moderação', 'pesquisar.html': 'Pesquisar', 'como-funciona.html': 'Como funciona',
-      'sobre.html': 'Sobre', 'login.html': 'Entrar', 'cadastro.html': 'Cadastrar', 'candidato.html': 'Painel',
-      'empresa.html': 'Painel', 'configuracoes.html': 'Configurações', 'candidato-perfil.html': 'Perfil',
+      'sobre.html': 'Sobre', 'login.html': 'Login', 'cadastro.html': 'Cadastro', 'candidato.html': 'Painel',
+      'empresa.html': 'Painel', 'configuracoes.html': 'Ajustes', 'candidato-perfil.html': 'Perfil',
       'empresa-perfil.html': 'Empresa', 'central-ajuda.html': 'Ajuda', 'termos-privacidade.html': 'Termos',
-      'publicidade.html': 'Publicidade', 'solucoes-corporativas.html': 'Soluções', 'aplicativo.html': 'Aplicativo',
+      'publicidade.html': 'Publicidade', 'solucoes-corporativas.html': 'Empresas', 'aplicativo.html': 'Aplicativo',
       'mais.html': 'Mais', 'acessibilidade.html': 'Acessibilidade'
     };
     const nomeDaPagina = caminho => {
@@ -26,7 +26,6 @@
       const aguardarPainel = Boolean(opcoes.painel);
       const navegando = Boolean(opcoes.navegando);
       if (document.getElementById('ct-preloader')) return;
-      const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
       const letras = (texto, classe = '') => [...texto].map((c, i) =>
         '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
       const tela = document.createElement('div');
@@ -34,7 +33,6 @@
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
-      '<img class="ct-pre-logo" src="' + logoSrc + '" alt="" width="56" height="56">' +
       '<p class="ct-pre-page" aria-hidden="true"><span>' + nomeDaPagina(opcoes.nome || window.location.pathname) + '</span></p>' +
       '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
       '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
