@@ -3021,19 +3021,23 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .ct-pulse, .toast.show { animation: none; }
 }
 
-/* Cabeçalho em tablet e notebook pequeno (761–1100 px): sem sobreposição nem quebra de linha */
+/* Cabeçalho em tablet e notebook pequeno (761–1100 px): só a logo, sem o nome,
+   para caber menu, pesquisa, tema e foto dentro da barra */
 @media (min-width: 761px) and (max-width: 1100px) {
-  .site-header .brand { position: relative; flex: 0 0 auto; }
-  .site-header .brand > span {
-    position: static !important;
-    clip-path: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-    white-space: nowrap;
-    font-size: 17px;
-  }
-  .site-header .main-nav { gap: 14px !important; margin: 0 auto !important; }
+  .site-header .brand > span:not(.brand-mark) { display: none !important; }
+  .site-header .brand .brand-mark-image { width: 38px; height: 38px; flex-basis: 38px; }
+  .site-header { gap: 14px; overflow: visible; }
+  .site-header .main-nav { gap: 14px !important; margin: 0 auto !important; min-width: 0; }
   .site-header .main-nav a { white-space: nowrap; font-size: 13px; }
-  .site-header .site-header-search { width: 170px !important; min-width: 150px !important; flex: 0 1 170px !important; margin: 0 8px !important; }
+  .site-header .site-header-search {
+    flex: 0 1 190px !important;
+    width: 190px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .site-header .header-actions,
+  .site-header .dashboard-user,
+  .site-header .account-menu,
+  .site-header .theme-toggle { flex: 0 0 auto !important; }
   .site-header .header-actions { gap: 8px; }
 }
