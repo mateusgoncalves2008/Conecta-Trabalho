@@ -805,7 +805,7 @@
         setFeedSkeletonVisible(false);
         feedSkeletonTimer = window.setTimeout(() => {
           if (loading && !hasCachedContent) setFeedSkeletonVisible(true);
-        }, 250);
+        }, 1000);
       }
     }
     try {

@@ -180,7 +180,7 @@
         skeletonStates.delete(element);
       });
       state.observer.observe(element, { childList: true });
-    }, 400);
+    }, 1000);
 
     skeletonStates.set(element, state);
   };

@@ -114,7 +114,7 @@
         </div>`);
       page.classList.add('ct-vacancies-loading');
       page.setAttribute('aria-busy', 'true');
-    }, 400);
+    }, 1000);
   }
 
   function hideVacanciesPageSkeleton() {
