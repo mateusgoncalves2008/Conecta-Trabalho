@@ -1,4 +1,4 @@
-/* Página de acessibilidade do ConectaTrabalho */
+
 .accessibility-main{overflow:hidden}
 .accessibility-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(260px,.92fr);align-items:center;gap:48px;padding:76px max(7vw,24px);background:#f3f6fa}
 .accessibility-hero-copy{max-width:720px}
