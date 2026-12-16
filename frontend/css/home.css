@@ -1,5 +1,5 @@
 .hero{min-height:520px;padding:78px max(7vw,24px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);align-items:center;gap:50px;background:#f3f6fa}.hero-content{max-width:720px}.hero h1{margin:16px 0;color:var(--navy);font-size:clamp(40px,5vw,62px);line-height:1.08;letter-spacing:-2.5px;max-width:690px}.hero h1 span{color:var(--orange)}.hero-content>p{color:var(--muted);font-size:17px;margin:0 0 28px}.search-box{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.search-box label{display:flex;flex-direction:column;gap:4px;padding:3px 10px}.search-box label span{font-size:11px;color:var(--muted);font-weight:700}.search-box input{width:100%;min-width:0;border:0;outline:0;color:var(--ink);font-size:13px;background:transparent}.search-box input:focus{outline:none}.search-box .button{align-self:stretch;white-space:nowrap}.hero-note{font-size:12px!important;margin:14px 0 0!important}.hero-aside{display:flex;justify-content:center}.hero-card{width:min(100%,340px);padding:25px;background:#fff;border:1px solid #e4e9ef;border-radius:16px;box-shadow:0 20px 50px rgba(20,43,73,.09);transform:rotate(1.5deg)}.hero-card-top{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}.hero-dot{width:8px;height:8px;border-radius:50%;background:#5b9b7a}.hero-card-icon{width:58px;height:58px;margin:35px 0 22px;display:grid;place-items:center;border-radius:14px;background:#edf2f7;color:var(--navy);font-weight:800;font-size:19px}.hero-card strong{display:block;color:var(--navy);font-size:23px;line-height:1.3;max-width:260px}.hero-card-line{display:block;height:7px;width:90%;margin-top:22px;border-radius:5px;background:#edf1f5}.hero-card-line.short{width:58%;margin-top:9px}.hero-card-bottom{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-/* Entrada sequencial do conteúdo do card de destaque */
+
 .hero-card-top,
 .hero-card-icon,
 .hero-card strong,
@@ -33,7 +33,7 @@
 }
 .jobs-section{background:#fff}.job-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.job-card{padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;min-height:220px;transition:border-color .15s}.job-card:hover{border-color:#bdc9d7}.job-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.job-company{font-size:12px;color:var(--muted)}.job-tag{font-size:10px;color:var(--navy);background:#edf2f7;border-radius:5px;padding:5px 8px;white-space:nowrap}.job-card h3{font-size:18px;color:var(--navy);margin:18px 0 6px;line-height:1.3}.job-meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:12px}.job-card-bottom{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.job-salary{font-size:12px;color:var(--ink);font-weight:650}.job-card .text-link{font-size:12px}.how-section{padding:78px max(7vw,24px);background:#f5f7fa}.centered{display:block;text-align:center}.centered h2{margin:9px 0}.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}.step-card{padding:25px;background:#fff;border:1px solid var(--line);border-radius:12px}.step-number{font-size:12px;font-weight:800;color:var(--orange)}.step-card h3{margin:14px 0 6px;color:var(--navy);font-size:18px}.step-card p{margin:0;color:var(--muted);font-size:13px}.cta-section{padding:45px max(7vw,24px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--navy);color:#fff}.cta-section h2{margin:7px 0;font-size:27px;letter-spacing:-.7px}.cta-section p{margin:0;color:#c6d0dc;font-size:14px}.cta-section .eyebrow{color:#f0a27f}.listing-main{min-height:70vh;padding:60px max(7vw,24px) 85px;background:#f7f8fa}.listing-main .section-heading h1{font-size:36px}.listing-search{margin:25px 0 35px}.results-heading{display:flex;justify-content:space-between;margin-bottom:16px;color:var(--navy);font-size:13px}.results-heading span{color:var(--muted);font-size:12px}.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.hero{grid-template-columns:1fr;gap:35px}.hero-aside{display:none}.job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.hero{padding:55px 22px;min-height:auto}.hero h1{font-size:42px;letter-spacing:-1.7px}.search-box{grid-template-columns:1fr;padding:13px}.search-box label{padding:8px 7px;border-bottom:1px solid var(--line)}.search-box .button{min-height:46px}.job-grid,.listing-grid,.steps-grid{grid-template-columns:1fr}.cta-section{align-items:flex-start;flex-direction:column}.cta-section h2{font-size:24px}.listing-main{padding:42px 20px 65px}.results-heading{gap:12px;flex-direction:column}}
 
-/* Busca da página inicial: campos explicativos e ícones */
+
 .search-box {
   grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto;
   align-items: center;
@@ -138,7 +138,7 @@
 }
 
 
-/* Busca compacta: botão com tamanho próprio e alinhamento central */
+
 .search-box {
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) 190px;
   align-items: center;
@@ -187,7 +187,7 @@
 }
 
 
-/* Campos de busca mais evidentes e títulos com maior hierarquia */
+
 .search-field-label {
   font-size: 14px;
   font-weight: 750;
@@ -230,7 +230,7 @@
 
 
 
-/* Ilustração principal da página inicial */
+
 .hero-aside {
   display: flex;
   align-items: center;
@@ -272,7 +272,7 @@
   }
 }
 
-/* Chamada final com a mesma identidade visual do rodapé */
+
 .cta-section {
   position: relative;
   isolation: isolate;
@@ -341,7 +341,7 @@ html[data-theme="dark"] .cta-section p {
 }
 
 
-/* Hero em tela cheia, com tipografia e ilustração proporcionais */
+
 .hero {
   min-height: calc(100svh - 78px);
   padding: clamp(48px, 6vh, 84px) max(7vw, 24px);
@@ -474,7 +474,7 @@ html[data-theme="dark"] .cta-section p {
 }
 
 
-/* Cards de vagas: hierarquia visual e informações bem separadas */
+
 .job-card {
   min-height: 285px;
   padding: 23px;
@@ -667,10 +667,10 @@ html[data-theme="dark"] .job-salary-label {
 }
 
 
-/* Link para o guia completo da plataforma */
+
 .how-summary-link{text-align:center;margin-top:26px}
 
-/* Cartões de oportunidades com navegação acessível para os detalhes */
+
 .job-card-link {
   display: flex;
   flex-direction: column;
@@ -684,7 +684,7 @@ html[data-theme="dark"] .job-salary-label {
   .job-card-link .job-card-bottom .button { width: 100%; }
 }
 
-/* Página de detalhes da oportunidade */
+
 .job-detail-main { width: min(1120px, calc(100% - 48px)); min-height: calc(100vh - 160px); margin: 42px auto 76px; }
 .job-detail-back { display: inline-flex; margin-bottom: 20px; color: var(--muted); font-size: 14px; font-weight: 650; }
 .job-detail-layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; gap: 22px; align-items: start; }
@@ -736,7 +736,7 @@ html[data-theme="dark"] .job-detail-gallery-photo { border-color: #34465a; backg
   .job-detail-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 }
  
-/* Perfil público da empresa — apresentação institucional */
+
 .company-public-main{width:min(1160px,calc(100% - 48px));margin:28px auto 76px}
 .company-public-layout{display:grid;gap:16px}
 .company-public-hero,.company-public-panel{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(20,43,73,.045)}
@@ -801,7 +801,7 @@ html[data-theme="dark"] .company-public-logo-fallback,html[data-theme="dark"] .c
 @media(max-width:600px){.company-public-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 
 
-/* Perfil público da empresa com navegação por abas, sem rolagem entre seções */
+
 .company-public-main{width:min(1160px,calc(100% - 40px));margin:24px auto 64px}
 .company-public-layout{display:grid;gap:12px}
 .company-public-hero,.company-public-panel{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px rgba(20,43,73,.035)}
@@ -895,7 +895,7 @@ html[data-theme="dark"] .company-public-nav button:hover,html[data-theme="dark"]
 }
 @media(prefers-reduced-motion:reduce){.company-public-primary-action{transition:none}}
 
-/* Ajuste visual do perfil público da empresa: cabeçalho inspirado na referência enviada */
+
 
 .company-public-main{width:min(1160px,calc(100% - 40px));margin:24px auto 64px}
 .company-public-layout{display:grid;gap:16px}
@@ -942,7 +942,7 @@ html[data-theme="dark"] .company-public-secondary-action{color:#78b7ff;border-co
 
 
 
-/* Vagas públicas da empresa: cards horizontais e visualização em duas colunas */
+
 .company-public-carousel-controls{display:flex;gap:8px}
 .company-public-carousel-controls button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:23px;line-height:1;cursor:pointer}
 .company-public-carousel-controls button:hover{border-color:var(--orange);color:var(--orange-dark)}
@@ -1028,7 +1028,7 @@ html[data-theme="dark"] .company-jobs-list-item.is-selected,html[data-theme="dar
 @media(prefers-reduced-motion:reduce){.company-public-job-card{transition:none}}
 
 
-/* Texto institucional expansível, sem barra de rolagem interna */
+
 .company-public-description.is-collapsed{
   display:-webkit-box;
   -webkit-box-orient:vertical;
@@ -1059,7 +1059,7 @@ body.company-photo-lightbox-open{overflow:hidden}
 
 
 
-/* Central de acessibilidade flutuante da página inicial */
+
 .accessibility-launcher{position:fixed;right:22px;bottom:112px;z-index:500;width:58px;height:58px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--navy);box-shadow:0 5px 22px rgba(20,43,73,.2);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
 .accessibility-launcher:hover{border-color:var(--orange);color:var(--orange-dark)}
 .accessibility-launcher svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1111,7 +1111,7 @@ body[data-a11y-font=larger] main :is(p,span,a,label,button,input,select,textarea
 @media(prefers-reduced-motion:reduce){.accessibility-launcher,.accessibility-backdrop{transition:none}}
 
  
-/* Cabeçalho do perfil público: composição inspirada na referência enviada */
+
 .company-public-cover{height:168px}
 .company-public-identity{
   display:block;
@@ -1159,7 +1159,7 @@ body[data-a11y-font=larger] main :is(p,span,a,label,button,input,select,textarea
 }
 .company-public-nav{margin:0}
 
-/* Mantém a mesma hierarquia visual em telas menores */
+
 @media(max-width:760px){
   .company-public-cover{height:132px}
   .company-public-identity{display:block;padding:0 18px 22px}
@@ -1193,7 +1193,7 @@ body[data-a11y-font=larger] main :is(p,span,a,label,button,input,select,textarea
   .company-public-secondary-action{padding:0 14px}
 }
 
-/* Acompanhamento de empresas no perfil público */
+
 .company-public-follow-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:128px;padding:0 20px;border:1px solid var(--orange);border-radius:24px;background:var(--orange);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .company-public-follow-action:hover{background:var(--orange-dark);border-color:var(--orange-dark)}
 .company-public-follow-action.is-following{background:transparent;color:var(--orange);border-color:var(--orange)}
@@ -1206,7 +1206,7 @@ body[data-a11y-font=larger] main :is(p,span,a,label,button,input,select,textarea
 @media(max-width:760px){.company-public-follow-action{min-height:40px;min-width:112px;padding:0 16px;font-size:13px}.company-public-followers{min-height:40px;margin-left:0;padding:0 11px}}
 
 
-/* Navegação do perfil público: identidade visual ConectaTrabalho */
+
 .company-public-nav button:hover,
 .company-public-nav button:focus-visible,
 .company-public-nav button[aria-current="page"]{
@@ -1221,7 +1221,7 @@ html[data-theme="dark"] .company-public-nav button[aria-current="page"]{
 }
 
 
-/* Publicações no perfil público da empresa */
+
 .company-public-posts-panel{min-width:0}
 .company-public-post-grid{display:flex;flex-direction:column;align-items:center;gap:22px;margin:22px auto 0;width:100%;max-width:760px}
 .company-public-post-tile{position:relative;display:block;min-width:0;aspect-ratio:1/1;padding:0;overflow:hidden;border:0;border-radius:3px;background:#e8edf2}
@@ -1265,12 +1265,12 @@ html[data-theme="dark"] .company-public-post-detail-stats{border-color:#2c3c50;c
 @media(prefers-reduced-motion:reduce){.company-public-post-views{transition:none}}
 
 
-/* Contagem de visualizações sempre visível na miniatura */
+
 .company-public-post-views{inset:auto 0 0;min-height:34px;justify-content:flex-start;padding:6px 10px;background:rgba(12,22,34,.68);opacity:1;font-size:12px}
 .company-public-post-tile:hover .company-public-post-views,.company-public-post-tile:focus-visible .company-public-post-views{opacity:1}
 
 
-/* Ações do visualizador de publicações: curtida, denúncia e exclusão */
+
 .company-public-post-actions{display:flex;align-items:center;gap:10px;padding:12px 17px 16px;border-top:1px solid #edf0f3}
 .company-public-post-like{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:7px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#677586;font-size:15px;cursor:pointer}
 .company-public-post-like .like-icon{display:block;width:25px;height:25px;fill:transparent;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1309,7 +1309,7 @@ html[data-theme="dark"] .company-post-report-dialog .dialog-close{background:#26
 }
 
 
-/* Filtros e grade de mídia no perfil público da empresa */
+
 .company-public-media-filters{display:flex;align-items:center;gap:24px;margin:18px 0 4px;border-bottom:1px solid var(--line)}
 .company-public-media-filters button{position:relative;min-height:42px;padding:0 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:13px;font-weight:650;cursor:pointer}
 .company-public-media-filters button:hover,.company-public-media-filters button.is-active{color:var(--orange)}
@@ -1336,7 +1336,7 @@ html[data-theme="dark"] .company-post-report-dialog .dialog-close{background:#26
  .company-public-post-detail-media{grid-template-columns:1fr}
 }
 
-/* Feed do perfil público: mesma apresentação da página Publicações */
+
 .company-public-post-detail{
   overflow:hidden;
   background:var(--surface);
@@ -1562,7 +1562,7 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 }
 
 
-/* Skeleton da página de Vagas: replica a estrutura completa da tela real. */
+
 .listing-main.ct-vacancies-loading > :not(.ct-vacancies-skeleton) {
   display: none !important;
 }
@@ -1694,7 +1694,7 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 }
 
 
-/* Acompanhamento da candidatura pelo candidato */
+
 .application-details-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,25,38,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .application-details-dialog{width:min(680px,100%);max-height:min(88vh,850px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e9f0;border-radius:15px;box-shadow:0 24px 70px rgba(10,25,45,.24)}
 .application-details-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 27px;border-bottom:1px solid #e8edf2}
@@ -1734,7 +1734,7 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 .application-details-footer{display:flex;justify-content:flex-end;padding:16px 27px;border-top:1px solid #e8edf2}
 @media(max-width:600px){.application-details-modal{padding:10px;align-items:flex-end}.application-details-dialog{max-height:92vh;border-radius:15px 15px 10px 10px}.application-details-header{padding:20px}.application-details-body{padding:18px 20px}.application-details-grid{grid-template-columns:1fr;gap:14px}.application-details-progress{gap:3px}.application-details-progress li strong{font-size:9px}.application-details-status-heading{flex-direction:column}.application-details-date{text-align:left}.application-details-footer{padding:14px 20px}.application-details-footer .button{width:100%}}
 
-/* Campos dinâmicos das perguntas de candidatura */
+
 .application-question-field{display:grid;gap:12px;margin:0 0 20px;padding:0;border:0;min-width:0}
 .application-question-field legend{margin:0 0 2px;padding:0;color:var(--navy);font-size:13px;font-weight:700;line-height:1.5}
 .application-question-field legend span{color:#c74b3b}
@@ -1765,7 +1765,7 @@ html[data-theme=dark] .company-public-post-detail .company-public-post-detail-st
 .application-question-linear-scale input{width:17px;height:17px;accent-color:var(--orange)}
 .application-question-linear-scale label span{font-size:12px;color:var(--ink)}
 
-/* Perfil público do candidato: mesmo sistema visual do perfil público da empresa */
+
 .candidate-public-skills{display:flex;flex-wrap:wrap;gap:8px}
 .candidate-public-skills span{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--page);color:var(--ink);font-size:12px;font-weight:650}
 .company-public-followers{display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-size:12px}
@@ -1783,7 +1783,7 @@ html[data-theme="dark"] .candidate-public-skills span{background:#1d2d42;border-
 @keyframes public-profile-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.48}}
 @media(prefers-reduced-motion:reduce){#public-candidate-content[aria-busy="true"]::after,#company-public-content[aria-busy="true"]::after{animation:none}}
 
-/* ===== Tela de entrada: editorial claro, título à esquerda, busca em barra única ===== */
+
 .intro {
   padding: 96px max(5vw, 24px) 92px;
   background: var(--page);
@@ -1913,7 +1913,7 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
   .intro-title span, .intro-title em, .intro-lead, .intro-search { animation: none; }
 }
 
-/* ===== Curvas da tela de entrada ===== */
+
 .intro { position: relative; }
 
 .intro-inner { position: relative; z-index: 1; }
@@ -1949,7 +1949,7 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
   .intro-submit { min-height: 56px; }
 }
 
-/* Barra de busca minimalista */
+
 .intro-search { margin-top: 44px; padding: 6px 6px 6px 26px; }
 .intro-field { padding: 0; justify-content: center; }
 .intro-field + .intro-field { border-left: 1px solid var(--line); margin: 14px 0; padding-left: 26px; }
@@ -1966,7 +1966,7 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
   .intro-submit { min-height: 50px; }
 }
 
-/* Foco da busca: pílula do mesmo tamanho do campo */
+
 .intro-search { align-items: center; padding: 6px; }
 .intro-field {
   align-self: stretch;
@@ -1992,10 +1992,10 @@ html[data-theme="dark"] .intro-field:hover { background: #17325a; }
   }
 }
 
-/* Busca da página Vagas: mesmo layout da entrada */
+
 .listing-search { margin: 24px 0 36px; }
 
-/* Divisor entre campos sem borda curva */
+
 .intro-field { position: relative; }
 .intro-search .intro-field + .intro-field { border-left: 0; }
 .intro-search .intro-field:focus-within + .intro-field,
@@ -2025,10 +2025,10 @@ html[data-theme="dark"] .intro-field:hover { background: #17325a; }
 }
 html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5c; }
 
-/* Clique em "Buscar vagas": sem animação de pulso */
+
 .intro-submit.ct-pulse { animation: none; }
 
-/* Hover só com mouse: no toque o estado "preso" deixava a barra com forma de bolha */
+
 @media (hover: none) {
   .intro-field:hover { background: transparent !important; }
   .intro-submit:hover { background: var(--navy) !important; }
