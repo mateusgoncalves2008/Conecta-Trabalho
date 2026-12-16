@@ -642,37 +642,74 @@ app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (r
       !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     return res.status(400).json({ erro: 'Coordenadas de localização inválidas.' });
   }
-  let response;
-  try {
-    const params = new URLSearchParams({
-      latitude: String(latitude),
-      longitude: String(longitude),
-      localityLanguage: 'pt'
-    });
-    response = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?' + params.toString(), {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(8000)
-    });
-  } catch (error) {
-    console.error('Falha ao consultar serviço de localização:', error.message);
-    return res.status(502).json({ erro: 'O serviço de localização está temporariamente indisponível. Tente novamente.' });
+
+  // Usa dois provedores independentes: uma falha ou limite de um serviço
+  // não impede o preenchimento automático da cidade.
+  const providers = [
+    {
+      name: 'BigDataCloud',
+      url: 'https://api.bigdatacloud.net/data/reverse-geocode-client?' + new URLSearchParams({
+        latitude: String(latitude),
+        longitude: String(longitude),
+        localityLanguage: 'pt'
+      }),
+      parse: place => ({
+        city: place.city || place.locality ||
+          place.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name,
+        state: place.principalSubdivision,
+        uf: place.principalSubdivisionCode
+      })
+    },
+    {
+      name: 'Photon',
+      url: 'https://photon.komoot.io/reverse?' + new URLSearchParams({
+        lat: String(latitude),
+        lon: String(longitude),
+        lang: 'pt'
+      }),
+      parse: data => {
+        const place = data.features?.[0]?.properties || {};
+        return {
+          city: place.city || place.town || place.village || place.municipality || place.locality,
+          state: place.state,
+          uf: place.statecode || place.state_code
+        };
+      }
+    }
+  ];
+
+  for (const provider of providers) {
+    try {
+      const response = await fetch(provider.url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(7000)
+      });
+      if (!response.ok) {
+        console.warn('Provedor de localização indisponível:', provider.name, response.status);
+        continue;
+      }
+
+      const data = await response.json();
+      const place = provider.parse(data);
+      const city = clean(place.city, 100);
+      if (!city) {
+        console.warn('Provedor de localização não retornou cidade:', provider.name);
+        continue;
+      }
+
+      const state = clean(place.state, 100);
+      const uf = clean(String(place.uf || '').split('-').pop(), 2).toUpperCase();
+      res.set('Cache-Control', 'no-store');
+      return res.json({ cidade: city, estado: state, uf: /^[A-Z]{2}$/.test(uf) ? uf : '' });
+    } catch (error) {
+      // Não registra coordenadas nem dados pessoais nos logs.
+      console.warn('Falha no provedor de localização:', provider.name, error.name || 'erro');
+    }
   }
-  if (!response.ok) {
-    return res.status(502).json({ erro: 'Não foi possível consultar sua cidade agora. Tente novamente.' });
-  }
-  let place;
-  try {
-    place = await response.json();
-  } catch {
-    return res.status(502).json({ erro: 'O serviço de localização retornou uma resposta inválida.' });
-  }
-  const city = clean(place.city || place.locality ||
-    place.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name, 100);
-  const state = clean(place.principalSubdivision, 100);
-  const uf = clean(String(place.principalSubdivisionCode || '').split('-').pop(), 2);
-  if (!city) return res.status(404).json({ erro: 'Não foi possível identificar uma cidade para esta localização.' });
-  res.set('Cache-Control', 'no-store');
-  res.json({ cidade: city, estado: state, uf: /^[A-Z]{2}$/.test(uf) ? uf : '' });
+
+  return res.status(503).json({
+    erro: 'Não foi possível identificar a cidade automaticamente neste momento. Preencha a cidade manualmente ou tente novamente.'
+  });
 }));
 
 app.put('/api/localizacao', auth, asyncRoute(async (req, res) => {
