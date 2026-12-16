@@ -1,61 +1,75 @@
 (() => {
-  // Tela de carregamento real: aparece enquanto a página carrega de verdade
-  // e só sai quando o site termina de carregar (evento load + imagens/fontes).
+  // Tela de carregamento de entrada do site: aparece só na primeira abertura
+  // da sessão (não em cada página), anima a marca, o nome e a barra, e sai
+  // subindo somente quando a página termina de carregar.
   (function telaDeCarregamento() {
     if (window.__ctPreloaderAtivo) return;
+    let jaVisto = false;
+    try { jaVisto = sessionStorage.getItem('ct-intro-visto') === '1'; } catch {}
+    if (jaVisto) return;
+    try { sessionStorage.setItem('ct-intro-visto', '1'); } catch {}
     window.__ctPreloaderAtivo = true;
+
     const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
+    const letras = (texto, classe = '') => [...texto].map((c, i) =>
+      '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
     const tela = document.createElement('div');
     tela.id = 'ct-preloader';
     tela.setAttribute('role', 'status');
     tela.setAttribute('aria-live', 'polite');
     tela.innerHTML = '<div class="ct-pre-inner">' +
-      '<img class="ct-pre-logo" src="' + logoSrc + '" alt="" width="64" height="64">' +
-      '<div class="ct-pre-brand">Conecta<span>Trabalho</span></div>' +
-      '<p class="ct-pre-sub">Conectando talentos e oportunidades</p>' +
+      '<div class="ct-pre-mark"><img src="' + logoSrc + '" alt="" width="72" height="72"></div>' +
+      '<div class="ct-pre-brand" aria-hidden="true">' + letras('Conecta', 'ct-pre-l') + letras('Trabalho', 'ct-pre-l ct-pre-l-accent') + '</div>' +
+      '<p class="ct-pre-sub" aria-hidden="true">' + letras('Conectando talentos e oportunidades', 'ct-pre-s') + '</p>' +
       '<div class="ct-pre-bar"><i></i></div>' +
-      '<span class="ct-pre-pct">0%</span>' +
+      '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
       '<span class="ct-sr-only">Carregando a página</span>' +
       '</div>';
     document.documentElement.classList.add('ct-loading');
     document.documentElement.appendChild(tela);
+
     const barra = tela.querySelector('.ct-pre-bar i');
     const pct = tela.querySelector('.ct-pre-pct');
+    const status = tela.querySelector('.ct-pre-status');
+    const inicio = Date.now();
+    const MINIMO = 2600; // tempo mínimo para a animação de entrada terminar
     let valor = 0;
-    let parar = false;
-    const atualizar = v => { valor = v; barra.style.width = v + '%'; pct.textContent = Math.round(v) + '%'; };
-    const timer = setInterval(() => {
-      // Sobe devagar até 90%; o resto só quando a página carregar de verdade.
-      if (valor < 90) atualizar(valor + (90 - valor) * 0.06);
-    }, 120);
+    const atualizar = v => {
+      valor = v;
+      barra.style.width = v + '%';
+      pct.textContent = Math.round(v) + '%';
+      status.textContent = v < 35 ? 'Preparando seu painel' : v < 75 ? 'Carregando vagas e publicações' : 'Quase lá';
+    };
+    const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
+
+    let pronto = false;
     let saiu = false;
-    const inicioTela = Date.now();
     const sair = () => {
       if (saiu) return;
       saiu = true;
       clearInterval(timer);
       atualizar(100);
-      // Mantém a tela pelo menos 800 ms para não piscar em páginas rápidas.
-      const esperaMinima = Math.max(0, 800 - (Date.now() - inicioTela));
       setTimeout(() => {
-        tela.classList.add('is-done');
+        tela.classList.add('is-leaving');
         document.documentElement.classList.remove('ct-loading');
-        setTimeout(() => tela.remove(), 600);
-      }, 250 + esperaMinima);
+        setTimeout(() => tela.remove(), 900);
+      }, 250);
     };
-    // Sai quando a página carregar (load). Se algum recurso externo travar,
-    // a tela sai sozinha após 5 segundos, em qualquer tela e conexão.
+    const tentarSair = () => {
+      if (!pronto) return;
+      const falta = MINIMO - (Date.now() - inicio);
+      if (falta > 0) setTimeout(sair, falta); else sair();
+    };
     const prontoDeVerdade = () => {
       const imagens = [...document.images].filter(img => !img.complete);
       const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
       const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(sair, sair);
+      Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
     };
     if (document.readyState === 'complete') prontoDeVerdade();
     else window.addEventListener('load', prontoDeVerdade, { once: true });
-    setTimeout(sair, 5000);
-    // Volta do cache do navegador (botão voltar): não mostra a tela de novo.
-    window.addEventListener('pageshow', e => { if (e.persisted) { tela.remove(); document.documentElement.classList.remove('ct-loading'); } });
+    // Segurança: a tela nunca passa de 6 segundos, mesmo com recurso travado.
+    setTimeout(() => { pronto = true; sair(); }, 6000);
   })();
   // Skeletons aparecem dentro do conteúdo que está aguardando dados, sem cobrir a página.
   const skeletonTemplates = {
