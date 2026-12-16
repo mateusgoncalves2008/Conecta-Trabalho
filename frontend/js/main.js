@@ -16,7 +16,7 @@
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
-        '<div class="ct-pre-mark"><img src="' + logoSrc + '" alt="" width="72" height="72"></div>' +
+        '<div class="ct-pre-mark"><span class="ct-pre-ring" aria-hidden="true"></span><img src="' + logoSrc + '" alt="" width="72" height="72"><span class="ct-pre-shine" aria-hidden="true"></span></div>' +
         '<div class="ct-pre-brand" aria-hidden="true">' + letras('Conecta', 'ct-pre-l') + letras('Trabalho', 'ct-pre-l ct-pre-l-accent') + '</div>' +
         '<p class="ct-pre-sub" aria-hidden="true">' + letras('Conectando talentos e oportunidades', 'ct-pre-s') + '</p>' +
         '<div class="ct-pre-bar"><i></i></div>' +

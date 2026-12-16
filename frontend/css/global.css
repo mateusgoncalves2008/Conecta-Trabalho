@@ -2758,23 +2758,61 @@ html.lenis { scroll-behavior: auto !important; }
   overflow: hidden;
 }
 #ct-preloader.is-leaving {
-  animation: ct-curtain .85s cubic-bezier(.76, 0, .24, 1) forwards;
+  animation: ct-curtain .9s cubic-bezier(.76, 0, .24, 1) forwards;
 }
 @keyframes ct-curtain { to { transform: translateY(-100%); } }
-.ct-pre-inner { display: grid; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
-.ct-pre-mark { width: 72px; height: 72px; perspective: 700px; }
+.ct-pre-inner { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+
+/* Marca: entra girando, com anel laranja em volta e brilho passando por cima */
+.ct-pre-mark { position: relative; width: 72px; height: 72px; perspective: 700px; margin-bottom: 4px; }
 .ct-pre-mark img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 72px;
   height: 72px;
   border-radius: 16px;
   animation: ct-mark-in 1.1s cubic-bezier(.2, .8, .2, 1) .1s both;
 }
+.ct-pre-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: #d66b3d;
+  border-right-color: rgba(214, 107, 61, .35);
+  opacity: 0;
+  animation: ct-ring-in .6s ease .25s forwards, ct-ring-spin 1.6s linear .25s infinite;
+}
+.ct-pre-shine {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ct-pre-shine::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 40%;
+  background: rgba(255, 255, 255, .45);
+  transform: skewX(-20deg);
+  animation: ct-shine 1s ease-in-out 1.2s forwards;
+}
 @keyframes ct-mark-in {
   0% { opacity: 0; transform: rotateY(-360deg) scale(.4); }
   60% { opacity: 1; }
   100% { opacity: 1; transform: rotateY(0) scale(1); }
 }
+@keyframes ct-ring-in { to { opacity: 1; } }
+@keyframes ct-ring-spin { to { transform: rotate(360deg); } }
+@keyframes ct-shine { 0% { left: -60%; } 100% { left: 130%; } }
+
+/* Nome: cada letra desfoca e entra subindo, uma após a outra */
 .ct-pre-brand { display: flex; font-size: 24px; font-weight: 750; letter-spacing: -.5px; line-height: 1.2; }
 .ct-pre-l { display: inline-block; }
 .ct-pre-l-accent { color: #d66b3d; font-weight: 500; }
@@ -2782,44 +2820,67 @@ html.lenis { scroll-behavior: auto !important; }
 .ct-pre-brand .ct-pre-l,
 .ct-pre-sub .ct-pre-s {
   opacity: 0;
-  transform: translateY(14px);
-  animation: ct-letter-in .5s cubic-bezier(.2, .8, .2, 1) forwards;
-  animation-delay: calc(.6s + var(--i) * .045s);
+  transform: translateY(16px);
+  filter: blur(6px);
+  animation: ct-letter-in .6s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation-delay: calc(.7s + var(--i) * .05s);
 }
 .ct-pre-sub { margin: 0; color: rgba(255, 255, 255, .6); font-size: 12px; letter-spacing: .4px; }
-.ct-pre-sub .ct-pre-s {
-  animation-delay: calc(1.25s + var(--i) * .012s);
-}
-@keyframes ct-letter-in { to { opacity: 1; transform: none; } }
+.ct-pre-sub .ct-pre-s { animation-delay: calc(1.35s + var(--i) * .013s); }
+@keyframes ct-letter-in { to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* Barra: traço laranja com ponta brilhante */
 .ct-pre-bar {
   position: relative;
-  width: min(240px, 62vw);
+  width: min(260px, 64vw);
   height: 3px;
-  margin-top: 18px;
+  margin-top: 20px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, .14);
-  overflow: hidden;
+  background: rgba(255, 255, 255, .12);
+  overflow: visible;
   opacity: 0;
-  animation: ct-fade .4s ease 1.5s forwards;
+  animation: ct-fade .4s ease 1.6s forwards;
 }
-.ct-pre-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: #d66b3d; transition: width .25s ease; }
-.ct-pre-foot { display: flex; align-items: center; gap: 12px; opacity: 0; animation: ct-fade .4s ease 1.6s forwards; }
-.ct-pre-status { color: rgba(255, 255, 255, .6); font-size: 12px; }
-.ct-pre-pct { color: rgba(255, 255, 255, .85); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.ct-pre-bar i {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: #d66b3d;
+  transition: width .3s ease;
+}
+.ct-pre-bar i::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #f2a27d;
+  box-shadow: 0 0 10px 3px rgba(214, 107, 61, .55);
+}
+.ct-pre-foot { display: flex; align-items: center; gap: 12px; opacity: 0; animation: ct-fade .4s ease 1.7s forwards; }
+.ct-pre-status { color: rgba(255, 255, 255, .6); font-size: 12px; letter-spacing: .3px; }
+.ct-pre-pct { color: #fff; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
 @keyframes ct-fade { to { opacity: 1; } }
 .ct-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Saída: texto e marca sobem e somem, depois a tela inteira sobe */
+/* Saída: letras desfocam e sobem, a marca encolhe, depois a tela sobe */
 #ct-preloader.is-leaving .ct-pre-brand .ct-pre-l,
 #ct-preloader.is-leaving .ct-pre-sub .ct-pre-s {
-  animation: ct-letter-out .4s ease forwards;
+  animation: ct-letter-out .45s ease forwards;
   animation-delay: calc(var(--i) * .018s);
 }
 #ct-preloader.is-leaving .ct-pre-mark img { animation: ct-mark-out .5s ease forwards; }
+#ct-preloader.is-leaving .ct-pre-ring { animation: ct-fade-out .3s ease forwards; }
 #ct-preloader.is-leaving .ct-pre-bar,
 #ct-preloader.is-leaving .ct-pre-foot { opacity: 0; transition: opacity .25s ease; }
-@keyframes ct-letter-out { to { opacity: 0; transform: translateY(-12px); } }
-@keyframes ct-mark-out { to { opacity: 0; transform: translateY(-16px) scale(.92); } }
+@keyframes ct-letter-out { to { opacity: 0; transform: translateY(-14px); filter: blur(6px); } }
+@keyframes ct-mark-out { to { opacity: 0; transform: translateY(-16px) scale(.9); } }
+@keyframes ct-fade-out { to { opacity: 0; } }
 
 html.ct-loading, html.ct-loading body { overflow: hidden; }
 
