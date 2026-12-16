@@ -453,23 +453,24 @@ Execute a migração no banco correspondente antes de utilizar a versão que dep
 
 ## 12. Variáveis de ambiente
 
-As variáveis abaixo devem ser configuradas no arquivo `.env` local ou no painel seguro da hospedagem.
+Configure as variáveis no arquivo `.env` durante o desenvolvimento ou no painel seguro da hospedagem em produção.
 
-| Variável | Finalidade |
-|---|---|
-| `PORT` | Porta do servidor (padrão: 3000) |
-| `NODE_ENV` | Ambiente de execução; use `production` na publicação |
-| `DATABASE_URL` | String de conexão do PostgreSQL |
-| `SESSION_SECRET` | Chave aleatória longa usada para proteger as sessões; mínimo de 32 caracteres |
-| `GMAIL_USER` | Conta Gmail usada como remetente dos códigos |
-| `GMAIL_APP_PASSWORD` | Senha de aplicativo do Gmail usada pelo Nodemailer |
-| `COMPANY_CNPJ_TEST_MODE` | Habilita o modo de teste de CNPJ somente em desenvolvimento |
-| `AWS_ENDPOINT_URL_S3` | Endpoint do armazenamento de objetos compatível com S3 |
-| `AWS_ACCESS_KEY_ID` | Identificador de acesso ao armazenamento |
-| `AWS_SECRET_ACCESS_KEY` | Chave secreta do armazenamento |
-| `AWS_REGION` | Região configurada para o armazenamento |
+| Variável | Obrigatória | Finalidade |
+|---|---|---|
+| `PORT` | Não | Porta HTTP do servidor; padrão 3000. |
+| `NODE_ENV` | Não | Ambiente de execução. Use `production` em produção. |
+| `DATABASE_URL` | Sim | String de conexão do PostgreSQL. |
+| `SESSION_SECRET` | Sim | Segredo aleatório com pelo menos 32 caracteres para proteger as sessões. |
+| `RESEND_API_KEY` | Para e-mails | Chave da API do Resend usada no envio de códigos de confirmação e recuperação de senha. |
+| `RESEND_FROM_EMAIL` | Para e-mails | Endereço remetente verificado no Resend. |
+| `COMPANY_CNPJ_TEST_MODE` | Não | Habilita o modo de teste de CNPJ somente em desenvolvimento. |
+| `AWS_ENDPOINT_URL_S3` | Para arquivos | Endpoint do armazenamento compatível com S3. |
+| `AWS_ACCESS_KEY_ID` | Para arquivos | Identificador de acesso ao armazenamento. |
+| `AWS_SECRET_ACCESS_KEY` | Para arquivos | Chave secreta do armazenamento. |
+| `AWS_REGION` | Para arquivos | Região configurada para o armazenamento. |
+| `PUBLICACOES_ADMIN_EMAILS` | Não | Lista de e-mails autorizados a moderar denúncias, separados por vírgula. |
 
-As quatro variáveis `AWS_*` são necessárias para habilitar os recursos de armazenamento de imagens. Sem essa configuração, os recursos que dependem do Object Storage não poderão concluir os envios.
+O envio de e-mails depende de `RESEND_API_KEY` e `RESEND_FROM_EMAIL`. O armazenamento de imagens e mídias depende das quatro variáveis `AWS_*`. Sem essas configurações, os recursos correspondentes ficam indisponíveis.
 
 ### Modo de teste de CNPJ
 
@@ -479,14 +480,15 @@ Para testar localmente o cadastro empresarial sem consultar um CNPJ real:
 - Defina `COMPANY_CNPJ_TEST_MODE=true`.
 - Reinicie o servidor.
 
-Esse modo é restrito ao desenvolvimento. Em produção, a aplicação o desativa. Não utilize dados fictícios para cadastrar empresas reais.
+Esse modo é restrito ao desenvolvimento e não deve ser utilizado em produção.
 
 ### Cuidados com credenciais
 
 - Nunca envie o arquivo `.env` ao GitHub.
 - Nunca coloque senhas, tokens ou chaves secretas diretamente no código.
-- Utilize variáveis protegidas no painel da hospedagem.
-- Não compartilhe a senha de aplicativo do Gmail nem as credenciais do armazenamento.
+- Configure credenciais nos ambientes seguros da hospedagem.
+- Utilize somente um remetente autorizado e verificado no Resend.
+- Não compartilhe chaves do Resend, do banco de dados ou do armazenamento.
 
 ---
 
@@ -508,7 +510,7 @@ npm run check
 
 O comando `npm run check` utiliza ferramentas de linha de comando como `find` e `xargs`; em Windows, execute-o por um ambiente compatível, como Git Bash ou WSL, ou utilize a verificação automatizada do GitHub Actions.
 
-O fluxo em `.github/workflows/ci.yml` instala as dependências e executa a verificação de sintaxe em ambiente Ubuntu quando há atualização ou pull request direcionado à branch `main`.
+O fluxo em `.github/workflows/ci.yml` instala as dependências, verifica a sintaxe e executa os testes automatizados em ambiente Ubuntu quando há atualização ou pull request direcionado à branch `main`.
 
 Os testes automatizados atualmente presentes em `backend/models/__tests__/models.test.js` verificam regras e comportamentos das classes de modelo. Eles não substituem testes completos de navegador, integração com serviços externos ou testes reais de publicação.
 
