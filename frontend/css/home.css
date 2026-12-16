@@ -1966,3 +1966,29 @@ html[data-theme="dark"] .intro-search { border-radius: 999px; }
   .intro-field + .intro-field { padding-left: 20px; }
   .intro-submit { min-height: 50px; }
 }
+
+/* Foco da busca: pílula do mesmo tamanho do campo */
+.intro-search { align-items: center; padding: 6px; }
+.intro-field {
+  align-self: stretch;
+  margin: 0;
+  padding: 0 26px;
+  border-radius: 999px;
+  transition: background-color .2s ease;
+}
+.intro-search .intro-field:first-child { padding-left: 24px; }
+.intro-field:focus-within,
+.intro-field:hover { background: #eaf0f7; }
+.intro-search:has(.intro-field:focus-within) .intro-field + .intro-field { border-left-color: transparent; }
+.intro-search .intro-field + .intro-field { margin: 0; }
+.intro-search .intro-field + .intro-field { border-left: 1px solid var(--line); }
+.intro-search .intro-field:focus-within + .intro-field,
+.intro-search .intro-field:hover + .intro-field { border-left-color: transparent; }
+html[data-theme="dark"] .intro-field:focus-within,
+html[data-theme="dark"] .intro-field:hover { background: #17325a; }
+@media (max-width: 900px) {
+  .intro-search { padding: 4px; }
+  .intro-field, .intro-search .intro-field:first-child, .intro-field + .intro-field {
+    padding: 14px 22px; margin: 0; border-radius: 999px;
+  }
+}
