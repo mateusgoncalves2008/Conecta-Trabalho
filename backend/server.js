@@ -685,7 +685,23 @@ app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (r
         signal: AbortSignal.timeout(7000)
       });
       if (!response.ok) {
-        console.warn('Provedor de localização indisponível:', provider.name, response.status);
+        // Registra apenas um trecho limitado da resposta do provedor para diagnóstico.
+        // Coordenadas são removidas antes de qualquer informação chegar aos logs.
+        const responseText = await response.text().catch(() => '');
+        const diagnostic = responseText
+          .replaceAll(String(latitude), '[coordenada]')
+          .replaceAll(String(longitude), '[coordenada]')
+          .replace(/[\\r\\n\\t]+/g, ' ')
+          .replace(/[^\\x20-\\x7EÀ-ÿ]/g, '')
+          .slice(0, 240);
+        console.warn(
+          'Provedor de localização indisponível:',
+          provider.name,
+          'HTTP',
+          response.status,
+          'Detalhe:',
+          diagnostic || '(resposta vazia)'
+        );
         continue;
       }
 
