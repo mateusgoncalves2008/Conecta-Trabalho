@@ -67,7 +67,7 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
 
 .feed-load-sentinel{height:1px;min-height:1px;pointer-events:none}
 
-/* Mantém a largura e o carrossel de mídia iguais aos cards do feed Publicações */
+
 .saved-publications-section{width:100%;max-width:620px;margin-inline:auto}
 .saved-post-media{display:block;width:100%;min-width:0;overflow:hidden;background:#111}
 .saved-post-media .publication-media{width:100%;min-width:0}
@@ -78,7 +78,7 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
 .saved-post-media .publication-media.single .publication-media-viewport{aspect-ratio:4/5}
 @media(max-width:600px){.saved-publications-main{width:calc(100% - 28px)}.saved-publications-section{max-width:100%}.saved-post-media .publication-media-viewport,.saved-post-media .publication-media.single .publication-media-viewport{aspect-ratio:4/5;max-height:620px}}
 
-/* Base do carrossel compartilhada com a página Publicações */
+
 .publication-media{position:relative;display:block;width:100%;min-width:0;overflow:hidden;background:#111}
 .publication-media-viewport{display:block;width:100%;aspect-ratio:4/5;max-height:680px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .publication-media-viewport::-webkit-scrollbar{display:none}
@@ -99,7 +99,7 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
 @media(max-width:600px){.publication-media-viewport,.publication-media.single .publication-media-viewport{aspect-ratio:4/5;max-height:620px}.publication-carousel-arrow{width:34px;height:34px}.publication-carousel-arrow.previous{left:8px}.publication-carousel-arrow.next{right:8px}}
 @media(prefers-reduced-motion:reduce){.publication-media-viewport{scroll-behavior:auto}.publication-carousel-arrow,.publication-carousel-dot{transition:none}}
 
-/* Cards menores e mídia com o mesmo carrossel horizontal do feed Publicações */
+
 .saved-publications-main{width:min(560px,calc(100% - 32px))}
 .saved-publications-section{width:100%;max-width:520px;margin-inline:auto}
 .saved-publications-list{width:100%;max-width:520px;margin-inline:auto}
@@ -119,7 +119,7 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
  .saved-post-media .publication-media-viewport,.saved-post-media .publication-media.single .publication-media-viewport{aspect-ratio:4/4.5;max-height:520px}
 }
 
-/* Estrutura idêntica ao carrossel do feed Publicações */
+
 .saved-post-media{width:100%;min-width:0;overflow:hidden;background:#111}
 .saved-post-media .publication-media{position:relative;display:block;width:100%;min-width:0;overflow:hidden;background:#111}
 .saved-post-media .publication-media-viewport{display:block;width:100%;aspect-ratio:4/4.2;max-height:500px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
@@ -136,12 +136,12 @@ html[data-theme="dark"] .saved-post-card,html[data-theme="dark"] .saved-empty-st
 .saved-post-media .publication-carousel-dot.is-active{background:#fff;transform:scale(1.35)}
 @media(max-width:600px){.saved-post-media .publication-media-viewport{aspect-ratio:4/4.5;max-height:520px}}
 
-/* Mesmo contêiner de vídeo usado no feed principal */
+
 .saved-post-media .publication-video-player{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#080808}
 .saved-post-media .publication-video-player>video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#080808}
 .saved-post-media .publication-media-slide:has(.publication-video-player){background:#080808}
 
-/* Ícones vetoriais das setas do carrossel — independentes de bibliotecas externas */
+
 .saved-post-media .publication-carousel-arrow{display:grid;place-items:center}
 .saved-post-media .saved-carousel-chevron{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .saved-post-media .publication-carousel-arrow:disabled{opacity:0;pointer-events:none}
