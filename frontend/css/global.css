@@ -3020,3 +3020,20 @@ html.ct-js .ct-reveal.ct-reveal-in {
 @media (prefers-reduced-motion: reduce) {
   .ct-pulse, .toast.show { animation: none; }
 }
+
+/* Cabeçalho em tablet e notebook pequeno (761–1100 px): sem sobreposição nem quebra de linha */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-header .brand { position: relative; flex: 0 0 auto; }
+  .site-header .brand > span {
+    position: static !important;
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    white-space: nowrap;
+    font-size: 17px;
+  }
+  .site-header .main-nav { gap: 14px !important; margin: 0 auto !important; }
+  .site-header .main-nav a { white-space: nowrap; font-size: 13px; }
+  .site-header .site-header-search { width: 170px !important; min-width: 150px !important; flex: 0 1 170px !important; margin: 0 8px !important; }
+  .site-header .header-actions { gap: 8px; }
+}

@@ -1039,3 +1039,19 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
 .publication-feed-loading-skeleton{display:grid;gap:12px}
 .publication-feed-loading-overlay .publication-skeleton{background:var(--surface)}
 .publication-feed-shell.is-loading .publication-feed{min-height:220px}
+
+/* Tablet/notebook pequeno (901–1100 px): mantém as 3 colunas, com perfil e rodapé fixados */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .publicacoes-layout {
+    grid-template-columns: minmax(176px, 208px) minmax(0, 1fr) minmax(156px, 176px);
+    width: calc(100% - 32px);
+    gap: 14px;
+  }
+  .feed-right-sidebar {
+    grid-column: auto;
+    position: sticky;
+    top: 94px;
+    min-height: calc(100vh - 172px);
+  }
+  .publicacoes-main { min-width: 0; }
+}
