@@ -3,7 +3,7 @@
   // da sessão (não em cada página), anima a marca, o nome e a barra, e sai
   // subindo somente quando a página termina de carregar.
   (function telaDeCarregamento() {
-    // Mostra a tela de entrada: na primeira abertura da sessão e de novo quando
+    // Mostra a tela de entrada ao abrir ou recarregar o site e de novo quando
     // o usuário volta para a aba depois de um tempo longe do site.
     const TEMPO_AUSENTE = 2 * 60 * 1000; // 2 minutos
     const mostrar = () => {
@@ -70,12 +70,13 @@
       setTimeout(() => { pronto = true; sair(); }, 6000);
     };
 
-    let jaVisto = false;
-    try { jaVisto = sessionStorage.getItem('ct-intro-visto') === '1'; } catch {}
-    if (!jaVisto) {
-      try { sessionStorage.setItem('ct-intro-visto', '1'); } catch {}
-      mostrar();
-    }
+    // Aparece ao abrir o site (vindo de fora) e ao recarregar a página.
+    // Navegar entre páginas do próprio site não mostra a tela de novo.
+    const navegacao = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const recarregou = navegacao && navegacao.type === 'reload';
+    let vindoDeFora = true;
+    try { vindoDeFora = new URL(document.referrer).origin !== window.location.origin; } catch {}
+    if (recarregou || vindoDeFora) mostrar();
 
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
