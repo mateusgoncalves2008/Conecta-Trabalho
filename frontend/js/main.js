@@ -1834,4 +1834,76 @@
       agendado = requestAnimationFrame(() => marcar(document));
     }).observe(document.body, { childList: true, subtree: true });
   })();
+  // Pulso ao confirmar e rolagem elástica nas bordas da página.
+  (function pulsoERolagemElastica() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Pulso: botões de confirmar/enviar reagem ao clique.
+    document.addEventListener('click', event => {
+      const botao = event.target.closest('.button-primary, button[type="submit"], .public-candidate-follow');
+      if (!botao || botao.disabled) return;
+      botao.classList.remove('ct-pulse');
+      void botao.offsetWidth;
+      botao.classList.add('ct-pulse');
+      setTimeout(() => botao.classList.remove('ct-pulse'), 600);
+    }, true);
+
+    // Elástico: ao tentar rolar além do fim, do topo ou para os lados, a página
+    // se afasta um pouco e volta como uma mola.
+    const MAX = 80;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    let dx = 0, dy = 0, timer = 0, toqueX = 0, toqueY = 0;
+    const alvos = () => [...document.querySelectorAll('body > main, body > footer, body > .site-footer, body > section, body > .page-main')]
+      .filter(el => getComputedStyle(el).position !== 'fixed');
+    const modalAberto = () => document.querySelector('[aria-modal="true"]:not([hidden]), .is-open[role="dialog"]');
+    const dentroDeScrollLateral = el => {
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        const estilo = getComputedStyle(n);
+        if (n.scrollWidth > n.clientWidth + 1 && estilo.overflowX !== 'visible') return true;
+      }
+      return false;
+    };
+    const aplicar = () => alvos().forEach(el => {
+      el.style.transition = 'none';
+      el.style.transform = (dx || dy) ? 'translate3d(' + dx + 'px,' + dy + 'px,0)' : '';
+    });
+    const soltar = () => {
+      alvos().forEach(el => {
+        el.style.transition = 'transform .75s cubic-bezier(.34,1.56,.64,1)';
+        el.style.transform = '';
+      });
+      dx = 0; dy = 0;
+      setTimeout(() => alvos().forEach(el => { el.style.transition = ''; }), 800);
+    };
+    const agendarSoltar = () => { clearTimeout(timer); timer = setTimeout(soltar, 140); };
+    const naBordaVertical = direcao => {
+      const maximo = document.documentElement.scrollHeight - window.innerHeight;
+      return direcao > 0 ? window.scrollY >= maximo - 1 : window.scrollY <= 0;
+    };
+
+    window.addEventListener('wheel', event => {
+      if (modalAberto()) return;
+      if (event.deltaY && naBordaVertical(event.deltaY)) {
+        dy = clamp(dy - event.deltaY * 0.22, -MAX, MAX);
+      }
+      if (event.deltaX && !dentroDeScrollLateral(event.target)) {
+        dx = clamp(dx - event.deltaX * 0.22, -MAX, MAX);
+      }
+      if (dx || dy) { aplicar(); agendarSoltar(); }
+    }, { passive: true });
+
+    window.addEventListener('touchstart', event => {
+      toqueX = event.touches[0].clientX;
+      toqueY = event.touches[0].clientY;
+    }, { passive: true });
+    window.addEventListener('touchmove', event => {
+      if (modalAberto()) return;
+      const x = event.touches[0].clientX, y = event.touches[0].clientY;
+      const deltaY = toqueY - y, deltaX = toqueX - x;
+      if (deltaY && naBordaVertical(deltaY)) dy = clamp(-deltaY * 0.35, -MAX, MAX);
+      if (Math.abs(deltaX) > Math.abs(deltaY) && !dentroDeScrollLateral(event.target)) dx = clamp(-deltaX * 0.35, -MAX, MAX);
+      if (dx || dy) aplicar();
+    }, { passive: true });
+    window.addEventListener('touchend', () => { if (dx || dy) soltar(); }, { passive: true });
+  })();
 })();
