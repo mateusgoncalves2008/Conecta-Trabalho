@@ -2026,14 +2026,5 @@ html[data-theme="dark"] .intro-field:hover { background: #17325a; }
 }
 html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5c; }
 
-/* Clique em "Buscar vagas": pulso que cresce (usa a classe ct-pulse do clique) */
-.intro-submit { transform-origin: center; }
-.intro-submit.ct-pulse { animation: intro-submit-pulso .5s cubic-bezier(.2,.8,.3,1); }
-@keyframes intro-submit-pulso {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.07); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro-submit.ct-pulse { animation: none; }
-}
+/* Clique em "Buscar vagas": sem animação de pulso */
+.intro-submit.ct-pulse { animation: none; }
