@@ -1,4 +1,4 @@
-/* Login em tela única */
+
 .auth-page{
   position:relative;
   width:100%;
@@ -180,7 +180,7 @@ html[data-theme="dark"] .page-illustration{filter:none!important}
 }
 
 
-/* Organização da área de apresentação do login */
+
 .auth-intro {
   justify-content: center;
   align-items: flex-start;
@@ -286,7 +286,7 @@ html[data-theme="dark"] .page-illustration{filter:none!important}
 }
 
 
-/* Mais destaque para o convite de cadastro abaixo do formulário */
+
 .auth-card .auth-switch {
   margin-top: 24px;
   font-size: 14px;
@@ -321,7 +321,7 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
   color: #ffffff;
 }
 
-/* Correção do layout de autenticação em celulares */
+
 @media (max-width: 760px) {
   .auth-page {
     display: flex;
@@ -543,7 +543,7 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 }
 
 
-/* Layout atual da tela de entrada, mantido exclusivamente em celulares */
+
 .auth-topbar,
 .auth-back-row { display: none; }
 
@@ -743,7 +743,7 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 }
 
 
-/* Mantém o footer institucional original visível no login desktop. */
+
 @media (min-width: 761px) {
   body.auth-page .login-illustration-wrap {
     flex-direction: column;
@@ -796,7 +796,7 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 
 
 
-/* Nova composição do login: formulário à esquerda e ilustração à direita. */
+
 @media (min-width: 761px) {
   body.auth-page {
     min-height: 100svh;
@@ -960,7 +960,7 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 }
 
 
-/* Ajuste final: login sem títulos redundantes e sem rolagem no desktop. */
+
 @media (min-width: 761px) {
   body.auth-page {
     width: 100%;
@@ -1074,16 +1074,16 @@ html[data-theme="dark"] .auth-card .auth-switch a:hover {
 }
 
 
-/* Aproxima o link de cadastro do botão principal de acesso. */
+
 body.auth-page .auth-card .auth-switch {
   margin-top: 9px;
 }
 
-/* O campo de 2FA só aparece quando o servidor confirma que a conta exige o código. */
+
 #login-two-factor-field[hidden] { display: none !important; }
 
 
-/* Recuperação de conta no login */
+
 .login-recovery-link {
   display: inline-block;
   margin: 0 0 12px;
@@ -1126,7 +1126,7 @@ body.auth-page .auth-card .auth-switch {
 .login-recovery-hint a:hover { text-decoration: underline; }
 
 
-/* Explica onde o código de recuperação será recebido. */
+
 .recovery-delivery-note {
   margin: -2px 0 16px;
   color: var(--muted);
@@ -1135,7 +1135,7 @@ body.auth-page .auth-card .auth-switch {
 }
 html[data-theme="dark"] .recovery-delivery-note { color: #c1ccda; }
 
-/* Celular: rótulos (E-mail, Senha) alinhados à esquerda, pequenos e fora do centro */
+
 @media (max-width: 650px) {
   .field {
     align-items: flex-start;
