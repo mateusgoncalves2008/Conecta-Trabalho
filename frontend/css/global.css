@@ -3020,3 +3020,39 @@ html.ct-js .ct-reveal.ct-reveal-in {
   }
   .site-header .header-actions { gap: 8px; }
 }
+
+/* ===== Modo escuro: componentes que ainda ficavam brancos ===== */
+html[data-theme="dark"] .candidate-academic-section,
+html[data-theme="dark"] .candidate-academic-add,
+html[data-theme="dark"] .candidate-image-editor-dialog,
+html[data-theme="dark"] .candidate-image-editor-tools {
+  background: #1c2838 !important;
+  color: #e7edf5 !important;
+  border-color: #354255 !important;
+}
+html[data-theme="dark"] .candidate-academic-add {
+  border: 1px dashed #46566b !important;
+  color: #d7e0ec !important;
+}
+html[data-theme="dark"] .candidate-image-editor-header,
+html[data-theme="dark"] .candidate-image-editor-footer,
+html[data-theme="dark"] .candidate-image-editor-tabs {
+  border-color: #354255 !important;
+}
+html[data-theme="dark"] .candidate-image-editor-header h2,
+html[data-theme="dark"] .candidate-image-editor-tabs button,
+html[data-theme="dark"] .candidate-image-editor-header button {
+  color: #e7edf5 !important;
+}
+html[data-theme="dark"] .candidate-image-editor-tabs button.active {
+  border-bottom-color: #e7edf5 !important;
+}
+html[data-theme="dark"] .button.button-light {
+  background: #1c2838;
+  color: #e7edf5;
+  border-color: #46566b;
+}
+html[data-theme="dark"] .company-code-notice-icon {
+  background: #243348 !important;
+  color: #ffb18b !important;
+}
