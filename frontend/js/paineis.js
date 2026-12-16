@@ -364,14 +364,15 @@ async function loadCandidate() {
     const cachedProfile = window.ConectaProfileImageCache?.read('private-candidato');
     if (cachedProfile) { window.ConectaProfileImageCache.paintPrivate('candidato', cachedProfile); const overlay = document.querySelector('#meu-perfil [data-profile-image-loading]'); if (overlay) overlay.hidden = true; }
     const container = document.getElementById('candidate-applications');
-    const [data, profileData] = await Promise.all([
-      Conecta.api('/api/painel/candidato'),
-      Conecta.api('/api/perfil')
-    ]);
-    const applications = Array.isArray(data.candidaturas) ? data.candidaturas : [];
+    // O perfil é pedido e exibido primeiro: a foto não espera a lista de candidaturas.
+    const painelPromise = Conecta.api('/api/painel/candidato');
+    const profileData = await Conecta.api('/api/perfil');
     renderCandidateProfile(profileData.perfil || {});
     window.ConectaProfileImageCache?.write('private-candidato', profileData.perfil || {});
-    await finishPrivateProfileImageLoading(document.getElementById('meu-perfil'),document.getElementById('candidate-profile-avatar'),document.getElementById('candidate-cover'));
+    const imagensProntas = finishPrivateProfileImageLoading(document.getElementById('meu-perfil'),document.getElementById('candidate-profile-avatar'),document.getElementById('candidate-cover'));
+    const data = await painelPromise;
+    const applications = Array.isArray(data.candidaturas) ? data.candidaturas : [];
+    await imagensProntas;
     await loadCandidateEducation();
     const publicProfileToggle = document.getElementById('candidate-public-profile-toggle');
     if (publicProfileToggle) {
