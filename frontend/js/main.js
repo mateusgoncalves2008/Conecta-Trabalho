@@ -47,7 +47,9 @@
       const pct = tela.querySelector('.ct-pre-pct');
       const status = tela.querySelector('.ct-pre-status');
       const inicio = Date.now();
-      const MINIMO = 2600; // tempo mínimo para a animação de entrada terminar
+      // Troca de página interna é mais rápida; ao abrir o site, o tempo é o mesmo de antes.
+      const rapido = Boolean(opcoes.rapido);
+      const MINIMO = rapido ? 1100 : 2600; // tempo mínimo para a animação terminar
       let valor = 0;
       const atualizar = v => {
         valor = v;
@@ -57,7 +59,17 @@
       };
       const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
       // Ao clicar em um link do site, a tela fica até a próxima página aparecer.
-      if (navegando) return;
+      if (navegando) {
+        // Se o link não trocar de página (ex.: a página tratou o clique), libera a tela.
+        setTimeout(() => {
+          if (document.getElementById('ct-preloader')) {
+            sessionStorage.removeItem('ct-navegacao-interna');
+            tela.remove();
+            document.documentElement.classList.remove('ct-loading');
+          }
+        }, 8000);
+        return;
+      }
 
       let pronto = false;
       let saiu = false;
@@ -85,12 +97,12 @@
         const imagens = [...document.images].filter(img => !img.complete);
         const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
         const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        Promise.race([Promise.all([espera, fontes, painelPronto]), new Promise(r => setTimeout(r, aguardarPainel ? 5800 : 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
+        Promise.race([Promise.all([espera, fontes, painelPronto]), new Promise(r => setTimeout(r, aguardarPainel ? 5800 : (rapido ? 2500 : 4000)))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
       };
       if (document.readyState === 'complete') prontoDeVerdade();
       else window.addEventListener('load', prontoDeVerdade, { once: true });
       // Segurança: a tela nunca passa de 6 segundos, mesmo com recurso travado.
-      setTimeout(() => { pronto = true; sair(); }, 6000);
+      setTimeout(() => { pronto = true; sair(); }, rapido ? 3500 : 6000);
     };
 
     // Toda página mostra a tela ao carregar. Após o login, o painel espera a foto de perfil.
@@ -99,7 +111,12 @@
       entrouNoPainel = sessionStorage.getItem('ct-entrou-no-painel') === '1';
       sessionStorage.removeItem('ct-entrou-no-painel');
     } catch {}
-    mostrar({ painel: entrouNoPainel });
+    let navegouPorLink = false;
+    try {
+      navegouPorLink = sessionStorage.getItem('ct-navegacao-interna') === '1';
+      sessionStorage.removeItem('ct-navegacao-interna');
+    } catch {}
+    mostrar({ painel: entrouNoPainel, rapido: navegouPorLink });
 
     // Clique em link interno: cobre a página atual enquanto a próxima carrega.
     document.addEventListener('click', event => {
@@ -111,8 +128,9 @@
       try { destino = new URL(link.href, window.location.href); } catch { return; }
       if (destino.origin !== window.location.origin) return;
       if (destino.pathname === window.location.pathname && destino.hash) return;
+      try { sessionStorage.setItem('ct-navegacao-interna', '1'); } catch {}
       mostrar({ navegando: true, nome: destino.pathname });
-    }, true);
+    }, false);
 
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
