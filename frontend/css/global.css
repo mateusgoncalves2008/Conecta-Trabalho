@@ -2723,3 +2723,24 @@ html.lenis, html.lenis body { height: auto; }
 html.lenis { scroll-behavior: auto !important; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* Ícones do menu da conta: mesmo tamanho e alinhamento dos demais ícones do site */
+.account-menu-item > i {
+  width: 18px;
+  flex: 0 0 18px;
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+  color: var(--muted);
+}
+.account-menu-item:hover > i { color: var(--navy); }
+
+/* Logo gira só com mouse (computador). No celular, o toque não dispara a rotação. */
+@media (hover: none), (pointer: coarse) {
+  .site-header .brand .brand-mark-image,
+  .site-header .brand:hover .brand-mark-image,
+  .site-header .brand:focus-visible .brand-mark-image {
+    rotate: 0deg !important;
+    transition: none !important;
+  }
+}
