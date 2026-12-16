@@ -3091,3 +3091,23 @@ html[data-theme="dark"] button.button-primary.is-blocked {
   border-color: #2a3e5c !important;
   color: #6f7f96 !important;
 }
+
+/* Nome da página grande na tela de carregamento */
+.ct-pre-page {
+  margin: 26px 0 14px;
+  color: #fff;
+  font-size: clamp(44px, 9vw, 104px);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.ct-pre-page span {
+  display: inline-block;
+  animation: ct-pre-page-in .8s cubic-bezier(.2, .7, .2, 1) .15s both;
+}
+@keyframes ct-pre-page-in {
+  from { opacity: 0; transform: translateY(36px); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+#ct-preloader.is-leaving .ct-pre-page { opacity: 0; transition: opacity .3s ease; }

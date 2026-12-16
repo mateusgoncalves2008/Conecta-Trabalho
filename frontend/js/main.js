@@ -3,10 +3,28 @@
   // da sessão (não em cada página), anima a marca, o nome e a barra, e sai
   // subindo somente quando a página termina de carregar.
   (function telaDeCarregamento() {
-    // Mostra a tela de entrada ao abrir ou recarregar o site e de novo quando
-    // o usuário volta para a aba depois de um tempo longe do site.
+    // Nome grande mostrado na tela de carregamento, pelo endereço de cada página.
+    const NOMES_DE_PAGINA = {
+      '': 'Início', 'index.html': 'Início', 'vagas.html': 'Vagas', 'vaga-detalhes.html': 'Vaga',
+      'empresa-vagas.html': 'Vagas', 'publicacoes.html': 'Publicações', 'publicacoes-salvas.html': 'Salvos',
+      'moderacao-publicacoes.html': 'Moderação', 'pesquisar.html': 'Pesquisar', 'como-funciona.html': 'Como funciona',
+      'sobre.html': 'Sobre', 'login.html': 'Entrar', 'cadastro.html': 'Cadastrar', 'candidato.html': 'Painel',
+      'empresa.html': 'Painel', 'configuracoes.html': 'Configurações', 'candidato-perfil.html': 'Perfil',
+      'empresa-perfil.html': 'Empresa', 'central-ajuda.html': 'Ajuda', 'termos-privacidade.html': 'Termos',
+      'publicidade.html': 'Publicidade', 'solucoes-corporativas.html': 'Soluções', 'aplicativo.html': 'Aplicativo',
+      'mais.html': 'Mais', 'acessibilidade.html': 'Acessibilidade'
+    };
+    const nomeDaPagina = caminho => {
+      const arquivo = String(caminho || '').split('/').pop() || '';
+      return NOMES_DE_PAGINA[arquivo] || 'Conecta';
+    };
+
+    // Tela de carregamento: aparece ao abrir, recarregar e trocar de página,
+    // e de novo quando o usuário volta para a aba depois de um tempo longe.
     const TEMPO_AUSENTE = 2 * 60 * 1000; // 2 minutos
-    const mostrar = (aguardarPainel = false) => {
+    const mostrar = (opcoes = {}) => {
+      const aguardarPainel = Boolean(opcoes.painel);
+      const navegando = Boolean(opcoes.navegando);
       if (document.getElementById('ct-preloader')) return;
       const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
       const letras = (texto, classe = '') => [...texto].map((c, i) =>
@@ -17,10 +35,11 @@
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
       '<img class="ct-pre-logo" src="' + logoSrc + '" alt="" width="56" height="56">' +
+      '<p class="ct-pre-page" aria-hidden="true"><span>' + nomeDaPagina(opcoes.nome || window.location.pathname) + '</span></p>' +
       '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
       '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
       '<div class="ct-pre-bar"><i></i></div>' +
-      '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
+      '<div class="ct-pre-foot"><span class="ct-pre-status">' + (aguardarPainel ? 'Preparando seu painel' : 'Preparando a página') + '</span><span class="ct-pre-pct">0%</span></div>' +
       '<span class="ct-sr-only">Carregando a página</span>' +
       '</div>';
       document.documentElement.classList.add('ct-loading');
@@ -39,6 +58,8 @@
         status.textContent = v < 35 ? 'Preparando' : v < 75 ? 'Carregando' : 'Quase lá';
       };
       const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
+      // Ao clicar em um link do site, a tela fica até a próxima página aparecer.
+      if (navegando) return;
 
       let pronto = false;
       let saiu = false;
@@ -74,19 +95,26 @@
       setTimeout(() => { pronto = true; sair(); }, 6000);
     };
 
-    // Aparece ao abrir o site (vindo de fora) e ao recarregar a página.
-    // Navegar entre páginas do próprio site não mostra a tela de novo.
-    const navegacao = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    const recarregou = navegacao && navegacao.type === 'reload';
-    let vindoDeFora = true;
-    try { vindoDeFora = new URL(document.referrer).origin !== window.location.origin; } catch {}
+    // Toda página mostra a tela ao carregar. Após o login, o painel espera a foto de perfil.
     let entrouNoPainel = false;
     try {
       entrouNoPainel = sessionStorage.getItem('ct-entrou-no-painel') === '1';
       sessionStorage.removeItem('ct-entrou-no-painel');
     } catch {}
-    if (entrouNoPainel) mostrar(true);
-    else if (recarregou || vindoDeFora) mostrar();
+    mostrar({ painel: entrouNoPainel });
+
+    // Clique em link interno: cobre a página atual enquanto a próxima carrega.
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      let destino;
+      try { destino = new URL(link.href, window.location.href); } catch { return; }
+      if (destino.origin !== window.location.origin) return;
+      if (destino.pathname === window.location.pathname && destino.hash) return;
+      mostrar({ navegando: true, nome: destino.pathname });
+    }, true);
 
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
