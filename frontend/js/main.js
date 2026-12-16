@@ -1862,6 +1862,38 @@
     }, true);
 
   })();
+  // Clique em "Buscar vagas": tremor da barra, onda de choque e faíscas.
+  (function explosaoBusca() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.addEventListener('click', event => {
+      const botao = event.target.closest('.intro-submit');
+      if (!botao || botao.disabled) return;
+      const barra = botao.closest('.intro-search');
+      if (barra) {
+        barra.classList.remove('ct-burst');
+        void barra.offsetWidth;
+        barra.classList.add('ct-burst');
+        setTimeout(() => barra.classList.remove('ct-burst'), 650);
+      }
+      botao.querySelectorAll('.ct-shock, .ct-spark').forEach(el => el.remove());
+      const onda = document.createElement('span');
+      onda.className = 'ct-shock';
+      onda.setAttribute('aria-hidden', 'true');
+      botao.appendChild(onda);
+      for (let i = 0; i < 14; i++) {
+        const faisca = document.createElement('span');
+        faisca.className = 'ct-spark';
+        faisca.setAttribute('aria-hidden', 'true');
+        const angulo = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+        const distancia = 60 + Math.random() * 60;
+        faisca.style.setProperty('--dx', (Math.cos(angulo) * distancia).toFixed(1) + 'px');
+        faisca.style.setProperty('--dy', (Math.sin(angulo) * distancia).toFixed(1) + 'px');
+        botao.appendChild(faisca);
+      }
+      setTimeout(() => botao.querySelectorAll('.ct-shock, .ct-spark').forEach(el => el.remove()), 750);
+    }, true);
+  })();
   // Tablet e celular: desliga os efeitos de hover (o toque deixava o hover preso).
   // Em telas maiores com mouse, tudo volta ao normal.
   (function semHoverNoTabletECelular() {
