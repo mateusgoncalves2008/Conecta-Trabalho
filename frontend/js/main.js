@@ -1847,11 +1847,10 @@
       agendado = requestAnimationFrame(() => marcar(document));
     }).observe(document.body, { childList: true, subtree: true });
   })();
-  // Pulso ao confirmar e rolagem elástica nas bordas da página.
-  (function pulsoERolagemElastica() {
+  // Pulso ao confirmar.
+  (function pulsoAoConfirmar() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Pulso: botões de confirmar/enviar reagem ao clique.
     document.addEventListener('click', event => {
       const botao = event.target.closest('.button-primary, button[type="submit"], .public-candidate-follow');
       if (!botao || botao.disabled) return;
@@ -1861,83 +1860,5 @@
       setTimeout(() => botao.classList.remove('ct-pulse'), 600);
     }, true);
 
-    // Elástico no estilo da demonstração: ao tentar rolar além da borda de uma
-    // lista ou da página, os itens se esticam e são puxados em cascata (o item
-    // da borda vai mais longe, os de dentro seguem com menos força) e voltam
-    // com efeito de mola.
-    const modalAberto = () => document.querySelector('[aria-modal="true"]:not([hidden]), .is-open[role="dialog"]');
-    const MAX = 110;
-    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-    const achaRolagem = el => {
-      if (!(el instanceof Element)) return null;
-      for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-        const estilo = getComputedStyle(n);
-        if ((estilo.overflowY === 'auto' || estilo.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
-      }
-      return null;
-    };
-    const itensDe = raiz => raiz ? [...raiz.children] : (document.querySelector('main') ? [...document.querySelector('main').children] : []);
-    const naBorda = (raiz, direcao) => {
-      if (raiz) return direcao > 0 ? raiz.scrollTop + raiz.clientHeight >= raiz.scrollHeight - 1 : raiz.scrollTop <= 0;
-      const maximo = document.documentElement.scrollHeight - window.innerHeight;
-      return direcao > 0 ? window.scrollY >= maximo - 1 : window.scrollY <= 0;
-    };
-    const aplicar = (itens, puxao, borda) => {
-      const total = itens.length;
-      itens.forEach((el, j) => {
-        const distancia = borda === 'topo' ? j : total - 1 - j;
-        if (distancia > 6) return;
-        const forca = Math.pow(0.8, distancia);
-        el.style.transition = 'none';
-        el.style.transform = 'translate3d(0,' + (puxao * forca).toFixed(1) + 'px,0) scaleY(' + (1 + Math.abs(puxao) * 0.0007 * forca).toFixed(4) + ')';
-      });
-    };
-    const soltar = itens => {
-      itens.forEach(el => {
-        el.style.transition = 'transform .85s cubic-bezier(.34, 1.56, .64, 1)';
-        el.style.transform = '';
-      });
-      setTimeout(() => itens.forEach(el => { el.style.transition = ''; }), 900);
-    };
-    let ativo = null, puxao = 0, timer = 0, toqueY = 0;
-    const iniciarPuxao = (raiz, itens, borda) => {
-      if (ativo && ativo.itens !== itens) soltar(ativo.itens);
-      if (!ativo || ativo.itens !== itens) { ativo = { itens, raiz, borda }; puxao = 0; }
-    };
-    const finalizar = () => {
-      if (!ativo) return;
-      soltar(ativo.itens);
-      ativo = null; puxao = 0;
-    };
-
-    window.addEventListener('wheel', event => {
-      if (!event.deltaY || modalAberto()) return;
-      const direcao = Math.sign(event.deltaY);
-      const raiz = achaRolagem(event.target);
-      if (!naBorda(raiz, direcao)) return;
-      const itens = itensDe(raiz);
-      if (!itens.length) return;
-      iniciarPuxao(raiz, itens, direcao > 0 ? 'fim' : 'topo');
-      puxao = clamp(puxao - event.deltaY * 0.25, -MAX, MAX);
-      aplicar(ativo.itens, puxao, ativo.borda);
-      clearTimeout(timer);
-      timer = setTimeout(finalizar, 150);
-    }, { passive: true });
-
-    window.addEventListener('touchstart', event => { toqueY = event.touches[0].clientY; }, { passive: true });
-    window.addEventListener('touchmove', event => {
-      if (modalAberto()) return;
-      const dy = toqueY - event.touches[0].clientY;
-      if (!dy) return;
-      const direcao = Math.sign(dy);
-      const raiz = achaRolagem(event.target);
-      if (!naBorda(raiz, direcao)) return;
-      const itens = itensDe(raiz);
-      if (!itens.length) return;
-      iniciarPuxao(raiz, itens, direcao > 0 ? 'fim' : 'topo');
-      puxao = clamp(-dy * 0.35, -MAX, MAX);
-      aplicar(ativo.itens, puxao, ativo.borda);
-    }, { passive: true });
-    window.addEventListener('touchend', finalizar, { passive: true });
   })();
 })();
