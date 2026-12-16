@@ -15,7 +15,7 @@ html[data-theme=dark] .app-install h2,html[data-theme=dark] .app-install-mark{co
 @media(max-width:760px){.app-install{align-items:flex-start;flex-direction:column-reverse}.app-install-mark{align-self:center}.app-platforms{grid-template-columns:1fr}}
 
 
-/* Responsividade detalhada da página de instalação PWA */
+
 .app-page,
 .app-page * {
   min-width: 0;
@@ -292,7 +292,7 @@ html[data-theme=dark] .app-install h2,html[data-theme=dark] .app-install-mark{co
   }
 }
 
-/* Cabeçalho em duas linhas nos aparelhos muito estreitos para evitar cortes. */
+
 @media (max-width: 390px) {
   .site-header {
     height: auto;
