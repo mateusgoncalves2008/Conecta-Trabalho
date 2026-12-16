@@ -1948,7 +1948,6 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
   .intro-field { padding: 16px 20px; }
   .intro-submit { min-height: 56px; }
 }
-html[data-theme="dark"] .intro-search { border-radius: 999px; }
 
 /* Barra de busca minimalista */
 .intro-search { margin-top: 44px; padding: 6px 6px 6px 26px; }
@@ -2028,3 +2027,12 @@ html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5
 
 /* Clique em "Buscar vagas": sem animação de pulso */
 .intro-submit.ct-pulse { animation: none; }
+
+/* Hover só com mouse: no toque o estado "preso" deixava a barra com forma de bolha */
+@media (hover: none) {
+  .intro-field:hover { background: transparent !important; }
+  .intro-submit:hover { background: var(--navy) !important; }
+  .intro-submit:hover span { transform: none; }
+  html[data-theme="dark"] .intro-field:hover { background: transparent !important; }
+  html[data-theme="dark"] .intro-submit:hover { background: var(--orange) !important; }
+}
