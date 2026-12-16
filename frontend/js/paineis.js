@@ -359,6 +359,7 @@ function preloadProfileBackground(element,timeoutMs=4000) {
 async function finishPrivateProfileImageLoading(root,image,cover) {
  await Promise.all([waitForProfileImageElement(image),preloadProfileBackground(cover)]);
  const overlay=root?.querySelector('[data-profile-image-loading]');if(overlay)overlay.hidden=true;
+ window.dispatchEvent(new Event('ct:painel-pronto'));
 }
 async function loadCandidate() {
     const cachedProfile = window.ConectaProfileImageCache?.read('private-candidato');

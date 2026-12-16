@@ -3075,3 +3075,19 @@ button.is-locked, input[type="submit"].is-locked {
   opacity: .62;
   cursor: progress;
 }
+
+/* Botão de entrar bloqueado (sem senha): cor clara, sem clique */
+button.is-blocked, button.button-primary.is-blocked {
+  background: #d9e0e8 !important;
+  border-color: #d9e0e8 !important;
+  color: #8a96a6 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  transform: none !important;
+}
+html[data-theme="dark"] button.is-blocked,
+html[data-theme="dark"] button.button-primary.is-blocked {
+  background: #2a3e5c !important;
+  border-color: #2a3e5c !important;
+  color: #6f7f96 !important;
+}

@@ -6,7 +6,7 @@
     // Mostra a tela de entrada ao abrir ou recarregar o site e de novo quando
     // o usuário volta para a aba depois de um tempo longe do site.
     const TEMPO_AUSENTE = 2 * 60 * 1000; // 2 minutos
-    const mostrar = () => {
+    const mostrar = (aguardarPainel = false) => {
       if (document.getElementById('ct-preloader')) return;
       const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
       const letras = (texto, classe = '') => [...texto].map((c, i) =>
@@ -42,6 +42,10 @@
 
       let pronto = false;
       let saiu = false;
+      // Ao entrar no painel, a tela só sai depois que a foto de perfil aparece.
+      const painelPronto = aguardarPainel
+        ? new Promise(r => window.addEventListener('ct:painel-pronto', r, { once: true }))
+        : Promise.resolve();
       const sair = () => {
         if (saiu) return;
         saiu = true;
@@ -62,7 +66,7 @@
         const imagens = [...document.images].filter(img => !img.complete);
         const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
         const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
+        Promise.race([Promise.all([espera, fontes, painelPronto]), new Promise(r => setTimeout(r, aguardarPainel ? 5800 : 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
       };
       if (document.readyState === 'complete') prontoDeVerdade();
       else window.addEventListener('load', prontoDeVerdade, { once: true });
@@ -76,7 +80,13 @@
     const recarregou = navegacao && navegacao.type === 'reload';
     let vindoDeFora = true;
     try { vindoDeFora = new URL(document.referrer).origin !== window.location.origin; } catch {}
-    if (recarregou || vindoDeFora) mostrar();
+    let entrouNoPainel = false;
+    try {
+      entrouNoPainel = sessionStorage.getItem('ct-entrou-no-painel') === '1';
+      sessionStorage.removeItem('ct-entrou-no-painel');
+    } catch {}
+    if (entrouNoPainel) mostrar(true);
+    else if (recarregou || vindoDeFora) mostrar();
 
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
@@ -339,6 +349,7 @@
 
   const redirectByUser = user => {
     if (!user) return;
+    try { sessionStorage.setItem('ct-entrou-no-painel', '1'); } catch {}
     window.location.href = user.tipo === 'empresa' ? '/pages/empresa.html' : '/pages/candidato.html';
   };
 
@@ -1892,7 +1903,7 @@
         const terminou = requisicoesAbertas <= 0 && decorrido >= 400;
         if (!terminou && decorrido < 20000) return setTimeout(destravar, 120);
         botoes.forEach(botao => {
-          botao.disabled = false;
+          botao.disabled = botao.classList.contains('is-blocked');
           botao.classList.remove('is-locked');
           botao.removeAttribute('aria-busy');
         });

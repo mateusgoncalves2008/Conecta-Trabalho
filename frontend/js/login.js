@@ -7,6 +7,22 @@ document.addEventListener('DOMContentLoaded', () => {
   let awaitingTwoFactor = false;
   let failedPasswordAttempts = 0;
   const recoveryHint = document.getElementById('login-recovery-hint');
+  const senhaInput = form.querySelector('input[type="password"]');
+  const botaoEntrar = form.querySelector('button[type="submit"]');
+  // Botão fica claro e travado até o campo certo ser preenchido (senha, ou código 2FA).
+  const camposPreenchidos = () => awaitingTwoFactor
+    ? twoFactorInput.value.trim().length > 0
+    : (senhaInput?.value || '').length > 0;
+  const atualizarBotao = () => {
+    if (!botaoEntrar) return;
+    const bloqueado = !camposPreenchidos();
+    botaoEntrar.classList.toggle('is-blocked', bloqueado);
+    botaoEntrar.disabled = bloqueado || botaoEntrar.classList.contains('is-locked');
+  };
+  form.addEventListener('input', atualizarBotao);
+  form.addEventListener('change', atualizarBotao);
+  atualizarBotao();
+  setTimeout(atualizarBotao, 600); // preenchimento automático do navegador não dispara "input"
   form.addEventListener('submit', async event => {
     event.preventDefault();
     feedback.textContent = '';
@@ -28,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (result.twoFactorRequired) {
         awaitingTwoFactor = true;
         twoFactorField.hidden = false;
+        atualizarBotao();
         twoFactorInput.required = true;
         twoFactorInput.focus();
         feedback.textContent = 'Digite o código de 6 números do seu aplicativo autenticador.';
@@ -47,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (awaitingTwoFactor) twoFactorInput.select();
     } finally {
-      button.disabled = false;
+      atualizarBotao();
       if (!awaitingTwoFactor) button.textContent = 'Entrar';
       else if (button.textContent !== 'Verificar código') button.textContent = 'Verificar código';
     }
