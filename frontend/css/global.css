@@ -3129,3 +3129,23 @@ html[data-theme="dark"] button.button-primary.is-blocked {
   .site-footer.site-footer-simple { padding: 40px 22px 36px; gap: 22px; }
   .footer-simple-links { column-gap: 22px; row-gap: 12px; }
 }
+
+/* Menu de vidro mais transparente, com mais desfoque por trás */
+.site-header {
+  background: rgba(255, 255, 255, .34) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+  backdrop-filter: blur(26px) saturate(190%) !important;
+}
+.site-header.is-scrolled {
+  background: rgba(255, 255, 255, .26) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(200%) !important;
+  backdrop-filter: blur(34px) saturate(200%) !important;
+}
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .dashboard-header.site-header {
+  background: rgba(24, 34, 49, .36) !important;
+}
+html[data-theme="dark"] .site-header.is-scrolled,
+html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
+  background: rgba(18, 28, 42, .3) !important;
+}
