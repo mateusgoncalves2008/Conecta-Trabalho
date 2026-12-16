@@ -2045,8 +2045,7 @@ html[data-theme="dark"] .search-suggestion-item:hover,html[data-theme="dark"] .s
 @media(max-width:650px){.search-suggestions{left:auto;right:0;width:min(360px,calc(100vw - 24px));max-height:65vh}}
 
 
-/* Mantém somente os links de visitante ocultos até a validação inicial da sessão.
-   Não oculta a área inteira, para preservar o botão de tema e outros controles. */
+
 .site-header:not([data-auth-state="ready"]) .header-actions > a[href*="login.html"],
 .site-header:not([data-auth-state="ready"]) .header-actions > a[href*="cadastro.html"],
 .site-header:not([data-auth-state="ready"]) .main-nav .mobile-login-link,
@@ -2056,7 +2055,7 @@ html[data-theme="dark"] .search-suggestion-item:hover,html[data-theme="dark"] .s
 }
 
 
-/* Skeletons locais: ocupam somente o espaço do conteúdo que está sendo carregado. */
+
 .ct-skeleton-container{width:100%;min-width:0}
 .ct-skeleton-container[aria-busy="true"]{min-height:120px}
 .ct-skeleton-panel,.ct-skeleton-job-list-item{padding:clamp(17px,2.5vw,26px);border:1px solid var(--line,#e1e7ee);border-radius:14px;background:var(--surface,#fff)}
@@ -2109,7 +2108,7 @@ html[data-theme="dark"] .search-suggestion-item:hover,html[data-theme="dark"] .s
 @media(prefers-reduced-motion:reduce){.ct-skeleton-block,.ct-skeleton-line,.ct-skeleton-actions i,.ct-skeleton-cover,.ct-skeleton-tabs i,.ct-skeleton-tags i,.ct-skeleton-media-grid i,.ct-skeleton-job-bottom i{animation:none}}
 
 
-/* Fluxo de candidatura */
+
 .application-modal{position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(13,24,39,.66)}
 .application-dialog{width:min(100%,680px);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line,#dfe5ec);border-radius:16px;background:var(--surface,#fff);color:var(--ink,#172b45);box-shadow:0 24px 80px rgba(0,0,0,.28)}
 .application-header{display:flex;justify-content:space-between;gap:18px;padding:24px 28px 18px;border-bottom:1px solid var(--line,#e3e8ee)}
@@ -2152,7 +2151,7 @@ html[data-theme="dark"] .application-resume{background:#1e3046}
 @media(prefers-reduced-motion:reduce){.application-modal *{scroll-behavior:auto}}
 
 
-/* Área de envio de currículo na candidatura */
+
 .application-resume{gap:16px;padding:20px;border:1px solid #d9e2ec;background:#f7f9fc}
 .application-resume-heading{display:flex;align-items:center;gap:12px}
 .application-resume-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:#fff0e8;color:#c95730;font-size:19px}
@@ -2187,7 +2186,7 @@ html[data-theme="dark"] .application-upload-copy small,html[data-theme="dark"] .
 @media(max-width:560px){.application-resume{padding:15px}.application-upload-label{flex-wrap:wrap;justify-content:flex-start;gap:10px}.application-upload-copy{min-width:calc(100% - 65px)}.application-upload-button{margin-left:58px}.application-resume-required{font-size:9px}}
 
 
-/* Ícones vetoriais independentes de bibliotecas externas */
+
 .application-resume-icon svg,.application-upload-symbol svg,.application-selected-file>svg,.application-private-note>svg,.application-selected-file button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .application-resume-icon svg{width:23px;height:23px}
 .application-upload-symbol svg{width:27px;height:27px}
@@ -2197,13 +2196,13 @@ html[data-theme="dark"] .application-upload-copy small,html[data-theme="dark"] .
 .application-selected-file[hidden]{display:none!important}
 
 
-/* Mensagens claras de validação do currículo */
+
 .application-upload-error{margin:0;padding:10px 12px;border:1px solid #efb7b2;border-radius:8px;background:#fff2f1;color:#a52c25;font-size:12px;font-weight:600;line-height:1.5}
 .application-upload-error[hidden]{display:none!important}
 html[data-theme="dark"] .application-upload-error{border-color:#814743;background:#3b2528;color:#ffc4bd}
 
 
-/* Skeleton de vagas alinhado ao formato dos cards reais */
+
 #featured-jobs.ct-skeleton-container,
 #all-jobs.ct-skeleton-container {
   grid-column: 1 / -1;
@@ -2366,7 +2365,7 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
   }
 }
 
-/* Cabeçalho permanece visível acima da transição entre páginas */
+
 .site-header {
   position: sticky;
   top: 0;
@@ -2382,7 +2381,7 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
 }
 
 
-/* Notificações existentes: centralizadas e sugadas para cima ao clicar. */
+
 .toast {
   top: 50%;
   left: 50%;
@@ -2461,7 +2460,7 @@ html[data-theme="dark"] .application-upload-error{border-color:#814743;backgroun
 }
 
 
-/* Campo de senha e botão Mostrar/Ocultar */
+
 .password-field{
   position:relative;
   display:block;
@@ -2498,7 +2497,7 @@ html[data-theme="dark"] .password-toggle:hover{background:#e8e8e8;color:#000}
 @media(prefers-reduced-motion:reduce){.password-toggle{transition:none}}
 
 
-/* Reserva a faixa superior do menu fixo para posicionar os modais abaixo dele. */
+
 :root { --modal-menu-offset: 104px; }
 @media (max-width: 760px) {
   :root { --modal-menu-offset: 88px; }
@@ -2561,7 +2560,7 @@ html[data-theme="dark"] .password-toggle:hover{background:#e8e8e8;color:#000}
 }
 
 
-/* Enquanto qualquer modal estiver aberto, o menu permanece sólido e sem vidro. */
+
 body:has(
   .candidate-edit-backdrop.is-open,
   .candidate-photo-viewer.is-open,
@@ -2642,11 +2641,9 @@ html[data-theme="dark"] body:has(
   box-shadow: 0 2px 10px rgba(0,0,0,.24) !important;
 }
 
-/* ==========================================================
-   AJUSTES MÓVEIS (último bloco: sobrescreve os remendos acima)
-   ========================================================== */
+
 @media (max-width: 650px) {
-  /* Cabeçalho: logo | pesquisa | avatar em uma linha, sem sobreposição */
+  
   .site-header,
   .dashboard-header.site-header {
     gap: 8px !important;
@@ -2679,7 +2676,7 @@ html[data-theme="dark"] body:has(
     flex: 0 0 auto;
   }
 
-  /* Menu da conta e sugestões de pesquisa: painel centralizado na tela */
+  
   .account-menu-popover,
   .search-suggestions {
     position: fixed !important;
@@ -2699,7 +2696,7 @@ html[data-theme="dark"] body:has(
   }
 }
 
-/* Menu aberto no celular: a barra de pesquisa e o menu da conta saem da frente */
+
 @media (max-width: 760px) {
   .site-header-search { z-index: auto !important; }
   body:has(.site-header .main-nav.open) .site-header-search,
@@ -2710,20 +2707,20 @@ html[data-theme="dark"] body:has(
   }
 }
 
-/* Celular: textos um pouco menores para ocupar menos espaço */
+
 @media (max-width: 650px) {
   body:not(.settings-page) {
     zoom: 0.94;
   }
 }
 
-/* Rolagem suave (Lenis): o próprio Lenis controla a rolagem */
+
 html.lenis, html.lenis body { height: auto; }
 html.lenis { scroll-behavior: auto !important; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* Ícones do menu da conta: mesmo tamanho e alinhamento dos demais ícones do site */
+
 .account-menu-item > i {
   width: 18px;
   flex: 0 0 18px;
@@ -2734,7 +2731,7 @@ html.lenis { scroll-behavior: auto !important; }
 }
 .account-menu-item:hover > i { color: var(--navy); }
 
-/* Logo gira só com mouse (computador). No celular, o toque não dispara a rotação. */
+
 @media (hover: none), (pointer: coarse) {
   .site-header .brand .brand-mark-image,
   .site-header .brand:hover .brand-mark-image,
