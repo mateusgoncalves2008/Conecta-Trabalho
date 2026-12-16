@@ -3041,3 +3041,32 @@ html.ct-js .ct-reveal.ct-reveal-in {
   .site-header .theme-toggle { flex: 0 0 auto !important; }
   .site-header .header-actions { gap: 8px; }
 }
+
+/* Tablet (761–1100 px): espaçamento equilibrado entre logo, menu, pesquisa e conta */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-header {
+    gap: 0 !important;
+    justify-content: space-between;
+  }
+  .site-header .brand { margin-right: 14px; }
+  .site-header .main-nav {
+    flex: 1 1 auto !important;
+    min-width: 0;
+    justify-content: center;
+    gap: 12px !important;
+    margin: 0 10px !important;
+  }
+  .site-header .main-nav a { font-size: 12.5px; }
+  .site-header .site-header-search {
+    flex: 0 1 165px !important;
+    width: 165px !important;
+    min-width: 120px !important;
+    margin: 0 12px 0 0 !important;
+  }
+  .site-header .dashboard-user,
+  .site-header .header-actions {
+    margin-left: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .site-header .header-actions { gap: 8px; }
+}
