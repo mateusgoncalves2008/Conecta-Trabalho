@@ -1798,4 +1798,40 @@
     script.onload = iniciar;
     document.head.appendChild(script);
   })();
+  // Efeitos de entrada: cards e blocos surgem em sequência (stagger) com
+  // movimento elástico. Só ativa quando o JavaScript carrega e respeita
+  // quem prefere menos movimento.
+  (function efeitosDeEntrada() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('ct-js');
+    const alvo = '.section-heading, .dashboard-section, .dashboard-welcome, .dashboard-item, .directory-card, .candidate-stat, .candidate-profile-card, .settings-card, .public-candidate-profile, .company-public-hero, [class$="-card"], [class*="-card "]';
+    const observador = new IntersectionObserver(entradas => {
+      entradas.forEach(entrada => {
+        if (!entrada.isIntersecting) return;
+        entrada.target.classList.add('ct-reveal-in');
+        observador.unobserve(entrada.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+    const marcar = raiz => {
+      raiz.querySelectorAll(alvo).forEach(el => {
+        if (el.dataset.ctReveal) return;
+        el.dataset.ctReveal = '1';
+        el.classList.add('ct-reveal');
+        const irmaos = el.parentElement ? [...el.parentElement.children].filter(c => c.matches(alvo)) : [el];
+        el.style.setProperty('--ct-i', Math.min(irmaos.indexOf(el), 8));
+        observador.observe(el);
+      });
+    };
+    const iniciar = () => marcar(document);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
+    else iniciar();
+
+    // Conteúdo carregado depois (listas da API) também entra com o efeito.
+    let agendado = 0;
+    new MutationObserver(() => {
+      cancelAnimationFrame(agendado);
+      agendado = requestAnimationFrame(() => marcar(document));
+    }).observe(document.body, { childList: true, subtree: true });
+  })();
 })();

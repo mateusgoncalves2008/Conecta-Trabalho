@@ -2917,3 +2917,28 @@ html.ct-loading, html.ct-loading body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .site-header .main-nav.open a { animation: none !important; }
 }
+
+/* ===== Efeitos de entrada: stagger + movimento elástico ===== */
+/* Só aplica quando o JavaScript está ativo (html.ct-js) */
+html.ct-js .ct-reveal:not(.ct-reveal-in) {
+  opacity: 0;
+  transform: translateY(24px) scale(.96);
+}
+html.ct-js .ct-reveal {
+  transition: opacity .5s ease, transform .9s cubic-bezier(.34, 1.56, .64, 1);
+  transition-delay: calc(var(--ct-i, 0) * 80ms);
+}
+html.ct-js .ct-reveal.ct-reveal-in {
+  opacity: 1;
+  transform: none;
+}
+/* Botões com resposta elástica ao toque e ao clique */
+.button, button.button, .public-candidate-follow, .directory-filter {
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.button:hover, .public-candidate-follow:hover { transform: translateY(-2px); }
+.button:active, .public-candidate-follow:active, .directory-filter:active { transform: scale(.94); transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) {
+  html.ct-js .ct-reveal, html.ct-js .ct-reveal:not(.ct-reveal-in) { opacity: 1; transform: none; transition: none; }
+  .button, .button:hover, .button:active { transform: none; transition: background .15s, border-color .15s, color .15s; }
+}
