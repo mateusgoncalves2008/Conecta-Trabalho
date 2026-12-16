@@ -18,7 +18,7 @@
       '<span class="ct-sr-only">Carregando a página</span>' +
       '</div>';
     document.documentElement.classList.add('ct-loading');
-    (document.body || document.documentElement).appendChild(tela);
+    document.documentElement.appendChild(tela);
     const barra = tela.querySelector('.ct-pre-bar i');
     const pct = tela.querySelector('.ct-pre-pct');
     let valor = 0;
@@ -29,27 +29,33 @@
       if (valor < 90) atualizar(valor + (90 - valor) * 0.06);
     }, 120);
     let saiu = false;
+    const inicioTela = Date.now();
     const sair = () => {
       if (saiu) return;
       saiu = true;
       clearInterval(timer);
       atualizar(100);
+      // Mantém a tela pelo menos 800 ms para não piscar em páginas rápidas.
+      const esperaMinima = Math.max(0, 800 - (Date.now() - inicioTela));
       setTimeout(() => {
         tela.classList.add('is-done');
         document.documentElement.classList.remove('ct-loading');
         setTimeout(() => tela.remove(), 600);
-      }, 250);
+      }, 250 + esperaMinima);
     };
+    // Sai quando a página carregar (load). Se algum recurso externo travar,
+    // a tela sai sozinha após 5 segundos, em qualquer tela e conexão.
     const prontoDeVerdade = () => {
       const imagens = [...document.images].filter(img => !img.complete);
       const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
       const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      Promise.all([espera, fontes]).then(sair, sair);
+      Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(sair, sair);
     };
     if (document.readyState === 'complete') prontoDeVerdade();
     else window.addEventListener('load', prontoDeVerdade, { once: true });
-    // Segurança: nunca deixa a tela presa por mais de 10 segundos.
-    setTimeout(sair, 10000);
+    setTimeout(sair, 5000);
+    // Volta do cache do navegador (botão voltar): não mostra a tela de novo.
+    window.addEventListener('pageshow', e => { if (e.persisted) { tela.remove(); document.documentElement.classList.remove('ct-loading'); } });
   })();
   // Skeletons aparecem dentro do conteúdo que está aguardando dados, sem cobrir a página.
   const skeletonTemplates = {

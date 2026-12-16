@@ -2754,6 +2754,7 @@ html.lenis { scroll-behavior: auto !important; }
   place-items: center;
   background: radial-gradient(circle at 50% 35%, #1d3c60 0%, #142b49 45%, #0b1a2e 100%);
   color: #fff;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   transition: opacity .55s ease, visibility .55s ease;
 }
 #ct-preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
