@@ -3069,3 +3069,9 @@ html[data-theme="dark"] .company-code-notice-icon {
 .dashboard-item,
 .empty-state { border-radius: 20px; }
 .toast { border-radius: 18px; }
+
+/* Botão de envio travado enquanto a requisição não termina */
+button.is-locked, input[type="submit"].is-locked {
+  opacity: .62;
+  cursor: progress;
+}

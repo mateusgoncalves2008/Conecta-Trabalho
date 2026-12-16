@@ -1862,6 +1862,44 @@
     }, true);
 
   })();
+  // Bloqueio de envio: ao enviar um formulário, o(s) botão(ões) de envio ficam
+  // travados até a requisição terminar (ou até um tempo limite de segurança).
+  (function bloqueioDeEnvio() {
+    let requisicoesAbertas = 0;
+    const fetchOriginal = window.fetch;
+    if (typeof fetchOriginal === 'function') {
+      window.fetch = function (...args) {
+        requisicoesAbertas++;
+        return fetchOriginal.apply(this, args).finally(() => { requisicoesAbertas--; });
+      };
+    }
+
+    document.addEventListener('submit', event => {
+      const formulario = event.target;
+      if (!(formulario instanceof HTMLFormElement)) return;
+      const botoes = [...formulario.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')];
+      if (!botoes.length) return;
+
+      botoes.forEach(botao => {
+        botao.disabled = true;
+        botao.classList.add('is-locked');
+        botao.setAttribute('aria-busy', 'true');
+      });
+
+      const inicio = Date.now();
+      const destravar = () => {
+        const decorrido = Date.now() - inicio;
+        const terminou = requisicoesAbertas <= 0 && decorrido >= 400;
+        if (!terminou && decorrido < 20000) return setTimeout(destravar, 120);
+        botoes.forEach(botao => {
+          botao.disabled = false;
+          botao.classList.remove('is-locked');
+          botao.removeAttribute('aria-busy');
+        });
+      };
+      setTimeout(destravar, 120);
+    });
+  })();
   // Tablet e celular: desliga os efeitos de hover (o toque deixava o hover preso).
   // Em telas maiores com mouse, tudo volta ao normal.
   (function semHoverNoTabletECelular() {
