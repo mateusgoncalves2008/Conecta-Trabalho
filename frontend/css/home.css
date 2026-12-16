@@ -1914,20 +1914,8 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
 }
 
 /* ===== Curvas da tela de entrada ===== */
-.intro { position: relative; overflow: hidden; }
-.intro::after {
-  content: "";
-  position: absolute;
-  right: -190px;
-  top: 50%;
-  width: 520px;
-  height: 520px;
-  margin-top: -260px;
-  border-radius: 50%;
-  border: 64px solid rgba(214, 107, 61, .13);
-  border-right-color: transparent;
-  pointer-events: none;
-}
+.intro { position: relative; }
+
 .intro-inner { position: relative; z-index: 1; }
 .intro-lead {
   border-left: 0;
@@ -1956,10 +1944,25 @@ html[data-theme="dark"] .intro-submit:hover { background: #e07a4a; }
   min-height: 60px;
 }
 @media (max-width: 900px) {
-  .intro::after { display: none; }
-  .intro-search { border-radius: 26px; padding: 6px; }
+    .intro-search { border-radius: 26px; padding: 6px; }
   .intro-field { padding: 16px 20px; }
   .intro-submit { min-height: 56px; }
 }
-html[data-theme="dark"] .intro::after { border-color: rgba(214, 107, 61, .18); border-right-color: transparent; }
 html[data-theme="dark"] .intro-search { border-radius: 999px; }
+
+/* Barra de busca minimalista */
+.intro-search { margin-top: 44px; padding: 6px 6px 6px 26px; }
+.intro-field { padding: 0; justify-content: center; }
+.intro-field + .intro-field { border-left: 1px solid var(--line); margin: 14px 0; padding-left: 26px; }
+.intro-field input { font-size: 16px; }
+.intro-field input::placeholder { color: #98a3b1; }
+.intro-submit { min-height: 48px; padding: 0 30px; font-size: 15px; }
+.intro-field { padding: 12px 0; }
+.intro-field:first-child { padding-right: 24px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 900px) {
+  .intro-search { padding: 4px; }
+  .intro-field, .intro-field + .intro-field { margin: 0; padding: 14px 20px; }
+  .intro-field + .intro-field { padding-left: 20px; }
+  .intro-submit { min-height: 50px; }
+}
