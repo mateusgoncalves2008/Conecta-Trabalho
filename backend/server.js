@@ -691,8 +691,8 @@ app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (r
         const diagnostic = responseText
           .replaceAll(String(latitude), '[coordenada]')
           .replaceAll(String(longitude), '[coordenada]')
-          .replace(/[\\r\\n\\t]+/g, ' ')
-          .replace(/[^\\x20-\\x7EÀ-ÿ]/g, '')
+          .replace(/[\r\n\t]+/g, ' ')
+          .replace(/[^\x20-\x7EÀ-ÿ]/g, '')
           .slice(0, 240);
         console.warn(
           'Provedor de localização indisponível:',
@@ -719,7 +719,15 @@ app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (r
       return res.json({ cidade: city, estado: state, uf: /^[A-Z]{2}$/.test(uf) ? uf : '' });
     } catch (error) {
       // Não registra coordenadas nem dados pessoais nos logs.
-      console.warn('Falha no provedor de localização:', provider.name, error.name || 'erro');
+      console.warn(
+        'Falha no provedor de localização:',
+        provider.name,
+        error.name || 'erro',
+        'Detalhe:',
+        String(error.message || '').slice(0, 180),
+        'Código:',
+        error.cause?.code || '(sem código)'
+      );
     }
   }
 
