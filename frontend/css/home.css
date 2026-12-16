@@ -2026,57 +2026,14 @@ html[data-theme="dark"] .intro-field:hover { background: #17325a; }
 }
 html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5c; }
 
-/* Efeito de clique em "Buscar vagas" */
-.intro-submit { position: relative; overflow: visible; }
-.intro-submit:active { transform: scale(.94); }
-.intro-search.ct-burst { animation: ct-busca-treme .5s cubic-bezier(.36,.07,.19,.97); }
-@keyframes ct-busca-treme {
-  0%, 100% { transform: translate(0, 0); }
-  15% { transform: translate(-7px, 2px); }
-  30% { transform: translate(7px, -2px); }
-  45% { transform: translate(-5px, 1px); }
-  60% { transform: translate(4px, -1px); }
-  75% { transform: translate(-2px, 0); }
-}
-.intro-search.ct-burst .intro-submit { animation: ct-botao-flash .55s ease-out; }
-@keyframes ct-botao-flash {
-  0% { filter: brightness(2.1) saturate(1.4); transform: scale(1.12); }
-  35% { filter: brightness(1.5); transform: scale(.92); }
-  100% { filter: brightness(1); transform: scale(1); }
-}
-.ct-shock {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border-radius: 50%;
-  border: 5px solid var(--orange);
-  pointer-events: none;
-  animation: ct-onda .6s cubic-bezier(.1,.7,.3,1) forwards;
-}
-@keyframes ct-onda {
-  from { transform: scale(.4); opacity: 1; border-width: 6px; }
-  to { transform: scale(9); opacity: 0; border-width: 1px; }
-}
-.ct-spark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--orange);
-  pointer-events: none;
-  animation: ct-faisca .6s cubic-bezier(.1,.8,.3,1) forwards;
-}
-.ct-spark:nth-of-type(odd) { background: #ffd0b5; width: 5px; height: 5px; }
-@keyframes ct-faisca {
-  from { transform: translate(0, 0) scale(1.2); opacity: 1; }
-  to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+/* Clique em "Buscar vagas": pulso que cresce (usa a classe ct-pulse do clique) */
+.intro-submit { transform-origin: center; }
+.intro-submit.ct-pulse { animation: intro-submit-pulso .5s cubic-bezier(.2,.8,.3,1); }
+@keyframes intro-submit-pulso {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-search.ct-burst, .intro-search.ct-burst .intro-submit, .ct-shock, .ct-spark { animation: none; }
+  .intro-submit.ct-pulse { animation: none; }
 }
