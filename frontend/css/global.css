@@ -3111,3 +3111,21 @@ html[data-theme="dark"] button.button-primary.is-blocked {
   to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
 #ct-preloader.is-leaving .ct-pre-page { opacity: 0; transition: opacity .3s ease; }
+
+/* Rodapé simples: mais respiro, sem setas */
+.site-footer.site-footer-simple {
+  padding: 56px max(6vw, 24px) 48px;
+  gap: 26px;
+}
+.footer-simple-links {
+  column-gap: 34px;
+  row-gap: 14px;
+}
+.footer-simple-copyright {
+  gap: 14px;
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .site-footer.site-footer-simple { padding: 40px 22px 36px; gap: 22px; }
+  .footer-simple-links { column-gap: 22px; row-gap: 12px; }
+}
