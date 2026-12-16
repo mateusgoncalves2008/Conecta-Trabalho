@@ -46,7 +46,7 @@ html[data-theme=dark] .directory-avatar-fallback.is-company{background:#3a2b29;c
 @media(max-width:650px){.search-directory-panel{padding:17px}.directory-search-form{flex-wrap:wrap;padding:10px}.directory-search-form input{min-height:40px}.directory-search-form button{width:100%}.directory-card{align-items:flex-start;flex-direction:column}.directory-card-actions{width:100%;justify-content:flex-start}.directory-card-actions .button{flex:1}.directory-avatar{flex-basis:48px;width:48px;height:48px}}
 
 
-/* Perfil público do candidato */
+
 .public-candidate-profile{width:min(900px,calc(100% - 40px));margin:34px auto 70px;padding:28px;background:var(--surface,#fff);border:1px solid var(--line,#e1e7ee);border-radius:14px}
 .public-candidate-hero{display:flex;align-items:center;gap:22px;padding-bottom:24px;border-bottom:1px solid var(--line,#e1e7ee)}
 .public-candidate-avatar{display:grid;place-items:center;flex:0 0 112px;width:112px;height:112px;overflow:hidden;border-radius:50%;background:#edf1f5;color:#31465e;font-size:25px;font-weight:750}
@@ -68,7 +68,7 @@ html[data-theme=dark] .public-candidate-tags span{background:#2b3b50;color:#d7e0
 @media(max-width:600px){.public-candidate-profile{padding:19px}.public-candidate-hero{align-items:flex-start;gap:14px}.public-candidate-avatar{flex-basis:76px;width:76px;height:76px;font-size:20px}.public-candidate-hero h1{font-size:22px}}
 
 
-/* Ações sociais do perfil público do candidato. */
+
 .public-candidate-heading{min-width:0;flex:1}
 .public-candidate-social{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .public-candidate-follow{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:112px;padding:0 18px;border:1px solid var(--orange);border-radius:24px;background:var(--orange);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
@@ -85,7 +85,7 @@ html[data-theme=dark] .public-candidate-followers strong{color:#e7edf5}
 .directory-related-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 html[data-theme=dark] .directory-related-heading h2{color:#e7edf5}
 
-/* Formação acadêmica no perfil público. */
+
 .public-academic-list{display:grid;gap:16px}
 .public-academic-item{padding:0 0 14px;border-bottom:1px solid var(--line,#e1e7ee)}
 .public-academic-item:last-child{padding-bottom:0;border-bottom:0}
@@ -96,7 +96,7 @@ html[data-theme=dark] .directory-related-heading h2{color:#e7edf5}
 html[data-theme=dark] .public-academic-item h3{color:#e7edf5}
 html[data-theme=dark] .public-academic-item .public-academic-course{color:#d7e0ec}
 
-/* Celular: busca compacta, cards de empresa/pessoa sem quebras */
+
 @media (max-width: 650px) {
   .directory-search-form {
     flex-wrap: nowrap;
@@ -145,7 +145,7 @@ html[data-theme=dark] .public-academic-item .public-academic-course{color:#d7e0e
   }
 }
 
-/* Foto redonda sem recorte nas buscas do celular */
+
 .directory-avatar-link,
 .directory-avatar-link .directory-avatar,
 .directory-avatar {
