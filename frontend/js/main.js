@@ -16,13 +16,13 @@
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
-        '<div class="ct-pre-mark"><span class="ct-pre-ring" aria-hidden="true"></span><img src="' + logoSrc + '" alt="" width="72" height="72"><span class="ct-pre-shine" aria-hidden="true"></span></div>' +
-        '<div class="ct-pre-brand" aria-hidden="true">' + letras('Conecta', 'ct-pre-l') + letras('Trabalho', 'ct-pre-l ct-pre-l-accent') + '</div>' +
-        '<p class="ct-pre-sub" aria-hidden="true">' + letras('Conectando talentos e oportunidades', 'ct-pre-s') + '</p>' +
-        '<div class="ct-pre-bar"><i></i></div>' +
-        '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
-        '<span class="ct-sr-only">Carregando a página</span>' +
-        '</div>';
+      '<img class="ct-pre-logo" src="' + logoSrc + '" alt="" width="56" height="56">' +
+      '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
+      '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
+      '<div class="ct-pre-bar"><i></i></div>' +
+      '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
+      '<span class="ct-sr-only">Carregando a página</span>' +
+      '</div>';
       document.documentElement.classList.add('ct-loading');
       document.documentElement.appendChild(tela);
 
@@ -36,7 +36,7 @@
         valor = v;
         barra.style.width = v + '%';
         pct.textContent = Math.round(v) + '%';
-        status.textContent = v < 35 ? 'Preparando seu painel' : v < 75 ? 'Carregando vagas e publicações' : 'Quase lá';
+        status.textContent = v < 35 ? 'Preparando' : v < 75 ? 'Carregando' : 'Quase lá';
       };
       const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
 
