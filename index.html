@@ -62,78 +62,29 @@
             </div>
         </header>
         <main>
-            <section class="hero" id="inicio">
-                <div class="hero-inner">
-                    <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Capelinha e região · vagas atualizadas</span>
-                    <h1>
-                        <span class="hero-line"><span>Seu próximo</span></span>
-                        <span class="hero-line"><span>emprego pode estar</span></span>
-                        <span class="hero-line"><span class="hero-accent">aqui.</span></span>
-                    </h1>
-                    <p class="hero-lead">Encontre oportunidades e conecte-se a empresas da sua região.</p>
-                    <form class="search-box" id="home-search" role="search">
-                        <label class="search-field">
-                            <span class="search-field-label">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle
-                                        cx="10.8"
-                                        cy="10.8"
-                                        r="6.8"
-                                    ></circle>
-                                    <path d="m16 16 4.2 4.2"></path>
-                                </svg>
-                                Cargo ou área de interesse
-                            </span>
-                            <input
-                                name="busca"
-                                type="text"
-                                placeholder="Digite um cargo ou profissão"
-                                maxlength="100"
-                                autocomplete="off"
-                            />
-                            <small
-                                >Digite o tipo de trabalho que você
-                                procura.</small
-                            >
+            <section class="intro" id="inicio">
+                <div class="intro-inner">
+                    <div class="intro-top">
+                        <h1 class="intro-title">
+                            <span>Seu próximo emprego</span>
+                            <em>pode estar aqui.</em>
+                        </h1>
+                        <p class="intro-lead">Encontre oportunidades e conecte-se a empresas da sua região.</p>
+                    </div>
+                    <form class="intro-search" id="home-search" role="search">
+                        <label class="intro-field">
+                            <span class="intro-field-label">Cargo ou área de interesse</span>
+                            <input name="busca" type="text" placeholder="Digite um cargo ou profissão" maxlength="100" autocomplete="off" />
+                            <small>Digite o tipo de trabalho que você procura.</small>
                         </label>
-                        <label class="search-field">
-                            <span class="search-field-label">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path
-                                        d="M19 10.2c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"
-                                    ></path>
-                                    <circle cx="12" cy="10" r="2.2"></circle>
-                                </svg>
-                                Cidade
-                            </span>
-                            <input
-                                name="cidade"
-                                type="text"
-                                placeholder="Digite a cidade desejada"
-                                maxlength="100"
-                                value="Capelinha"
-                                autocomplete="address-level2"
-                            />
+                        <label class="intro-field">
+                            <span class="intro-field-label">Cidade</span>
+                            <input name="cidade" type="text" placeholder="Digite a cidade desejada" maxlength="100" value="Capelinha" autocomplete="address-level2" />
                             <small>Informe onde deseja encontrar vagas.</small>
                         </label>
-                        <button
-                            class="button button-primary search-submit"
-                            type="submit"
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="10.8" cy="10.8" r="6.8"></circle>
-                                <path d="m16 16 4.2 4.2"></path>
-                            </svg>
-                            Buscar vagas
-                        </button>
+                        <button class="intro-submit" type="submit">Buscar vagas <span aria-hidden="true">→</span></button>
                     </form>
-                    <p class="hero-note">Simples, gratuito para quem procura uma oportunidade.</p>
-                </div>
-                <div class="hero-ticker" aria-hidden="true">
-                    <div class="hero-ticker-track">
-                        <span>Atendimento</span><span>Vendas</span><span>Estágio</span><span>Administrativo</span><span>Remoto</span><span>Saúde</span><span>Educação</span><span>Logística</span>
-                        <span>Atendimento</span><span>Vendas</span><span>Estágio</span><span>Administrativo</span><span>Remoto</span><span>Saúde</span><span>Educação</span><span>Logística</span>
-                    </div>
+                    <p class="intro-note">Simples, gratuito para quem procura uma oportunidade.</p>
                 </div>
             </section>
             <section class="section jobs-section" id="vagas-destaque">
