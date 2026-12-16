@@ -1,4 +1,4 @@
-/* Página institucional Sobre o ConectaTrabalho */
+
 .about-main{overflow:hidden}
 .about-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:54px;padding:76px max(7vw,24px);background:#f3f6fa}
 .about-hero-copy{max-width:680px}
