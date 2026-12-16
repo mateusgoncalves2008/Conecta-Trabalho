@@ -21,7 +21,7 @@
   grid-column: 1 / -1;
 }
 
-/* O botão de cadastro ocupa uma linha própria, sem esticar na altura da grade */
+
 .auth-card form .form-fields > #register-submit {
   width: 100%;
   min-height: 48px;
@@ -74,12 +74,12 @@
   }
 }
 
-/* Ilustração exclusiva da página de cadastro */
+
 .auth-intro .page-illustration{display:block;width:min(100%,430px);height:auto;margin:26px auto 0 0;object-fit:contain}
 @media(max-width:760px){.auth-intro .page-illustration{width:min(100%,330px);margin:18px auto 0}}
 
 
-/* Campos adicionais e confirmação do cadastro empresarial */
+
 .auth-card form .form-fields,
 .auth-card form .company-fields {
   display: contents;
@@ -131,7 +131,7 @@
 }
 
 
-/* Aviso centralizado após o envio confirmado do código empresarial */
+
 .company-code-notice {
   position: fixed;
   inset: 0;
@@ -255,7 +255,7 @@ html[data-theme="dark"] .signup-consents{background:#1c2838;border-color:#354255
 html[data-theme="dark"] .signup-consent{color:#e7edf5}
 
 
-/* Cadastro com a mesma composição visual do login, permitindo rolagem. */
+
 body.auth-page {
   height: auto;
   min-height: 100svh;
@@ -403,7 +403,7 @@ html[data-theme="dark"] body.auth-page .auth-card {
 }
 
 
-/* Ajustes finais de organização do formulário de cadastro */
+
 body.auth-page .auth-card {
   padding: 24px 26px;
 }
@@ -442,7 +442,7 @@ body.auth-page .auth-card .auth-switch {
 }
 
 
-/* Posicionamento do retorno, alinhamento do formulário e link de entrada */
+
 body.auth-page > .back-link {
   position: static;
   align-self: flex-start;
@@ -473,7 +473,7 @@ body.auth-page .auth-card .auth-switch {
 }
 
 
-/* Layout mobile do cadastro: fluxo vertical, largura controlada e sem sobreposição. */
+
 @media (max-width: 760px) {
   html, body.auth-page {
     width: 100%;
@@ -703,7 +703,7 @@ body.auth-page .auth-card .auth-switch {
   }
 }
 
-/* Cadastro de candidato em duas etapas */
+
 .signup-progress{position:relative;display:flex;align-items:flex-start;justify-content:space-between;width:100%;margin:0 0 22px;padding:0 4px}
 .signup-progress.is-hidden,.signup-stage.is-hidden,.signup-next-button.is-hidden,.signup-stage-back.is-hidden{display:none!important}
 .signup-progress-track{position:absolute;top:13px;left:16.5%;right:16.5%;height:2px;overflow:hidden;border-radius:5px;background:var(--line,#dfe4ea)}
