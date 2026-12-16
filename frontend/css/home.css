@@ -1992,3 +1992,36 @@ html[data-theme="dark"] .intro-field:hover { background: #17325a; }
     padding: 14px 22px; margin: 0; border-radius: 999px;
   }
 }
+
+/* Busca da página Vagas: mesmo layout da entrada */
+.listing-search { margin: 24px 0 36px; }
+
+/* Divisor entre campos sem borda curva */
+.intro-field { position: relative; }
+.intro-search .intro-field + .intro-field { border-left: 0; }
+.intro-search .intro-field:focus-within + .intro-field,
+.intro-search .intro-field:hover + .intro-field,
+.intro-search:has(.intro-field:focus-within) .intro-field + .intro-field { border-left-color: transparent; }
+.intro-field + .intro-field::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 26%;
+  bottom: 26%;
+  width: 1px;
+  background: var(--line);
+}
+.intro-field:focus-within::before,
+.intro-field:hover::before,
+.intro-field:focus-within + .intro-field::before { opacity: 0; }
+@media (max-width: 900px) {
+  .intro-field + .intro-field::before {
+    left: 22px;
+    right: 22px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+}
+html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5c; }
