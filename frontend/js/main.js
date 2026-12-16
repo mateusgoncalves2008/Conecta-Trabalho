@@ -3,73 +3,86 @@
   // da sessão (não em cada página), anima a marca, o nome e a barra, e sai
   // subindo somente quando a página termina de carregar.
   (function telaDeCarregamento() {
-    if (window.__ctPreloaderAtivo) return;
+    // Mostra a tela de entrada: na primeira abertura da sessão e de novo quando
+    // o usuário volta para a aba depois de um tempo longe do site.
+    const TEMPO_AUSENTE = 2 * 60 * 1000; // 2 minutos
+    const mostrar = () => {
+      if (document.getElementById('ct-preloader')) return;
+      const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
+      const letras = (texto, classe = '') => [...texto].map((c, i) =>
+        '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
+      const tela = document.createElement('div');
+      tela.id = 'ct-preloader';
+      tela.setAttribute('role', 'status');
+      tela.setAttribute('aria-live', 'polite');
+      tela.innerHTML = '<div class="ct-pre-inner">' +
+        '<div class="ct-pre-mark"><img src="' + logoSrc + '" alt="" width="72" height="72"></div>' +
+        '<div class="ct-pre-brand" aria-hidden="true">' + letras('Conecta', 'ct-pre-l') + letras('Trabalho', 'ct-pre-l ct-pre-l-accent') + '</div>' +
+        '<p class="ct-pre-sub" aria-hidden="true">' + letras('Conectando talentos e oportunidades', 'ct-pre-s') + '</p>' +
+        '<div class="ct-pre-bar"><i></i></div>' +
+        '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
+        '<span class="ct-sr-only">Carregando a página</span>' +
+        '</div>';
+      document.documentElement.classList.add('ct-loading');
+      document.documentElement.appendChild(tela);
+
+      const barra = tela.querySelector('.ct-pre-bar i');
+      const pct = tela.querySelector('.ct-pre-pct');
+      const status = tela.querySelector('.ct-pre-status');
+      const inicio = Date.now();
+      const MINIMO = 2600; // tempo mínimo para a animação de entrada terminar
+      let valor = 0;
+      const atualizar = v => {
+        valor = v;
+        barra.style.width = v + '%';
+        pct.textContent = Math.round(v) + '%';
+        status.textContent = v < 35 ? 'Preparando seu painel' : v < 75 ? 'Carregando vagas e publicações' : 'Quase lá';
+      };
+      const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
+
+      let pronto = false;
+      let saiu = false;
+      const sair = () => {
+        if (saiu) return;
+        saiu = true;
+        clearInterval(timer);
+        atualizar(100);
+        setTimeout(() => {
+          tela.classList.add('is-leaving');
+          document.documentElement.classList.remove('ct-loading');
+          setTimeout(() => tela.remove(), 900);
+        }, 250);
+      };
+      const tentarSair = () => {
+        if (!pronto) return;
+        const falta = MINIMO - (Date.now() - inicio);
+        if (falta > 0) setTimeout(sair, falta); else sair();
+      };
+      const prontoDeVerdade = () => {
+        const imagens = [...document.images].filter(img => !img.complete);
+        const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
+        const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
+      };
+      if (document.readyState === 'complete') prontoDeVerdade();
+      else window.addEventListener('load', prontoDeVerdade, { once: true });
+      // Segurança: a tela nunca passa de 6 segundos, mesmo com recurso travado.
+      setTimeout(() => { pronto = true; sair(); }, 6000);
+    };
+
     let jaVisto = false;
     try { jaVisto = sessionStorage.getItem('ct-intro-visto') === '1'; } catch {}
-    if (jaVisto) return;
-    try { sessionStorage.setItem('ct-intro-visto', '1'); } catch {}
-    window.__ctPreloaderAtivo = true;
+    if (!jaVisto) {
+      try { sessionStorage.setItem('ct-intro-visto', '1'); } catch {}
+      mostrar();
+    }
 
-    const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
-    const letras = (texto, classe = '') => [...texto].map((c, i) =>
-      '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
-    const tela = document.createElement('div');
-    tela.id = 'ct-preloader';
-    tela.setAttribute('role', 'status');
-    tela.setAttribute('aria-live', 'polite');
-    tela.innerHTML = '<div class="ct-pre-inner">' +
-      '<div class="ct-pre-mark"><img src="' + logoSrc + '" alt="" width="72" height="72"></div>' +
-      '<div class="ct-pre-brand" aria-hidden="true">' + letras('Conecta', 'ct-pre-l') + letras('Trabalho', 'ct-pre-l ct-pre-l-accent') + '</div>' +
-      '<p class="ct-pre-sub" aria-hidden="true">' + letras('Conectando talentos e oportunidades', 'ct-pre-s') + '</p>' +
-      '<div class="ct-pre-bar"><i></i></div>' +
-      '<div class="ct-pre-foot"><span class="ct-pre-status">Preparando seu painel</span><span class="ct-pre-pct">0%</span></div>' +
-      '<span class="ct-sr-only">Carregando a página</span>' +
-      '</div>';
-    document.documentElement.classList.add('ct-loading');
-    document.documentElement.appendChild(tela);
-
-    const barra = tela.querySelector('.ct-pre-bar i');
-    const pct = tela.querySelector('.ct-pre-pct');
-    const status = tela.querySelector('.ct-pre-status');
-    const inicio = Date.now();
-    const MINIMO = 2600; // tempo mínimo para a animação de entrada terminar
-    let valor = 0;
-    const atualizar = v => {
-      valor = v;
-      barra.style.width = v + '%';
-      pct.textContent = Math.round(v) + '%';
-      status.textContent = v < 35 ? 'Preparando seu painel' : v < 75 ? 'Carregando vagas e publicações' : 'Quase lá';
-    };
-    const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
-
-    let pronto = false;
-    let saiu = false;
-    const sair = () => {
-      if (saiu) return;
-      saiu = true;
-      clearInterval(timer);
-      atualizar(100);
-      setTimeout(() => {
-        tela.classList.add('is-leaving');
-        document.documentElement.classList.remove('ct-loading');
-        setTimeout(() => tela.remove(), 900);
-      }, 250);
-    };
-    const tentarSair = () => {
-      if (!pronto) return;
-      const falta = MINIMO - (Date.now() - inicio);
-      if (falta > 0) setTimeout(sair, falta); else sair();
-    };
-    const prontoDeVerdade = () => {
-      const imagens = [...document.images].filter(img => !img.complete);
-      const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
-      const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      Promise.race([Promise.all([espera, fontes]), new Promise(r => setTimeout(r, 4000))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
-    };
-    if (document.readyState === 'complete') prontoDeVerdade();
-    else window.addEventListener('load', prontoDeVerdade, { once: true });
-    // Segurança: a tela nunca passa de 6 segundos, mesmo com recurso travado.
-    setTimeout(() => { pronto = true; sair(); }, 6000);
+    let ocultoDesde = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { ocultoDesde = Date.now(); return; }
+      if (ocultoDesde && Date.now() - ocultoDesde >= TEMPO_AUSENTE) mostrar();
+      ocultoDesde = 0;
+    });
   })();
   // Skeletons aparecem dentro do conteúdo que está aguardando dados, sem cobrir a página.
   const skeletonTemplates = {
