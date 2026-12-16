@@ -42,6 +42,7 @@
       '</div>';
       document.documentElement.classList.add('ct-loading');
       document.documentElement.appendChild(tela);
+      document.documentElement.classList.remove('ct-pending');
 
       const barra = tela.querySelector('.ct-pre-bar i');
       const pct = tela.querySelector('.ct-pre-pct');
