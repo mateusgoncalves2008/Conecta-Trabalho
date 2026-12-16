@@ -1,4 +1,4 @@
-/* Página de configurações: navegação lateral e conteúdo em cartões */
+
 .settings-page{background:#f3f2ef}
 .settings-layout{width:min(1440px,100%);min-height:calc(100vh - 88px);margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
 .settings-sidebar{position:sticky;top:88px;min-height:calc(100vh - 88px);padding:28px 0 24px;background:var(--surface,#fff);border-right:1px solid var(--line,#e1e5e9);display:flex;flex-direction:column}
@@ -49,7 +49,7 @@ html[data-theme="dark"] .settings-row,html[data-theme="dark"] .settings-unavaila
 @media(max-width:650px){.settings-layout{display:block;min-height:0}.settings-sidebar{position:relative;top:auto;min-height:0;padding:20px 0 0;border-right:0;border-bottom:1px solid var(--line,#e1e5e9)}.settings-user{align-items:center;padding:0 18px 16px}.settings-user-copy h1{font-size:22px}.settings-nav{display:flex;gap:0;overflow-x:auto;padding:0 10px;scrollbar-width:thin}.settings-nav-item{width:auto;min-width:max-content;min-height:50px;padding:10px 13px;border-left:0;border-bottom:3px solid transparent;font-size:12px}.settings-nav-item i{font-size:15px}.settings-nav-item.is-active{border-left:0;border-bottom-color:#c95730}.settings-back-link{margin:0 18px;padding:13px 0}.settings-content{width:calc(100% - 32px);padding:27px 0 65px}.settings-content-heading h2{font-size:24px}.settings-card-heading{padding:19px 18px 14px}.settings-row{padding:15px 18px}.settings-unavailable{padding:15px 18px 18px}.settings-toggle-row{padding:17px 18px;gap:14px}.settings-status{padding:0 18px 17px}}
 @media(prefers-reduced-motion:reduce){.settings-nav-item,.settings-row{transition:none}}
 
-/* Linhas de preferências e controle do tema */
+
 .settings-row-action{width:100%;border:0;border-top:1px solid var(--line,#e1e5e9);background:transparent;text-align:left;font:inherit;cursor:pointer}
 .settings-row-action:hover{background:rgba(20,43,73,.035)}
 .settings-row-disabled{cursor:default;color:var(--muted,#667487)}
@@ -65,7 +65,7 @@ html[data-theme="dark"] .settings-row-disabled small{color:#aab7c7}
 @media(prefers-reduced-motion:reduce){.settings-switch,.settings-switch>span{transition:none}}
 
 
-/* Subpágina de informações demográficas dentro das configurações */
+
 .settings-subpage[hidden]{display:none}
 .settings-subpage-back{display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;padding:8px 0;border:0;background:transparent;color:var(--muted,#667487);font:inherit;font-size:13px;cursor:pointer}
 .settings-subpage-back:hover{color:var(--orange,#c95730)}
@@ -84,7 +84,7 @@ html[data-theme="dark"] .settings-demographics-notice{background:#243348}
 @media(max-width:650px){.settings-demographics-intro{padding:21px 18px 23px}.settings-demographics-notice{margin:0 18px 18px}}
 
 
-/* Campos demonstrativos da subpágina demográfica */
+
 .settings-demographics-fields{padding:0 26px 25px}
 .settings-demographics-field{display:grid;gap:9px;padding:22px 0;border-top:1px solid var(--line,#e1e5e9)}
 .settings-demographics-field label{color:var(--ink,#192b3e);font-size:15px;font-weight:600}
@@ -96,7 +96,7 @@ html[data-theme="dark"] .settings-demographics-field label{color:#e7edf5}
 html[data-theme="dark"] .settings-demographics-field select{background:#172538;border-color:#52647a;color:#e7edf5}
 @media(max-width:650px){.settings-demographics-fields{padding:0 18px 18px}}
 
-/* Subpágina de aparência inspirada nas preferências de tema */
+
 .settings-theme-intro{padding:25px 26px 20px}
 .settings-theme-intro h3{margin:0 0 18px;color:var(--ink,#192b3e);font-size:19px}
 .settings-theme-intro p{margin:0 0 10px;color:var(--muted,#667487);font-size:14px;line-height:1.65}
@@ -116,7 +116,7 @@ html[data-theme="dark"] .settings-theme-option{border-color:#354255}
 #settings-terms-status{padding-top:0}
 
 
-/* Menu lateral permanentemente fixo na página de configurações */
+
 .settings-layout{
   width:100%;
   max-width:none;
@@ -162,7 +162,7 @@ body.page-entry main > .settings-layout{
   .settings-content{grid-column:auto}
 }
 
-/* Gerenciamento de hibernação da conta */
+
 .settings-row-account-action{display:flex;align-items:center;gap:20px}
 .settings-account-action-copy{display:grid;gap:6px;min-width:0}
 .settings-account-action-copy strong{color:var(--ink,#24364b);font-size:14px}
@@ -179,7 +179,7 @@ html[data-theme="dark"] .settings-hibernate-form{border-color:#354255}
 html[data-theme="dark"] .settings-hibernate-form input{background:#172538;border-color:#52647a;color:#e7edf5}
 @media(max-width:650px){.settings-row-account-action{align-items:flex-start;flex-direction:column}.settings-hibernate-button{width:100%}.settings-hibernate-form{padding:17px 18px 19px}.settings-hibernate-actions>*{flex:1}}
 
-/* Cabeçalho das configurações integrado ao fundo da página */
+
 .settings-page > .dashboard-header.site-header,
 .settings-page > .dashboard-header.site-header.is-scrolled{
   background:#f3f2ef;
@@ -193,7 +193,7 @@ html[data-theme="dark"] .settings-page > .dashboard-header.site-header.is-scroll
   box-shadow:none;
 }
 
-/* Cabeçalho e menu lateral compartilham o mesmo estado flutuante */
+
 body.settings-page > header.dashboard-header.site-header,
 body.settings-page > header.dashboard-header.site-header.is-scrolled{
   position:sticky;
@@ -278,7 +278,7 @@ html[data-theme="dark"] .settings-sidebar.is-scrolled{
 }
 
 
-/* Alinha o afastamento do menu lateral ao do cabeçalho flutuante */
+
 @media(min-width:761px){
   .settings-sidebar.is-scrolled{
     left:18px;
@@ -291,7 +291,7 @@ html[data-theme="dark"] .settings-sidebar.is-scrolled{
 }
 
 
-/* Confirmação de alteração do idioma */
+
 .settings-language-dialog[hidden]{display:none}
 .settings-language-dialog{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px}
 .settings-language-dialog-backdrop{position:absolute;inset:0;background:rgba(12,22,36,.58);backdrop-filter:blur(3px)}
@@ -304,7 +304,7 @@ html[data-theme="dark"] .settings-language-dialog-card{background:#182231;color:
 
 
 
-/* Seletor de idioma compacto: mantém apenas o controle e o status */
+
 .settings-row.settings-language-row{
   display:block;
   min-height:0;
@@ -333,7 +333,7 @@ html[data-theme="dark"] .settings-language-row select{
   color:#e7edf5;
 }
 
-/* Controle liga/desliga para exibição de fotos de perfil */
+
 #settings-show-profile-photos{appearance:none;-webkit-appearance:none}
 #settings-show-profile-photos:disabled{opacity:.65;cursor:wait}
 #settings-show-profile-photos .settings-switch{width:54px;height:32px;flex:0 0 54px;padding:4px;border-radius:99px;background:#d5d8dc;transition:background .18s ease}
@@ -342,7 +342,7 @@ html[data-theme="dark"] .settings-language-row select{
 #settings-show-profile-photos.is-enabled .settings-switch>span{transform:translateX(22px)}
 #settings-show-profile-photos:focus-visible{outline:3px solid rgba(214,107,61,.35);outline-offset:-3px}
 
-/* Exclusão permanente da conta */
+
 .settings-delete-button{border-color:rgba(190,45,45,.35);color:#b42318;background:transparent}
 .settings-delete-button:hover{background:rgba(180,35,24,.07)}
 .settings-delete-form{border-color:rgba(180,35,24,.28)}
@@ -351,7 +351,7 @@ html[data-theme="dark"] .settings-language-row select{
 .settings-delete-confirm{background:#b42318}
 .settings-delete-confirm:hover{background:#941f17}
 
-/* Área Acesso e segurança */
+
 .security-form{display:grid;gap:10px;padding:20px 26px 24px}
 .security-form label{font-size:13px;font-weight:650;color:var(--ink,#24364b)}
 .security-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line,#d9e1e9);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#24364b);font:inherit}
@@ -375,7 +375,7 @@ html[data-theme="dark"] .security-secret{background:#243348;color:#e7edf5}
 @media(max-width:650px){.security-form{padding:18px}.security-list{padding:4px 18px 12px}.security-card-actions{padding:0 18px 18px}.security-refresh-history{margin-left:18px}.security-list-item{align-items:flex-start;flex-direction:column}}
 
 
-/* Refinamento visual da área de acesso e segurança */
+
 .settings-panel[data-settings-panel="security"] .settings-card{
   overflow:hidden;
   margin-bottom:20px;
@@ -506,7 +506,7 @@ html[data-theme="dark"] .settings-panel[data-settings-panel="security"] .setting
   .security-form .button{width:100%;justify-self:stretch}
 }
 
-/* QR Code da autenticação em duas etapas */
+
 .security-qr-wrap{
   display:grid;
   justify-items:center;
@@ -559,7 +559,7 @@ html[data-theme="dark"] .security-manual-key{border-color:#354255}
 }
 
 
-/* Identificação visual dos dispositivos conectados */
+
 .security-device-item{
   flex-direction:row;
   align-items:center;
@@ -593,7 +593,7 @@ html[data-theme="dark"] .security-device-icon{
   .security-device-item{flex-direction:row;align-items:center}
 }
 
-/* Ações e estado dos cards de dispositivos */
+
 .security-device-item{flex-wrap:wrap}
 .security-device-item .security-list-copy{flex:1 1 180px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
 .security-device-status{color:var(--muted,#667487);font-size:12px;line-height:1.3}
@@ -602,7 +602,7 @@ html[data-theme="dark"] .security-device-icon{
 @media(max-width:520px){.security-device-actions{width:100%;margin-left:56px}.security-device-actions .button{flex:1}}
 
 
-/* Espaçamento uniforme e compacto na área de segurança */
+
 .settings-panel[data-settings-panel="security"]{
   gap:12px;
 }
@@ -652,7 +652,7 @@ html[data-theme="dark"] .security-device-icon{
   }
 }
 
-/* Celular: o menu de configurações fica no fluxo normal da página (não desce ao rolar) */
+
 @media (max-width: 650px) {
   .settings-sidebar,
   .settings-sidebar.is-scrolled {
