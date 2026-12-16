@@ -3056,3 +3056,16 @@ html[data-theme="dark"] .company-code-notice-icon {
   background: #243348 !important;
   color: #ffb18b !important;
 }
+
+/* ===== Sistema de curvas: acompanha o "C" arredondado da logo ===== */
+.button,
+.search-submit,
+.intro-submit { border-radius: 999px; }
+.job-card,
+.step-card,
+.directory-card,
+.settings-card,
+.candidate-profile-card,
+.dashboard-item,
+.empty-state { border-radius: 20px; }
+.toast { border-radius: 18px; }
