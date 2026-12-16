@@ -1049,7 +1049,7 @@ body.page-leaving .listing-main {
 }
 
 .footer-simple-brand {
-  color: #0a66c2;
+  color: var(--orange);
   font-size: 17px;
   font-weight: 750;
   letter-spacing: -.6px;

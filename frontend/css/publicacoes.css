@@ -26,7 +26,7 @@
 .feed-right-sidebar .footer-simple-link{color:var(--muted);font-size:11px;line-height:1.45}
 .feed-right-sidebar .footer-simple-link:hover{color:var(--orange-dark);text-decoration:underline}
 .feed-right-sidebar .footer-simple-copyright{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:10px}
-.feed-right-sidebar .footer-simple-brand{color:var(--navy);font-weight:800}
+.feed-right-sidebar .footer-simple-brand{color:var(--orange);font-weight:800}
 .publicacoes-heading{margin-bottom:20px}
 .publicacoes-heading h1{font-size:28px}
 .publicacoes-heading p{font-size:13px}
