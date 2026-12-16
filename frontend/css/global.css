@@ -2710,3 +2710,16 @@ html[data-theme="dark"] body:has(
     pointer-events: none !important;
   }
 }
+
+/* Celular: textos um pouco menores para ocupar menos espaço */
+@media (max-width: 650px) {
+  body:not(.settings-page) {
+    zoom: 0.94;
+  }
+}
+
+/* Rolagem suave (Lenis): o próprio Lenis controla a rolagem */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }

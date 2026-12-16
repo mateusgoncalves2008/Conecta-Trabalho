@@ -331,122 +331,10 @@
     window.addEventListener('conecta:theme-change', event => applyTheme(event.detail?.preference || localStorage.getItem('conecta-theme') || 'light'));
 
 
-    // Central de acessibilidade compartilhada entre os painéis
-    const accessibilityDefaults = { font: 'normal', contrast: false, links: false, readable: false, spacing: false, motion: false, focus: false };
-    let accessibilitySettings = { ...accessibilityDefaults };
-    try { accessibilitySettings = { ...accessibilityDefaults, ...JSON.parse(localStorage.getItem('conecta-accessibility') || '{}') }; } catch {}
-    // Disponibiliza a central de acessibilidade em todas as páginas do site.
-    if (!document.body.classList.contains('auth-page') && !document.getElementById('accessibility-open')) {
-      const launcher = document.createElement('button');
-      launcher.className = 'accessibility-launcher';
-      launcher.type = 'button';
-      launcher.id = 'accessibility-open';
-      launcher.setAttribute('aria-label', 'Abrir opções de acessibilidade');
-      launcher.setAttribute('aria-haspopup', 'dialog');
-      launcher.setAttribute('aria-controls', 'accessibility-modal');
-      launcher.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="4.5" r="2.5"></circle><path d="M12 9l-2 8h7l3 6h5M12 10l7 2 2 5M10 17l-2 6"></path><circle cx="13" cy="21" r="8" stroke-dasharray="39 12" transform="rotate(25 13 21)"></circle><circle cx="24.5" cy="26" r="2"></circle></svg>';
-      document.body.appendChild(launcher);
-    }
-
-    if (!document.body.classList.contains('auth-page') && !document.getElementById('accessibility-modal')) {
-      const modal = document.createElement('div');
-      modal.className = 'accessibility-backdrop';
-      modal.id = 'accessibility-modal';
-      modal.setAttribute('aria-hidden', 'true');
-      modal.innerHTML = `
-        <section class="accessibility-dialog" role="dialog" aria-modal="true" aria-labelledby="accessibility-title" aria-describedby="accessibility-description">
-          <div class="accessibility-dialog-header">
-            <div><span class="eyebrow">PERSONALIZE SUA EXPERIÊNCIA</span><h2 id="accessibility-title">Acessibilidade</h2><p id="accessibility-description">Ajuste a página para facilitar a leitura e a navegação.</p></div>
-            <button type="button" class="accessibility-close" id="accessibility-close" aria-label="Fechar acessibilidade">×</button>
-          </div>
-          <div class="accessibility-options">
-            <div class="accessibility-option"><div><strong>Tamanho do texto</strong><span>Aumente ou diminua os textos da página.</span></div><div class="accessibility-font-controls" role="group" aria-label="Tamanho do texto"><button type="button" data-a11y-font="normal" aria-pressed="true">Padrão</button><button type="button" data-a11y-font="large" aria-pressed="false">Maior</button><button type="button" data-a11y-font="larger" aria-pressed="false">Muito maior</button></div></div>
-            <label class="accessibility-option"><span><strong>Alto contraste</strong><span>Reforce a diferença entre textos e fundos.</span></span><input type="checkbox" data-a11y-toggle="contrast"></label>
-            <label class="accessibility-option"><span><strong>Destacar links</strong><span>Adicione sublinhado aos links para identificá-los melhor.</span></span><input type="checkbox" data-a11y-toggle="links"></label>
-            <label class="accessibility-option"><span><strong>Fonte de leitura</strong><span>Use uma fonte simples e mais legível.</span></span><input type="checkbox" data-a11y-toggle="readable"></label>
-            <label class="accessibility-option"><span><strong>Espaçamento do texto</strong><span>Aumente o espaço entre linhas e letras.</span></span><input type="checkbox" data-a11y-toggle="spacing"></label>
-            <label class="accessibility-option"><span><strong>Reduzir animações</strong><span>Desative movimentos e transições da interface.</span></span><input type="checkbox" data-a11y-toggle="motion"></label>
-            <label class="accessibility-option"><span><strong>Realçar foco do teclado</strong><span>Deixe mais visível o elemento selecionado ao navegar com Tab.</span></span><input type="checkbox" data-a11y-toggle="focus"></label>
-          </div>
-          <div class="accessibility-dialog-footer"><button type="button" class="accessibility-reset" id="accessibility-reset">Restaurar configurações</button><button type="button" class="button button-primary" id="accessibility-done">Concluir</button></div>
-        </section>`;
-      document.body.appendChild(modal);
-    }
-
-    const accessibilityModal = document.getElementById('accessibility-modal');
-    const accessibilityOpen = document.getElementById('accessibility-open');
-    if (accessibilityModal && accessibilityOpen) {
-      let accessibilityReturnFocus = null;
-      const applyAccessibility = () => {
-        const root = document.documentElement;
-        const body = document.body;
-        body.dataset.a11yFont = accessibilitySettings.font;
-        ['contrast','links','readable','spacing','motion','focus'].forEach(key => body.classList.toggle('a11y-' + key, !!accessibilitySettings[key]));
-        accessibilityModal.querySelectorAll('[data-a11y-font]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.a11yFont === accessibilitySettings.font)));
-        accessibilityModal.querySelectorAll('[data-a11y-toggle]').forEach(input => input.checked = !!accessibilitySettings[input.dataset.a11yToggle]);
-        localStorage.setItem('conecta-accessibility', JSON.stringify(accessibilitySettings));
-      };
-      const closeAccessibility = () => {
-        accessibilityModal.classList.remove('is-open');
-        accessibilityModal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('accessibility-modal-open');
-        const returnTarget = accessibilityReturnFocus && accessibilityReturnFocus.isConnected
-          ? accessibilityReturnFocus
-          : accessibilityOpen;
-        returnTarget.focus();
-      };
-      const openAccessibility = () => {
-        accessibilityReturnFocus = document.activeElement;
-        accessibilityModal.classList.add('is-open');
-        accessibilityModal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('accessibility-modal-open');
-        document.getElementById('accessibility-close').focus();
-      };
-      accessibilityOpen.addEventListener('click', openAccessibility);
-      document.getElementById('accessibility-close').addEventListener('click', closeAccessibility);
-      document.getElementById('accessibility-done').addEventListener('click', closeAccessibility);
-      accessibilityModal.addEventListener('click', event => { if (event.target === accessibilityModal) closeAccessibility(); });
-      document.addEventListener('keydown', event => {
-        if (!accessibilityModal.classList.contains('is-open')) return;
-        if (event.key === 'Escape') {
-          closeAccessibility();
-          return;
-        }
-        if (event.key !== 'Tab') return;
-        const dialog = accessibilityModal.querySelector('.accessibility-dialog');
-        const focusable = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')]
-          .filter(element => !element.hidden && element.getClientRects().length);
-        if (!focusable.length) {
-          event.preventDefault();
-          dialog.setAttribute('tabindex', '-1');
-          dialog.focus();
-          return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
-          event.preventDefault();
-          first.focus();
-        }
-      });
-      accessibilityModal.querySelectorAll('[data-a11y-font]').forEach(button => button.addEventListener('click', () => {
-        accessibilitySettings.font = button.dataset.a11yFont;
-        applyAccessibility();
-      }));
-      accessibilityModal.querySelectorAll('[data-a11y-toggle]').forEach(input => input.addEventListener('change', () => {
-        accessibilitySettings[input.dataset.a11yToggle] = input.checked;
-        applyAccessibility();
-      }));
-      document.getElementById('accessibility-reset').addEventListener('click', () => {
-        accessibilitySettings = { ...accessibilityDefaults };
-        applyAccessibility();
-      });
-      applyAccessibility();
-
-    }
+    // Acessibilidade removida do site: limpa efeitos salvos antes da remoção.
+    try { localStorage.removeItem('conecta-accessibility'); } catch {}
+    ['a11y-contrast','a11y-links','a11y-readable','a11y-spacing','a11y-motion','a11y-focus'].forEach(c => document.body.classList.remove(c));
+    delete document.body.dataset.a11yFont;
 
 
     // Botão global de voltar ao topo: existe em todas as páginas que carregam main.js.
@@ -1814,4 +1702,28 @@
       window.history.back();
     }
   });
+  // Rolagem suave com Lenis (versão em JavaScript puro, sem React).
+  // Respeita quem prefere menos movimento e não atrapalha a rolagem de listas/modais.
+  (function iniciarRolagemSuave() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const iniciar = () => {
+      if (window.conectaLenis || !window.Lenis) return;
+      const lenis = new window.Lenis({
+        lerp: 0.075,
+        smoothWheel: true,
+        syncTouch: false,
+        anchors: true,
+        stopInertiaOnNavigate: true,
+      });
+      window.conectaLenis = lenis;
+      document.documentElement.classList.add('lenis');
+      const frame = time => { lenis.raf(time); window.requestAnimationFrame(frame); };
+      window.requestAnimationFrame(frame);
+    };
+    if (window.Lenis) { iniciar(); return; }
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js';
+    script.onload = iniciar;
+    document.head.appendChild(script);
+  })();
 })();
