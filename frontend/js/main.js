@@ -1861,4 +1861,30 @@
     }, true);
 
   })();
+  // Tablet e celular: desliga os efeitos de hover (o toque deixava o hover preso).
+  // Em telas maiores com mouse, tudo volta ao normal.
+  (function semHoverNoTabletECelular() {
+    const telaSemMouse = window.matchMedia('(max-width: 1100px), (hover: none), (pointer: coarse)');
+    const originais = new Map();
+    const processar = (regras, ativo) => {
+      for (const regra of regras) {
+        // Regras de grupo (@media) não têm seletor; regras de estilo têm.
+        if (regra.selectorText === undefined) { if (regra.cssRules) processar(regra.cssRules, ativo); continue; }
+        if (!regra.selectorText.includes(':hover')) continue;
+        if (ativo) {
+          if (!originais.has(regra)) originais.set(regra, regra.selectorText);
+          regra.selectorText = regra.selectorText.replace(/:hover/g, ':not(*)');
+        } else if (originais.has(regra)) {
+          regra.selectorText = originais.get(regra);
+        }
+      }
+    };
+    const aplicar = () => {
+      [...document.styleSheets].forEach(folha => {
+        try { processar(folha.cssRules, telaSemMouse.matches); } catch { /* folha de outra origem */ }
+      });
+    };
+    aplicar();
+    telaSemMouse.addEventListener('change', aplicar);
+  })();
 })();
