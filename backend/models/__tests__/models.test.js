@@ -39,7 +39,7 @@ test('Usuario mantém o formato de dados utilizado pela sessão atual', () => {
 
   assert.deepEqual(usuario.toSessionUser(), {
     id: 7, nome: 'Ana', email: 'ana@example.com', tipo: 'candidato',
-    telefone: '3333-0000', cidade: 'Capelinha', nomeEmpresa: null,
+    telefone: '3333-0000', cidade: 'Capelinha', estado: null, nomeEmpresa: null,
     fotoPerfil: null, emailVerificado: true
   });
 });
