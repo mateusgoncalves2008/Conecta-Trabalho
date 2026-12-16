@@ -1,4 +1,56 @@
 (() => {
+  // Tela de carregamento real: aparece enquanto a página carrega de verdade
+  // e só sai quando o site termina de carregar (evento load + imagens/fontes).
+  (function telaDeCarregamento() {
+    if (window.__ctPreloaderAtivo) return;
+    window.__ctPreloaderAtivo = true;
+    const logoSrc = document.querySelector('img.brand-mark-image')?.getAttribute('src') || '/img/logo-conectatrabalho.svg';
+    const tela = document.createElement('div');
+    tela.id = 'ct-preloader';
+    tela.setAttribute('role', 'status');
+    tela.setAttribute('aria-live', 'polite');
+    tela.innerHTML = '<div class="ct-pre-inner">' +
+      '<img class="ct-pre-logo" src="' + logoSrc + '" alt="" width="64" height="64">' +
+      '<div class="ct-pre-brand">Conecta<span>Trabalho</span></div>' +
+      '<p class="ct-pre-sub">Conectando talentos e oportunidades</p>' +
+      '<div class="ct-pre-bar"><i></i></div>' +
+      '<span class="ct-pre-pct">0%</span>' +
+      '<span class="ct-sr-only">Carregando a página</span>' +
+      '</div>';
+    document.documentElement.classList.add('ct-loading');
+    (document.body || document.documentElement).appendChild(tela);
+    const barra = tela.querySelector('.ct-pre-bar i');
+    const pct = tela.querySelector('.ct-pre-pct');
+    let valor = 0;
+    let parar = false;
+    const atualizar = v => { valor = v; barra.style.width = v + '%'; pct.textContent = Math.round(v) + '%'; };
+    const timer = setInterval(() => {
+      // Sobe devagar até 90%; o resto só quando a página carregar de verdade.
+      if (valor < 90) atualizar(valor + (90 - valor) * 0.06);
+    }, 120);
+    let saiu = false;
+    const sair = () => {
+      if (saiu) return;
+      saiu = true;
+      clearInterval(timer);
+      atualizar(100);
+      setTimeout(() => {
+        tela.classList.add('is-done');
+        document.documentElement.classList.remove('ct-loading');
+        setTimeout(() => tela.remove(), 600);
+      }, 250);
+    };
+    const prontoDeVerdade = () => {
+      const imagens = [...document.images].filter(img => !img.complete);
+      const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
+      const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      Promise.all([espera, fontes]).then(sair, sair);
+    };
+    if (document.readyState === 'complete') prontoDeVerdade();
+    else window.addEventListener('load', prontoDeVerdade, { once: true });
+    // Segurança: nunca deixa a tela presa por mais de 10 segundos.
+    setTimeout(sair, 10000);
+  })();
   // Skeletons aparecem dentro do conteúdo que está aguardando dados, sem cobrir a página.
   const skeletonTemplates = {
     jobDetail: `
