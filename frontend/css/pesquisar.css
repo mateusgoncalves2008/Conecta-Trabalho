@@ -169,3 +169,7 @@ html[data-theme=dark] .public-academic-item .public-academic-course{color:#d7e0e
     overflow: hidden;
   }
 }
+
+
+.directory-more-wrap{display:flex;justify-content:center;padding:10px 0 4px}
+.directory-more-wrap .button{min-width:150px;min-height:42px;border-radius:8px;font-weight:700}
