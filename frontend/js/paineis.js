@@ -41,7 +41,7 @@
     const eyebrow = isBanner ? 'IMAGEM DE CAPA' : 'FOTO DE PERFIL';
     const dimension = isBanner ? '1600 × 600 pixels (proporção 8:3)' : '600 × 600 pixels (formato quadrado)';
     const note = isBanner
-      ? 'A imagem será ajustada automaticamente para se adaptar à área do banner. Para um melhor resultado, use uma imagem horizontal.'
+      ? 'A área visível do banner tem 200 px de altura. A imagem enviada pode ter 1600 × 600 px; ela será ajustada e recortada automaticamente para preencher essa área.'
       : 'A imagem será ajustada automaticamente para se adaptar ao espaço circular ou quadrado do perfil. Para um melhor resultado, use uma imagem quadrada, com o rosto ou logotipo centralizado.';
     let modal = document.getElementById('banner-guidelines-modal');
     if (!modal) {
