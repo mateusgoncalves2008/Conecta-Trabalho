@@ -51,10 +51,10 @@
           '<div class="directory-card-copy"><span class="directory-card-type">Pessoa</span><h2><a class="directory-profile-link" href="' + profileUrl + '">' + escapeHTML(person.nome) + '</a></h2><p>' + escapeHTML(description) + '</p><small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(person.cidade || 'Localização não informada') + '</small></div></div>' +
           '<a class="button button-outline button-small" href="' + profileUrl + '">Ver perfil</a></article>';
       };
-      people.forEach(person => cards.push(renderPersonCard(person)));
+      people.forEach(person => cards.push({ name: person.nome || '', html: renderPersonCard(person) }));
       if (!people.length && relatedPeople.length) {
-        cards.push('<section class="directory-related-section" aria-label="Perfis relacionados à pesquisa"><div class="directory-related-heading"><h2>Alguns perfis relacionados à pesquisa</h2><p>Não encontramos um perfil com esse nome exato, mas estes profissionais têm informações relacionadas ao que você pesquisou.</p></div>' +
-          relatedPeople.slice(0, expandAll ? 8 : 4).map(renderPersonCard).join('') + '</section>');
+        cards.push({ name: '', html: '<section class="directory-related-section" aria-label="Perfis relacionados à pesquisa"><div class="directory-related-heading"><h2>Alguns perfis relacionados à pesquisa</h2><p>Não encontramos um perfil com esse nome exato, mas estes profissionais têm informações relacionadas ao que você pesquisou.</p></div>' +
+          relatedPeople.slice(0, expandAll ? 8 : 4).map(renderPersonCard).join('') + '</section>' });
       }
       companies.forEach(company => {
         const name = company.nome || 'Empresa';
@@ -63,19 +63,20 @@
           ? '<button type="button" class="button ' + (company.seguindo ? 'button-outline is-following' : 'button-primary') + ' button-small" data-follow-company="' + escapeHTML(company.id) + '" aria-pressed="' + String(Boolean(company.seguindo)) + '">' + (company.seguindo ? 'Seguindo' : 'Seguir') + '</button>'
           : '';
         const profileUrl = 'empresa-perfil.html?id=' + encodeURIComponent(company.id);
-        cards.push('<article class="directory-card"><div class="directory-card-identity"><a class="directory-profile-link directory-avatar-link" href="' + profileUrl + '" aria-label="Ver empresa ' + escapeHTML(name) + '">' + avatar(company.foto_perfil, name, true) + '</a>' +
+        cards.push({ name, html: '<article class="directory-card"><div class="directory-card-identity"><a class="directory-profile-link directory-avatar-link" href="' + profileUrl + '" aria-label="Ver empresa ' + escapeHTML(name) + '">' + avatar(company.foto_perfil, name, true) + '</a>' +
           '<div class="directory-card-copy"><span class="directory-card-type">Empresa</span><h2><a class="directory-profile-link" href="' + profileUrl + '">' + escapeHTML(name) + '</a></h2><p>' + escapeHTML(description) + '</p><small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ' + escapeHTML(company.cidade || 'Localização não informada') + '</small><small>' + Number(company.total_seguidores || 0).toLocaleString('pt-BR') + ' seguidores · ' + Number(company.vagas_abertas || 0).toLocaleString('pt-BR') + ' vagas abertas</small></div></div>' +
-          '<div class="directory-card-actions"><a class="button button-outline button-small" href="' + profileUrl + '">Ver empresa</a>' + followAction + '</div></article>');
+          '<div class="directory-card-actions"><a class="button button-outline button-small" href="' + profileUrl + '">Ver empresa</a>' + followAction + '</div></article>' });
       });
       const emptyTitle = filter === 'empresas' ? 'Nenhuma empresa encontrada' : 'Perfil não encontrado';
       const emptyDescription = query
         ? 'Não encontramos resultados para "' + escapeHTML(query) + '". Confira a escrita ou tente pesquisar por outro nome, profissão, setor ou cidade.'
         : 'Digite um nome, profissão, setor ou cidade para começar sua pesquisa.';
+      cards.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
       const visibleCards = expandAll ? cards : cards.slice(0, 4);
       const showAllButton = !expandAll && (data.tem_mais || cards.length > 4)
         ? '<div class="directory-more-wrap"><button type="button" class="button button-outline" id="directory-show-all">Ver todos</button></div>'
         : '';
-      resultsNode.innerHTML = cards.length ? visibleCards.join('') + showAllButton : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>' + emptyTitle + '</h2><p>' + emptyDescription + '</p></div>';
+      resultsNode.innerHTML = cards.length ? visibleCards.map(card => card.html).join('') + showAllButton : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>' + emptyTitle + '</h2><p>' + emptyDescription + '</p></div>';
       document.getElementById('directory-show-all')?.addEventListener('click', () => loadResults(true));
       resultsNode.classList.remove('ct-skeleton-container');
       resultsNode.removeAttribute('aria-busy');
