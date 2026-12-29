@@ -3145,3 +3145,14 @@ html[data-theme="dark"] .site-header.is-scrolled,
 html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
   background: rgba(18, 28, 42, .3) !important;
 }
+
+
+/* Barra e status do carregamento visíveis imediatamente, inclusive em navegações rápidas. */
+#ct-preloader .ct-pre-bar,
+#ct-preloader .ct-pre-foot {
+  opacity: 1 !important;
+  animation: none !important;
+}
+#ct-preloader .ct-pre-bar i {
+  transition: width .12s linear !important;
+}
