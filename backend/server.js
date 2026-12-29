@@ -794,54 +794,55 @@ const hashVerificationCode = code => crypto.createHash('sha256')
   .update(code + ':' + process.env.SESSION_SECRET).digest('hex');
 
 const sendPasswordRecoveryEmail = async (email, code) => {
-  const text = [
-    'ConectaTrabalho',
-    '',
-    'RECUPERAÇÃO DE CONTA',
-    '',
-    'Olá!',
-    'Recebemos uma solicitação para recuperar a senha da sua conta no ConectaTrabalho.',
-    'Utilize o código abaixo para confirmar sua identidade:',
-    '',
-    code,
-    '',
-    'Este código expira em 10 minutos e só pode ser usado uma vez.',
-    '',
-    'Se você não solicitou a recuperação, ignore esta mensagem. Nenhuma ação é necessária.',
-    '',
-    'ConectaTrabalho - Conectando talentos a oportunidades.'
-  ].join('\\n');
+  const scriptUrl = clean(process.env.CT_MAIL_SCRIPT_URL, 1000);
+  const secret = process.env.CT_MAIL_SECRET;
 
-  const html = [
-    '<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recupere sua senha</title></head>',
-    '<body style="margin:0;padding:0;background-color:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#263445;">',
-    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Seu código para recuperar a senha do ConectaTrabalho.</div>',
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f5f8;padding:32px 12px;"><tr><td align="center">',
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e4e8ee;border-radius:12px;overflow:hidden;">',
-    '<tr><td align="center" style="padding:22px 28px 20px;border-bottom:1px solid #e9edf2;background-color:#ffffff;"><table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0"><tr>',
-    '<td align="center" style="font-family:Arial,Helvetica,sans-serif;font-size:25px;font-weight:700;letter-spacing:-1px;line-height:1.2;white-space:nowrap;"><span style="color:#142b49;">Conecta</span><span style="color:#e96f35;">Trabalho</span></td>',
-    '</tr></table></td></tr>',
-    '<tr><td style="padding:34px 28px 12px;"><p style="margin:0 0 10px;color:#e96f35;font-size:12px;font-weight:700;letter-spacing:1.2px;">RECUPERAÇÃO DE CONTA</p>',
-    '<h1 style="margin:0 0 18px;color:#142b49;font-size:25px;line-height:1.25;">Recupere sua senha</h1>',
-    '<p style="margin:0 0 12px;font-size:15px;line-height:1.7;">Olá!</p>',
-    '<p style="margin:0;font-size:15px;line-height:1.7;">Recebemos uma solicitação para recuperar a senha da sua conta no ConectaTrabalho. Utilize o código abaixo para confirmar sua identidade.</p></td></tr>',
-    '<tr><td align="center" style="padding:22px 28px 18px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:340px;background-color:#f4f6f9;border:1px solid #e1e6ed;border-radius:10px;"><tr>',
-    '<td align="center" style="padding:20px 12px;"><p style="margin:0 0 8px;color:#667386;font-size:12px;font-weight:700;letter-spacing:1px;">SEU CÓDIGO DE RECUPERAÇÃO</p>',
-    '<p style="margin:0;color:#142b49;font-family:Arial,Helvetica,sans-serif;font-size:34px;font-weight:700;letter-spacing:8px;">' + code + '</p></td></tr></table></td></tr>',
-    '<tr><td style="padding:4px 28px 30px;"><p style="margin:0 0 12px;color:#263445;font-size:14px;line-height:1.7;"><strong>Importante:</strong> este código expira em 10 minutos e só pode ser usado uma vez.</p>',
-    '<p style="margin:0;color:#667386;font-size:13px;line-height:1.7;">Se você não solicitou a recuperação, ignore esta mensagem. Nenhuma ação é necessária.</p></td></tr>',
-    '<tr><td style="border-top:1px solid #e9edf2;padding:18px 28px;background-color:#fafbfd;"><p style="margin:0;color:#7a8797;font-size:12px;line-height:1.6;">Esta é uma mensagem automática do ConectaTrabalho. Por favor, não responda a este e-mail.</p>',
-    '<p style="margin:7px 0 0;color:#7a8797;font-size:12px;">Conectando talentos a oportunidades.</p></td></tr>',
-    '</table></td></tr></table></body></html>'
-  ].join('');
+  if (!scriptUrl || !secret) {
+    const error = new Error('Configure CT_MAIL_SCRIPT_URL e CT_MAIL_SECRET no ambiente do servidor.');
+    error.statusCode = 503;
+    throw error;
+  }
 
-  await sendEmailViaResend({
-    to: email,
-    subject: 'Código para recuperar sua conta | ConectaTrabalho',
-    text,
-    html
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(scriptUrl);
+  } catch (_) {
+    const error = new Error('A URL do Google Apps Script está inválida.');
+    error.statusCode = 503;
+    throw error;
+  }
+  if (parsedUrl.protocol !== 'https:' ||
+      parsedUrl.hostname !== 'script.google.com' ||
+      !/^\/macros\/s\/[^/]+\/exec$/.test(parsedUrl.pathname)) {
+    const error = new Error('Configure a URL publicada do Google Apps Script terminada em /exec.');
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const response = await fetch(parsedUrl.toString(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ secret, to: email, code }),
+    redirect: 'follow',
+    signal: AbortSignal.timeout(25000)
   });
-};
+
+  const responseText = await response.text();
+  let result = {};
+  try {
+    result = responseText ? JSON.parse(responseText) : {};
+  } catch (_) {
+    // Não registra o corpo da resposta para evitar exposição de dados do destinatário.
+  }
+
+  if (!response.ok || result.sucesso !== true) {
+    const error = new Error('O Google Apps Script não confirmou o envio do e-mail.');
+    error.statusCode = 503;
+    throw error;
+  }
+
+  return result;
+};;
 
 app.get('/api/config', (_req, res) => {
   res.json({});
