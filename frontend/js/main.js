@@ -25,16 +25,15 @@
     const mostrar = (opcoes = {}) => {
       const aguardarPainel = Boolean(opcoes.painel);
       const navegando = Boolean(opcoes.navegando);
-      if (document.getElementById('ct-preloader')) return;
       const letras = (texto, classe = '') => [...texto].map((c, i) =>
         '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
-      const tela = document.createElement('div');
+      window.__ctPreloaderInitialized = true;
+      const tela = document.getElementById('ct-preloader') || document.createElement('div');
       tela.id = 'ct-preloader';
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
       '<img class="ct-pre-logo" src="/img/logo-conectatrabalho.svg" alt="" width="56" height="56" fetchpriority="high">' +
-      '<p class="ct-pre-page" aria-hidden="true"><span>' + nomeDaPagina(opcoes.nome || window.location.pathname) + '</span></p>' +
       '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
       '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
       '<div class="ct-pre-bar"><i></i></div>' +
@@ -42,7 +41,7 @@
       '<span class="ct-sr-only">Carregando a página</span>' +
       '</div>';
       document.documentElement.classList.add('ct-loading');
-      document.documentElement.appendChild(tela);
+      if (tela.parentNode !== document.documentElement) document.documentElement.appendChild(tela);
       document.documentElement.classList.remove('ct-pending');
 
       const barra = tela.querySelector('.ct-pre-bar i');
