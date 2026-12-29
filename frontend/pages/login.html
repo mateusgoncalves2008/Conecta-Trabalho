@@ -9,7 +9,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/global.css?v=20261216-footer-spacing1">
-  <link rel="stylesheet" href="../css/login.css?v=20261229-footer-full1">
+  <link rel="stylesheet" href="../css/login.css?v=20261229-login-links-row1">
   <script src="../js/main.js?v=20261210-login-no-theme-a11y1" defer></script>
   <script src="../js/login.js?v=20261229-login-code-boxes1" defer></script>
 </head>
@@ -49,7 +49,10 @@
           <p class="form-feedback" id="form-feedback" aria-live="polite"></p>
           <p class="login-recovery-hint" id="login-recovery-hint" hidden>Errou a senha várias vezes? <a href="#recuperar-conta" id="login-recovery-hint-link">Esqueceu a senha? Recupere sua conta.</a></p>
         </form>
-        <a class="login-recovery-link" href="#recuperar-conta" id="open-recovery">Esqueceu a senha?</a>
+        <div class="login-links-row">
+          <a class="login-recovery-link" href="#recuperar-conta" id="open-recovery">Esqueceu a senha?</a>
+          <p class="auth-switch">Ainda não tem conta? <a href="/pages/cadastro.html">Cadastre-se</a></p>
+        </div>
         <section class="login-recovery" id="login-recovery" hidden aria-label="Recuperar conta">
           <div class="login-card-heading">
             <span class="eyebrow">RECUPERAÇÃO DE CONTA</span>
@@ -89,7 +92,6 @@
           <p class="form-feedback" id="recovery-feedback" aria-live="polite"></p>
           <button class="login-recovery-back" type="button" id="recovery-back">Voltar para o login</button>
         </section>
-        <p class="auth-switch">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
       </section>
     </section>
 
