@@ -2043,6 +2043,8 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
   await profileSchemaReady;
   const query = clean(req.query.q, 100);
   const type = ['todos', 'pessoas', 'empresas'].includes(req.query.tipo) ? req.query.tipo : 'todos';
+  const requestedLimit = Number.parseInt(req.query.limite, 10);
+  const limit = Number.isSafeInteger(requestedLimit) ? Math.max(4, Math.min(requestedLimit, 40)) : 4;
   const term = '%' + query + '%';
   const results = { pessoas: [], empresas: [], pessoas_relacionadas: [] };
 
@@ -2052,10 +2054,11 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
        FROM usuarios
        WHERE tipo='candidato' AND perfil_publico=TRUE AND conta_hibernada_em IS NULL
          AND ($1='' OR nome ILIKE $2 OR COALESCE(titulo_profissional,'') ILIKE $2 OR COALESCE(cidade,'') ILIKE $2)
-       ORDER BY nome LIMIT 40`,
-      [query, term]
+       ORDER BY nome LIMIT $3`,
+      [query, term, limit + 1]
     );
-    results.pessoas = people.rows.map(person => ({
+    const peopleHasMore = people.rows.length > limit;
+    results.pessoas = people.rows.slice(0, limit).map(person => ({
       id: person.id, nome: person.nome, cidade: person.cidade,
       titulo_profissional: person.titulo_profissional,
       resumo_profissional: person.resumo_profissional,
@@ -2079,8 +2082,8 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
                  OR COALESCE(u.cidade,'') ILIKE '%' || termo || '%'
                  OR COALESCE(u.competencias::text,'') ILIKE '%' || termo || '%')
            )
-         ORDER BY nome LIMIT 8`,
-        [query]
+         ORDER BY nome LIMIT $2`,
+        [query, Math.min(limit, 8)]
       );
       results.pessoas_relacionadas = related.rows.map(person => ({
         id: person.id, nome: person.nome, cidade: person.cidade,
@@ -2100,16 +2103,18 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
         (SELECT COUNT(*)::int FROM empresas_seguidoras es WHERE es.empresa_id=u.id) AS total_seguidores,
         (SELECT COUNT(*)::int FROM vagas v WHERE v.empresa_id=u.id AND v.status='aberta') AS vagas_abertas,
         EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.empresa_id=u.id AND es.usuario_id=$3) AS seguindo
-       FROM usuarios u WHERE u.tipo='empresa' AND u.conta_hibernada_em IS NULL
+       FROM usuarios u WHERE u.tipo='empresa' AND u.perfil_publico=TRUE AND u.conta_hibernada_em IS NULL
          AND ($1='' OR COALESCE(u.nome_empresa,'') ILIKE $2 OR COALESCE(u.nome_fantasia,'') ILIKE $2
            OR COALESCE(u.empresa_setor,'') ILIKE $2 OR COALESCE(u.cidade,'') ILIKE $2)
-       ORDER BY nome LIMIT 40`,
-      [query, term, req.session.user?.tipo === 'candidato' ? req.session.user.id : null]
+       ORDER BY nome LIMIT $4`,
+      [query, term, req.session.user?.tipo === 'candidato' ? req.session.user.id : null, limit + 1]
     );
-    results.empresas = companies.rows.map(company => ({
+    const companiesHasMore = companies.rows.length > limit;
+    results.empresas = companies.rows.slice(0, limit).map(company => ({
       ...company, foto_perfil: imageReference(company.id, 'foto_perfil', company.foto_perfil)
     }));
   }
+  results.tem_mais = Boolean(peopleHasMore || companiesHasMore);
   res.json(results);
 }));
 
