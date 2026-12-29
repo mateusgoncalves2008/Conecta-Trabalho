@@ -39,9 +39,9 @@
     const isBanner = type === 'banner';
     const title = isBanner ? 'Requisitos do banner' : 'Requisitos da foto de perfil';
     const eyebrow = isBanner ? 'IMAGEM DE CAPA' : 'FOTO DE PERFIL';
-    const dimension = isBanner ? '1600 × 600 pixels (proporção 8:3)' : '600 × 600 pixels (formato quadrado)';
+    const dimension = isBanner ? '1100 × 200 pixels (proporção 8:3)' : '600 × 600 pixels (formato quadrado)';
     const note = isBanner
-      ? 'A área visível do banner tem 200 px de altura. A imagem enviada pode ter 1600 × 600 px; ela será ajustada e recortada automaticamente para preencher essa área.'
+      ? 'A área visível do banner tem 200 px de altura. A imagem enviada pode ter 1100 × 200 px; ela será ajustada e recortada automaticamente para preencher essa área.'
       : 'A imagem será ajustada automaticamente para se adaptar ao espaço circular ou quadrado do perfil. Para um melhor resultado, use uma imagem quadrada, com o rosto ou logotipo centralizado.';
     let modal = document.getElementById('banner-guidelines-modal');
     if (!modal) {
