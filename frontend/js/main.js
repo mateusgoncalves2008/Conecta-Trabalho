@@ -69,6 +69,7 @@
         setTimeout(() => {
           if (document.getElementById('ct-preloader')) {
             try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
+            clearInterval(timer);
             tela.remove(); document.documentElement.classList.remove('ct-loading');
           }
         }, 8000);
