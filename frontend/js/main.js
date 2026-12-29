@@ -1,9 +1,6 @@
 (() => {
-  // Tela de carregamento de entrada do site: aparece só na primeira abertura
-  // da sessão (não em cada página), anima a marca, o nome e a barra, e sai
-  // subindo somente quando a página termina de carregar.
+  // Dois carregamentos: entrada inicial (uma vez por navegador) e navegação entre páginas.
   (function telaDeCarregamento() {
-    // Nome grande mostrado na tela de carregamento, pelo endereço de cada página.
     const NOMES_DE_PAGINA = {
       '': 'Início', 'index.html': 'Início', 'vagas.html': 'Vagas', 'vaga-detalhes.html': 'Vaga',
       'empresa-vagas.html': 'Vagas', 'publicacoes.html': 'Publicações', 'publicacoes-salvas.html': 'Salvos',
@@ -18,70 +15,72 @@
       const arquivo = String(caminho || '').split('/').pop() || '';
       return NOMES_DE_PAGINA[arquivo] || 'Conecta';
     };
+    const escapar = texto => String(texto || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    let primeiraEntrada = false;
+    try {
+      primeiraEntrada = localStorage.getItem('ct-site-entrada-concluida') !== '1';
+      if (primeiraEntrada) localStorage.setItem('ct-site-entrada-concluida', '1');
+    } catch {
+      try {
+        primeiraEntrada = sessionStorage.getItem('ct-site-entrada-concluida') !== '1';
+        if (primeiraEntrada) sessionStorage.setItem('ct-site-entrada-concluida', '1');
+      } catch {}
+    }
 
-    // Tela de carregamento: aparece ao abrir, recarregar e trocar de página,
-    // e de novo quando o usuário volta para a aba depois de um tempo longe.
-    const TEMPO_AUSENTE = 2 * 60 * 1000; // 2 minutos
     const mostrar = (opcoes = {}) => {
-      const aguardarPainel = Boolean(opcoes.painel);
+      const entrada = Boolean(opcoes.entrada);
+      const painel = Boolean(opcoes.painel);
       const navegando = Boolean(opcoes.navegando);
-      const letras = (texto, classe = '') => [...texto].map((c, i) =>
-        '<span class="' + classe + '" style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
+      const nome = escapar(opcoes.nome || nomeDaPagina(location.pathname));
       window.__ctPreloaderInitialized = true;
       const tela = document.getElementById('ct-preloader') || document.createElement('div');
       tela.id = 'ct-preloader';
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
-      tela.innerHTML = '<div class="ct-pre-inner">' +
-      '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
-      '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
-      '<div class="ct-pre-bar"><i></i></div>' +
-      '<div class="ct-pre-foot"><span class="ct-pre-status">' + (aguardarPainel ? 'Preparando seu painel' : 'Preparando a página') + '</span><span class="ct-pre-pct">0%</span></div>' +
-      '<span class="ct-sr-only">Carregando a página</span>' +
-      '</div>';
+      const marca = '<img class="ct-pre-logo" src="/img/logo-conectatrabalho.svg" alt="" width="56" height="56" fetchpriority="high">' +
+        '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
+        '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>';
+      const pagina = '<p class="ct-pre-page" aria-hidden="true"><span>' + nome + ' &gt; ' + nome + '</span></p>';
+      tela.innerHTML = '<div class="ct-pre-inner">' + (entrada ? marca : pagina) +
+        '<div class="ct-pre-bar"><i></i></div>' +
+        '<div class="ct-pre-foot"><span class="ct-pre-status">' +
+        (painel ? 'Preparando seu painel' : entrada ? 'Conectando ao Conecta Trabalho' : 'Abrindo ' + nome) +
+        '</span><span class="ct-pre-pct">0%</span></div>' +
+        '<span class="ct-sr-only">Carregando a página</span></div>';
       document.documentElement.classList.add('ct-loading');
       if (tela.parentNode !== document.documentElement) document.documentElement.appendChild(tela);
       document.documentElement.classList.remove('ct-pending');
-
       const barra = tela.querySelector('.ct-pre-bar i');
       const pct = tela.querySelector('.ct-pre-pct');
       const status = tela.querySelector('.ct-pre-status');
       const inicio = Date.now();
-      // Troca de página interna é mais rápida; ao abrir o site, o tempo é o mesmo de antes.
-      const rapido = Boolean(opcoes.rapido);
-      const MINIMO = rapido ? 1100 : 2600; // tempo mínimo para a animação terminar
+      const minimo = entrada ? 2600 : 1100;
       let valor = 0;
       const atualizar = v => {
-        valor = v;
-        barra.style.width = v + '%';
-        pct.textContent = Math.round(v) + '%';
-        status.textContent = v < 35 ? 'Preparando' : v < 75 ? 'Carregando' : 'Quase lá';
+        valor = v; barra.style.width = v + '%'; pct.textContent = Math.round(v) + '%';
+        status.textContent = entrada
+          ? (v < 35 ? 'Preparando' : v < 75 ? 'Conectando' : 'Quase lá')
+          : (v < 35 ? 'Preparando' : v < 75 ? 'Carregando ' + nome : 'Quase lá');
       };
       const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
-      // Ao clicar em um link do site, a tela fica até a próxima página aparecer.
       if (navegando) {
-        // Se o link não trocar de página (ex.: a página tratou o clique), libera a tela.
         setTimeout(() => {
           if (document.getElementById('ct-preloader')) {
-            sessionStorage.removeItem('ct-navegacao-interna');
-            tela.remove();
-            document.documentElement.classList.remove('ct-loading');
+            try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
+            tela.remove(); document.documentElement.classList.remove('ct-loading');
           }
         }, 8000);
         return;
       }
-
-      let pronto = false;
-      let saiu = false;
-      // Ao entrar no painel, a tela só sai depois que a foto de perfil aparece.
-      const painelPronto = aguardarPainel
-        ? new Promise(r => window.addEventListener('ct:painel-pronto', r, { once: true }))
+      let pronto = false, saiu = false;
+      const painelPronto = painel
+        ? new Promise(resolve => window.addEventListener('ct:painel-pronto', resolve, { once: true }))
         : Promise.resolve();
       const sair = () => {
         if (saiu) return;
-        saiu = true;
-        clearInterval(timer);
-        atualizar(100);
+        saiu = true; clearInterval(timer); atualizar(100);
         setTimeout(() => {
           tela.classList.add('is-leaving');
           document.documentElement.classList.remove('ct-loading');
@@ -90,52 +89,46 @@
       };
       const tentarSair = () => {
         if (!pronto) return;
-        const falta = MINIMO - (Date.now() - inicio);
+        const falta = minimo - (Date.now() - inicio);
         if (falta > 0) setTimeout(sair, falta); else sair();
       };
       const prontoDeVerdade = () => {
         const imagens = [...document.images].filter(img => !img.complete);
-        const espera = Promise.all(imagens.map(img => new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })));
-        const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        Promise.race([Promise.all([espera, fontes, painelPronto]), new Promise(r => setTimeout(r, aguardarPainel ? 5800 : (rapido ? 2500 : 4000)))]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
+        const espera = Promise.all(imagens.map(img => new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        })));
+        const fontes = document.fonts?.ready || Promise.resolve();
+        Promise.race([
+          Promise.all([espera, fontes, painelPronto]),
+          new Promise(resolve => setTimeout(resolve, painel ? 5800 : entrada ? 4000 : 2500))
+        ]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
       };
       if (document.readyState === 'complete') prontoDeVerdade();
       else window.addEventListener('load', prontoDeVerdade, { once: true });
-      // Segurança: a tela nunca passa de 6 segundos, mesmo com recurso travado.
-      setTimeout(() => { pronto = true; sair(); }, rapido ? 3500 : 6000);
+      setTimeout(() => { pronto = true; sair(); }, entrada ? 6000 : 3500);
     };
 
-    // Toda página mostra a tela ao carregar. Após o login, o painel espera a foto de perfil.
-    let entrouNoPainel = false;
-    try {
-      entrouNoPainel = sessionStorage.getItem('ct-entrou-no-painel') === '1';
-      sessionStorage.removeItem('ct-entrou-no-painel');
-    } catch {}
-    let navegouPorLink = false;
-    try {
-      navegouPorLink = sessionStorage.getItem('ct-navegacao-interna') === '1';
-      sessionStorage.removeItem('ct-navegacao-interna');
-    } catch {}
-    mostrar({ painel: entrouNoPainel, rapido: navegouPorLink });
+    let painel = false;
+    try { painel = sessionStorage.getItem('ct-entrou-no-painel') === '1'; sessionStorage.removeItem('ct-entrou-no-painel'); } catch {}
+    try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
+    mostrar({ entrada: primeiraEntrada, painel, nome: nomeDaPagina(location.pathname) });
 
-    // Clique em link interno: cobre a página atual enquanto a próxima carrega.
     document.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest && event.target.closest('a[href]');
       if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
       let destino;
-      try { destino = new URL(link.href, window.location.href); } catch { return; }
-      if (destino.origin !== window.location.origin) return;
-      if (destino.pathname === window.location.pathname && destino.hash) return;
+      try { destino = new URL(link.href, location.href); } catch { return; }
+      if (destino.origin !== location.origin || (destino.pathname === location.pathname && destino.hash)) return;
       try { sessionStorage.setItem('ct-navegacao-interna', '1'); } catch {}
-      mostrar({ navegando: true, nome: destino.pathname });
+      mostrar({ navegando: true, nome: nomeDaPagina(destino.pathname) });
     }, false);
 
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { ocultoDesde = Date.now(); return; }
-      if (ocultoDesde && Date.now() - ocultoDesde >= TEMPO_AUSENTE) mostrar();
+      if (ocultoDesde && Date.now() - ocultoDesde >= 120000) mostrar({ nome: nomeDaPagina(location.pathname) });
       ocultoDesde = 0;
     });
   })();
