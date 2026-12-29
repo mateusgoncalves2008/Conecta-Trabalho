@@ -57,7 +57,7 @@
       const pct = tela.querySelector('.ct-pre-pct');
       const status = tela.querySelector('.ct-pre-status');
       const inicio = Date.now();
-      const minimo = entrada ? 2600 : 1100;
+      const minimo = entrada ? 2600 : 1800;
       let valor = 0;
       const atualizar = v => {
         valor = v; barra.style.width = v + '%'; pct.textContent = Math.round(v) + '%';
@@ -65,7 +65,7 @@
           ? (v < 35 ? 'Preparando' : v < 75 ? 'Conectando' : 'Quase lá')
           : (v < 35 ? 'Preparando' : v < 75 ? 'Carregando ' + nome : 'Quase lá');
       };
-      const timer = setInterval(() => { if (valor < 90) atualizar(Math.min(90, valor + 9)); }, 100);
+      const timer = setInterval(() => { if (valor < 90) atualizar(Math.min(90, valor + 6)); }, 120);
       if (navegando) {
         setTimeout(() => {
           if (document.getElementById('ct-preloader')) {
@@ -108,7 +108,7 @@
       };
       if (document.readyState === 'complete') prontoDeVerdade();
       else window.addEventListener('load', prontoDeVerdade, { once: true });
-      setTimeout(() => { pronto = true; sair(); }, entrada ? 6000 : 3500);
+      setTimeout(() => { pronto = true; sair(); }, entrada ? 6000 : 4500);
     };
 
     let painel = false;
