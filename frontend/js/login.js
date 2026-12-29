@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const twoFactorField = document.getElementById('login-two-factor-field');
   const twoFactorInput = document.getElementById('login-two-factor');
   let awaitingTwoFactor = false;
+  let loginSubmitting = false;
+  let loginCompleted = false;
   let failedPasswordAttempts = 0;
   const recoveryHint = document.getElementById('login-recovery-hint');
   const senhaInput = form.querySelector('input[type="password"]');
@@ -17,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!botaoEntrar) return;
     const bloqueado = !camposPreenchidos();
     botaoEntrar.classList.toggle('is-blocked', bloqueado);
-    botaoEntrar.disabled = bloqueado || botaoEntrar.classList.contains('is-locked');
+    botaoEntrar.disabled = bloqueado || loginSubmitting || loginCompleted || botaoEntrar.classList.contains('is-locked');
   };
   form.addEventListener('input', atualizarBotao);
   form.addEventListener('change', atualizarBotao);
@@ -29,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.classList.remove('success');
     if (!form.reportValidity()) return;
     const button = form.querySelector('button[type="submit"]');
+    loginSubmitting = true;
     button.disabled = true;
     button.textContent = awaitingTwoFactor ? 'Verificando...' : 'Entrando...';
     const values = Object.fromEntries(new FormData(form));
@@ -55,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
       feedback.classList.add('success');
       failedPasswordAttempts = 0;
       if (recoveryHint) recoveryHint.hidden = true;
+      loginCompleted = true;
       Conecta.redirectByUser(result.usuario);
     } catch (error) {
       feedback.textContent = error.message;
@@ -64,8 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (awaitingTwoFactor) twoFactorInput.select();
     } finally {
+      loginSubmitting = false;
       atualizarBotao();
-      if (!awaitingTwoFactor) button.textContent = 'Entrar';
+      if (!awaitingTwoFactor && !loginCompleted) button.textContent = 'Entrar';
       else if (button.textContent !== 'Verificar código') button.textContent = 'Verificar código';
     }
   });
@@ -79,6 +84,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const recoveryFeedback = document.getElementById('recovery-feedback');
   const recoveryEmail = document.getElementById('recovery-email');
   const recoveryCode = document.getElementById('recovery-code');
+  const recoveryCodeDigits = Array.from(document.querySelectorAll('.recovery-code-digit'));
+  const syncRecoveryCode = () => {
+    recoveryCode.value = recoveryCodeDigits.map(input => input.value).join('');
+  };
+  recoveryCodeDigits.forEach((input, index) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\\D/g, '').slice(-1);
+      syncRecoveryCode();
+      if (input.value && index < recoveryCodeDigits.length - 1) recoveryCodeDigits[index + 1].focus();
+    });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Backspace' && !input.value && index > 0) {
+        recoveryCodeDigits[index - 1].focus();
+      } else if (event.key === 'ArrowLeft' && index > 0) {
+        recoveryCodeDigits[index - 1].focus();
+      } else if (event.key === 'ArrowRight' && index < recoveryCodeDigits.length - 1) {
+        recoveryCodeDigits[index + 1].focus();
+      }
+    });
+    input.addEventListener('paste', event => {
+      const pasted = (event.clipboardData?.getData('text') || '').replace(/\\D/g, '').slice(0, 6);
+      if (!pasted) return;
+      event.preventDefault();
+      recoveryCodeDigits.forEach((digit, digitIndex) => { digit.value = pasted[digitIndex] || ''; });
+      syncRecoveryCode();
+      recoveryCodeDigits[Math.min(pasted.length, 5)].focus();
+    });
+  });
   const recoveryTitle = document.getElementById('recovery-title');
   const recoveryDescription = document.getElementById('recovery-description');
   let recoveryResetToken = '';
@@ -121,6 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.auth-switch')?.removeAttribute('hidden');
     recoveryOpen.hidden = false;
     recoveryResetToken = '';
+    recoveryCodeDigits.forEach(input => { input.value = ''; });
+    syncRecoveryCode();
     setRecoveryStep('email');
     feedback.textContent = '';
   });
@@ -139,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       recoveryMessage(result.mensagem || 'Se existir uma conta com esse e-mail, enviaremos um código.', true);
       setRecoveryStep('code');
-      recoveryCode.focus();
+      recoveryCodeDigits[0]?.focus();
     } catch (error) {
       recoveryMessage(error.message);
     } finally {
@@ -151,7 +186,12 @@ document.addEventListener('DOMContentLoaded', () => {
   recoveryCodeForm?.addEventListener('submit', async event => {
     event.preventDefault();
     recoveryMessage('');
-    if (!recoveryCodeForm.reportValidity()) return;
+    syncRecoveryCode();
+    if (recoveryCode.value.length !== 6 || !/^\\d{6}$/.test(recoveryCode.value)) {
+      recoveryMessage('Digite os seis números do código recebido.');
+      recoveryCodeDigits.find(input => !input.value)?.focus();
+      return;
+    }
     const button = recoveryCodeForm.querySelector('button[type="submit"]');
     button.disabled = true;
     button.textContent = 'Confirmando...';
@@ -164,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('recovery-new-password').focus();
     } catch (error) {
       recoveryMessage(error.message);
-      recoveryCode.select();
+      recoveryCodeDigits[0]?.focus();
     } finally {
       button.disabled = false;
       button.textContent = 'Confirmar código';
