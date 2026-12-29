@@ -15,6 +15,7 @@
   });
   let currentUser = null;
   let requestId = 0;
+  let showingAll = false;
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -23,13 +24,14 @@
     ? '<img class="directory-avatar" src="' + escapeHTML(url) + '" alt="" loading="lazy">'
     : '<span class="directory-avatar directory-avatar-fallback' + (company ? ' is-company' : '') + '" aria-hidden="true">' + escapeHTML(initials(name)) + '</span>';
 
-  async function loadResults() {
+  async function loadResults(expandAll = false) {
+    showingAll = expandAll;
     const id = ++requestId;
     const query = input.value.trim();
     Conecta.renderSkeleton(resultsNode, 'directory');
     try {
       const data = await Promise.race([
-        Conecta.api('/api/pesquisar?q=' + encodeURIComponent(query) + '&tipo=' + encodeURIComponent(filter)),
+        Conecta.api('/api/pesquisar?q=' + encodeURIComponent(query) + '&tipo=' + encodeURIComponent(filter) + '&limite=' + (expandAll ? '40' : '4')),
         new Promise((_, reject) => window.setTimeout(() => reject(new Error('A pesquisa demorou mais que o esperado. Verifique sua conexão e tente novamente.')), 12000))
       ]);
       if (id !== requestId) return;
@@ -37,9 +39,10 @@
       const companies = data.empresas || [];
       const relatedPeople = data.pessoas_relacionadas || [];
       const count = people.length + companies.length + relatedPeople.length;
-      summary.textContent = relatedPeople.length && !people.length
-        ? relatedPeople.length + (relatedPeople.length === 1 ? ' perfil relacionado' : ' perfis relacionados')
-        : count + (count === 1 ? ' resultado encontrado' : ' resultados encontrados');
+      const visibleCount = Math.min(count, 4);
+      summary.textContent = expandAll
+        ? count + (count === 1 ? ' resultado encontrado' : ' resultados encontrados')
+        : visibleCount + (visibleCount === 1 ? ' perfil exibido' : ' perfis exibidos');
       const cards = [];
       const renderPersonCard = person => {
         const description = person.titulo_profissional || 'Profissional';
@@ -51,7 +54,7 @@
       people.forEach(person => cards.push(renderPersonCard(person)));
       if (!people.length && relatedPeople.length) {
         cards.push('<section class="directory-related-section" aria-label="Perfis relacionados à pesquisa"><div class="directory-related-heading"><h2>Alguns perfis relacionados à pesquisa</h2><p>Não encontramos um perfil com esse nome exato, mas estes profissionais têm informações relacionadas ao que você pesquisou.</p></div>' +
-          relatedPeople.map(renderPersonCard).join('') + '</section>');
+          relatedPeople.slice(0, expandAll ? 8 : 4).map(renderPersonCard).join('') + '</section>');
       }
       companies.forEach(company => {
         const name = company.nome || 'Empresa';
@@ -68,7 +71,12 @@
       const emptyDescription = query
         ? 'Não encontramos resultados para "' + escapeHTML(query) + '". Confira a escrita ou tente pesquisar por outro nome, profissão, setor ou cidade.'
         : 'Digite um nome, profissão, setor ou cidade para começar sua pesquisa.';
-      resultsNode.innerHTML = cards.length ? cards.join('') : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>' + emptyTitle + '</h2><p>' + emptyDescription + '</p></div>';
+      const visibleCards = expandAll ? cards : cards.slice(0, 4);
+      const showAllButton = !expandAll && (data.tem_mais || cards.length > 4)
+        ? '<div class="directory-more-wrap"><button type="button" class="button button-outline" id="directory-show-all">Ver todos</button></div>'
+        : '';
+      resultsNode.innerHTML = cards.length ? visibleCards.join('') + showAllButton : '<div class="directory-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>' + emptyTitle + '</h2><p>' + emptyDescription + '</p></div>';
+      document.getElementById('directory-show-all')?.addEventListener('click', () => loadResults(true));
       resultsNode.classList.remove('ct-skeleton-container');
       resultsNode.removeAttribute('aria-busy');
       resultsNode.querySelectorAll('[data-follow-company]').forEach(button => button.addEventListener('click', async () => {
@@ -114,12 +122,12 @@
         console.warn('Não foi possível registrar a pesquisa:', error);
       }
     }
-    loadResults();
+    loadResults(false);
   });
   let debounce;
   input.addEventListener('input', () => {
     clearTimeout(debounce);
-    debounce = setTimeout(loadResults, 280);
+    debounce = setTimeout(() => loadResults(false), 280);
   });
   filters.forEach(button => button.addEventListener('click', () => {
     filter = button.dataset.directoryFilter;
@@ -128,7 +136,7 @@
       item.classList.toggle('is-active', active);
       item.setAttribute('aria-pressed', String(active));
     });
-    loadResults();
+    loadResults(false);
   }));
-  Conecta.api('/api/me').then(data => { currentUser = data.usuario || null; loadResults(); }).catch(() => loadResults());
+  Conecta.api('/api/me').then(data => { currentUser = data.usuario || null; loadResults(false); }).catch(() => loadResults(false));
 })();
