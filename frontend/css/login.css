@@ -1246,3 +1246,38 @@ html[data-theme="dark"] .recovery-code-boxes .recovery-code-digit {
     display: flex !important;
   }
 }
+
+
+/* Login: recuperação de senha e cadastro na mesma linha */
+body.auth-page .login-links-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+body.auth-page .login-links-row .login-recovery-link {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+body.auth-page .login-links-row .auth-switch {
+  flex: 0 1 auto;
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 420px) {
+  body.auth-page .login-links-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+
+  body.auth-page .login-links-row .login-recovery-link,
+  body.auth-page .login-links-row .auth-switch {
+    font-size: 12px;
+  }
+}
