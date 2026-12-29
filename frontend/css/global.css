@@ -2824,6 +2824,7 @@ html.lenis { scroll-behavior: auto !important; }
 
 #ct-preloader.is-leaving .ct-pre-logo,
 #ct-preloader.is-leaving .ct-pre-name,
+#ct-preloader.is-leaving .ct-pre-page,
 #ct-preloader.is-leaving .ct-pre-sub,
 #ct-preloader.is-leaving .ct-pre-bar,
 #ct-preloader.is-leaving .ct-pre-foot { opacity: 0; transition: opacity .3s ease; }
