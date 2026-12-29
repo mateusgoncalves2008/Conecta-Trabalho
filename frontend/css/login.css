@@ -1180,3 +1180,69 @@ html[data-theme="dark"] .recovery-code-boxes .recovery-code-digit {
   .recovery-code-boxes { gap: 6px; }
   .recovery-code-boxes .recovery-code-digit { height: 48px; font-size: 20px; }
 }
+
+
+/* Ajuste: login com rolagem natural e footer institucional sempre completo */
+@media (min-width: 761px) {
+  body.auth-page {
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    justify-content: space-between !important;
+    padding-bottom: 22px !important;
+    gap: 24px !important;
+  }
+
+  body.auth-page .auth-layout {
+    flex: 1 0 auto !important;
+    min-height: min(640px, calc(100svh - 190px)) !important;
+  }
+
+  body.auth-page .site-footer.site-footer-simple {
+    flex: 0 0 auto !important;
+    width: min(1450px, 100%) !important;
+    margin: 0 auto !important;
+    padding: 14px 0 8px !important;
+  }
+
+  body.auth-page .footer-simple-links {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 9px 20px !important;
+  }
+
+  body.auth-page .footer-simple-link {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+
+  body.auth-page .footer-simple-copyright {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+    color: var(--muted) !important;
+    font-size: 11px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.auth-page {
+    min-height: 100svh !important;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 0 !important;
+  }
+
+  body.auth-page .site-footer.site-footer-simple {
+    flex: 0 0 auto !important;
+    margin-top: 20px !important;
+    padding: 20px 12px 24px !important;
+  }
+
+  body.auth-page .footer-simple-copyright {
+    display: flex !important;
+  }
+}
