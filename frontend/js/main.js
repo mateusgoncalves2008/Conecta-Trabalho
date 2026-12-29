@@ -33,7 +33,6 @@
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
       tela.innerHTML = '<div class="ct-pre-inner">' +
-      '<img class="ct-pre-logo" src="/img/logo-conectatrabalho.svg" alt="" width="56" height="56" fetchpriority="high">' +
       '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
       '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>' +
       '<div class="ct-pre-bar"><i></i></div>' +
