@@ -842,7 +842,7 @@ const sendPasswordRecoveryEmail = async (email, code) => {
   }
 
   return result;
-};;
+};
 
 app.get('/api/config', (_req, res) => {
   res.json({});
