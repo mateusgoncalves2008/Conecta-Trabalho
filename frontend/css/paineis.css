@@ -1793,3 +1793,30 @@ body.candidate-edit-open {
     scroll-behavior: auto;
   }
 }
+
+
+/* Cabeçalho profissional do perfil do candidato */
+.candidate-profile-hero{border-radius:18px;box-shadow:0 8px 28px rgba(20,43,73,.06)}
+.candidate-cover{height:164px;background:linear-gradient(120deg,#e8eef5 0%,#dce6f0 55%,#edf2f7 100%);border-bottom:0}
+.candidate-identity{align-items:flex-end;gap:22px;padding:0 30px}
+.candidate-avatar-wrap{width:124px;height:124px;flex-basis:124px;margin-top:-58px;border-width:6px;box-shadow:0 3px 12px rgba(20,43,73,.12)}
+.candidate-identity-copy{padding:13px 0 7px}
+.candidate-identity-copy .eyebrow{display:block;margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.11em}
+.candidate-identity-copy h1{margin:0 0 5px;line-height:1.2}
+.candidate-identity-copy p{margin:0 0 9px;font-size:15px}
+.candidate-location-line{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.candidate-location-line>i,.candidate-contact-line>span>i{width:16px;color:var(--primary,#315b85);text-align:center}
+.candidate-edit-button{margin-bottom:10px;border-radius:10px}
+.candidate-contact-line{display:flex;align-items:center;gap:12px 26px;margin-top:4px;padding:15px 30px 22px 176px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.candidate-contact-line>span{display:inline-flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
+.candidate-contact-line>span>i{font-size:14px}
+@media(max-width:640px){
+  .candidate-cover{height:128px}
+  .candidate-identity{align-items:flex-start;gap:13px;padding:0 18px;flex-wrap:wrap}
+  .candidate-avatar-wrap{width:94px;height:94px;flex-basis:94px;margin-top:-42px}
+  .candidate-identity-copy{flex:1 1 calc(100% - 112px);padding:9px 0 0}
+  .candidate-identity-copy h1{font-size:23px}
+  .candidate-identity-copy p{font-size:14px}
+  .candidate-edit-button{margin:8px 0 0 auto}
+  .candidate-contact-line{gap:12px 18px;padding:15px 18px 20px}
+}
