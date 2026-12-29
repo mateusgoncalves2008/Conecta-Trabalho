@@ -1693,3 +1693,41 @@ body[data-panel="candidato"] #vagas-salvas { margin-top: 0; }
     display: none !important;
   }
 }
+
+
+/* Ajustes do modal de edição do perfil do candidato */
+html:has(body.candidate-edit-open) {
+  overflow: hidden;
+}
+body.candidate-edit-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.candidate-edit-backdrop.is-open {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+.candidate-edit-dialog {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+#candidate-profile-form {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.candidate-edit-grid label {
+  align-content: start;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.35 !important;
+}
+.candidate-edit-grid input,
+.candidate-edit-grid textarea,
+.candidate-edit-grid select {
+  display: block;
+  margin: 0 !important;
+}
