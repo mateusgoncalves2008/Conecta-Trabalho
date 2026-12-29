@@ -1820,3 +1820,10 @@ body.candidate-edit-open {
   .candidate-edit-button{margin:8px 0 0 auto}
   .candidate-contact-line{gap:12px 18px;padding:15px 18px 20px}
 }
+
+/* Cidade, e-mail e telefone na mesma linha de contato */
+.candidate-contact-line>#candidate-profile-location{display:inline-flex;align-items:center;gap:9px;min-width:0;color:var(--muted);font-size:13px}
+.candidate-contact-line>#candidate-profile-location>i{width:16px;color:var(--primary,#315b85);text-align:center}
+@media(max-width:640px){
+  .candidate-contact-line>#candidate-profile-location{flex:0 1 auto}
+}
