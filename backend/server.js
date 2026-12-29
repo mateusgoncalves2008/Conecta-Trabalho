@@ -2044,7 +2044,9 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
   const query = clean(req.query.q, 100);
   const type = ['todos', 'pessoas', 'empresas'].includes(req.query.tipo) ? req.query.tipo : 'todos';
   const requestedLimit = Number.parseInt(req.query.limite, 10);
-  const limit = Number.isSafeInteger(requestedLimit) ? Math.max(4, Math.min(requestedLimit, 40)) : 4;
+  const limit = Number.isSafeInteger(requestedLimit) ? Math.max(4, Math.min(requestedLimit, 20)) : 4;
+  const offsetPeople = Math.max(0, Math.min(Number.parseInt(req.query.offset_pessoas, 10) || 0, 100000));
+  const offsetCompanies = Math.max(0, Math.min(Number.parseInt(req.query.offset_empresas, 10) || 0, 100000));
   const term = '%' + query + '%';
   const results = { pessoas: [], empresas: [], pessoas_relacionadas: [] };
   let peopleHasMore = false;
@@ -2057,8 +2059,8 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
        FROM usuarios
        WHERE tipo='candidato' AND perfil_publico=TRUE AND conta_hibernada_em IS NULL
          AND ($1='' OR nome ILIKE $2 OR COALESCE(titulo_profissional,'') ILIKE $2 OR COALESCE(cidade,'') ILIKE $2)
-       ORDER BY nome LIMIT $3`,
-      [query, term, limit + 1]
+       ORDER BY nome LIMIT $3 OFFSET $4`,
+      [query, term, limit + 1, offsetPeople]
     );
     peopleHasMore = people.rows.length > limit;
     results.pessoas = people.rows.slice(0, limit).map(person => ({
@@ -2072,7 +2074,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
 
     // Se não houver correspondência direta, sugere somente candidatos com perfil público
     // que compartilhem termos relevantes com a pesquisa.
-    if (!results.pessoas.length && query.trim().length >= 3) {
+    if (!results.pessoas.length && query.trim().length >= 3 && offsetPeople === 0 && offsetCompanies === 0) {
       const related = await pool.query(
         `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,competencias,foto_perfil,visibilidade_foto
          FROM usuarios u
@@ -2109,15 +2111,15 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
        FROM usuarios u WHERE u.tipo='empresa' AND u.perfil_publico=TRUE AND u.conta_hibernada_em IS NULL
          AND ($1='' OR COALESCE(u.nome_empresa,'') ILIKE $2 OR COALESCE(u.nome_fantasia,'') ILIKE $2
            OR COALESCE(u.empresa_setor,'') ILIKE $2 OR COALESCE(u.cidade,'') ILIKE $2)
-       ORDER BY nome LIMIT $4`,
-      [query, term, req.session.user?.tipo === 'candidato' ? req.session.user.id : null, limit + 1]
+       ORDER BY nome LIMIT $4 OFFSET $5`,
+      [query, term, req.session.user?.tipo === 'candidato' ? req.session.user.id : null, limit + 1, offsetCompanies]
     );
     companiesHasMore = companies.rows.length > limit;
     results.empresas = companies.rows.slice(0, limit).map(company => ({
       ...company, foto_perfil: imageReference(company.id, 'foto_perfil', company.foto_perfil)
     }));
   }
-  results.tem_mais = Boolean(peopleHasMore || companiesHasMore || relatedHasMore);
+  results.tem_mais = Boolean(peopleHasMore || companiesHasMore);
   res.json(results);
 }));
 
