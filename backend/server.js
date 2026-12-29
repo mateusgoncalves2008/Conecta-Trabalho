@@ -1132,7 +1132,7 @@ app.post('/api/recuperar-senha/solicitar', limitPasswordRecovery, asyncRoute(asy
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await pool.query(
     `INSERT INTO recuperacao_senhas(usuario_id,codigo_hash,expira_em,tentativas,token_hash,token_expira_em,atualizado_em)
-     VALUES($1,$2,NOW() + INTERVAL '10 minutes',0,NULL,NULL,NOW())
+     VALUES($1,$2,NOW() + INTERVAL '5 minutes',0,NULL,NULL,NOW())
      ON CONFLICT(usuario_id) DO UPDATE SET codigo_hash=EXCLUDED.codigo_hash,expira_em=EXCLUDED.expira_em,
        tentativas=0,token_hash=NULL,token_expira_em=NULL,atualizado_em=NOW()`,
     [user.id, hashVerificationCode(code)]
@@ -1151,7 +1151,7 @@ app.post('/api/recuperar-senha/confirmar-codigo', limitPasswordRecovery, asyncRo
   await securitySchemaReady;
   const email = clean(req.body.email, 160).toLowerCase();
   const code = clean(req.body.codigo, 6);
-  if (!validEmail(email) || !/^\\d{6}$/.test(code)) return res.status(400).json({ erro: 'Informe o e-mail e o código de 6 dígitos.' });
+  if (!validEmail(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ erro: 'Informe o e-mail e o código de 6 dígitos.' });
   const result = await pool.query(
     `SELECT r.*,u.email FROM recuperacao_senhas r
      JOIN usuarios u ON u.id=r.usuario_id WHERE u.email=$1`,
