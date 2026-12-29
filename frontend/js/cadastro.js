@@ -89,13 +89,35 @@ document.addEventListener('DOMContentLoaded', () => {
         reject,
         { enableHighAccuracy: false, timeout: 20000, maximumAge: 0 }
       ));
+
+      feedback.textContent = 'Localização obtida. Identificando sua cidade...';
       const params = new URLSearchParams({
         latitude: String(position.coords.latitude),
-        longitude: String(position.coords.longitude)
+        longitude: String(position.coords.longitude),
+        localityLanguage: 'pt'
       });
-      const result = await Conecta.api('/api/localizacao/identificar?' + params.toString());
-      if (!result.cidade) throw new Error('Não foi possível identificar sua cidade pela localização.');
-      input.value = result.uf ? result.cidade + ' - ' + result.uf : result.cidade;
+      const response = await fetch(
+        'https://api.bigdatacloud.net/data/reverse-geocode-client?' + params.toString(),
+        { headers: { Accept: 'application/json' }, cache: 'no-store' }
+      );
+      if (!response.ok) {
+        throw new Error('O serviço de identificação da cidade está indisponível no momento. Preencha a cidade manualmente ou tente novamente.');
+      }
+
+      const place = await response.json();
+      const city = String(
+        place.city ||
+        place.locality ||
+        place.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name ||
+        ''
+      ).trim();
+      if (!city) {
+        throw new Error('Não foi possível identificar sua cidade pela localização. Você pode preenchê-la manualmente.');
+      }
+
+      const stateCode = String(place.principalSubdivisionCode || '').split('-').pop().toUpperCase();
+      input.value = /^[A-Z]{2}$/.test(stateCode) ? city + ' - ' + stateCode : city;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
       feedback.textContent = 'Cidade identificada pela sua localização. Confira antes de continuar.';
     } catch (error) {
