@@ -1145,3 +1145,38 @@ html[data-theme="dark"] .recovery-delivery-note { color: #c1ccda; }
     gap: 5px;
   }
 }
+
+/* Código de recuperação em seis campos independentes */
+.recovery-code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+}
+.recovery-code-boxes .recovery-code-digit {
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  border: 1px solid #dce2e9;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.recovery-code-boxes .recovery-code-digit:focus {
+  border-color: var(--orange);
+  outline: 2px solid rgba(239, 124, 65, .16);
+}
+html[data-theme="dark"] .recovery-code-boxes .recovery-code-digit {
+  background: #202d3e;
+  border-color: #46566b;
+  color: #f3f6fa;
+}
+@media (max-width: 380px) {
+  .recovery-code-boxes { gap: 6px; }
+  .recovery-code-boxes .recovery-code-digit { height: 48px; font-size: 20px; }
+}
