@@ -458,9 +458,9 @@ async function loadCandidate() {
     const name = profile.nome || 'Seu nome';
     document.getElementById('candidate-profile-name').textContent = name;
     document.getElementById('candidate-profile-title').textContent = profile.titulo_profissional || 'Adicione seu título profissional';
-    document.getElementById('candidate-profile-location').textContent = profile.cidade || 'Cidade não informada';
-    document.getElementById('candidate-profile-email').textContent = profile.email || '—';
-    document.getElementById('candidate-profile-phone').textContent = profile.telefone || 'Telefone não informado';
+    document.querySelector('#candidate-profile-location [data-profile-value]').textContent = profile.cidade || 'Cidade não informada';
+    document.querySelector('#candidate-profile-email [data-profile-value]').textContent = profile.email || '—';
+    document.querySelector('#candidate-profile-phone [data-profile-value]').textContent = profile.telefone || 'Telefone não informado';
     document.getElementById('candidate-profile-summary').textContent = profile.resumo_profissional || 'Conte um pouco sobre sua trajetória, seus conhecimentos e seus pontos fortes.';
     document.getElementById('candidate-profile-objective').textContent = profile.objetivo_profissional || 'Adicione seus objetivos profissionais.';
     document.getElementById('candidate-profile-opportunity').textContent = profile.tipo_oportunidade || 'Tipo de oportunidade não informado';
