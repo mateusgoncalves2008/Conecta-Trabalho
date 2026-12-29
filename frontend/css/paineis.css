@@ -1782,3 +1782,14 @@ body.candidate-edit-open {
     max-height: calc(100dvh - var(--modal-menu-offset, 88px) - 16px);
   }
 }
+
+
+/* Movimento suave na rolagem interna do modal Editar perfil */
+#candidate-profile-form {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  #candidate-profile-form {
+    scroll-behavior: auto;
+  }
+}
