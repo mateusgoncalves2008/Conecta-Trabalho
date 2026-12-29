@@ -1757,3 +1757,28 @@ body.candidate-edit-open {
   width: 0;
   height: 0;
 }
+
+
+/* Garante altura definida para o formulário rolar dentro do modal */
+.candidate-edit-dialog {
+  height: min(900px, calc(100dvh - var(--modal-menu-offset, 104px) - 24px));
+  max-height: calc(100dvh - var(--modal-menu-offset, 104px) - 24px);
+}
+#candidate-profile-form {
+  flex: 1 1 auto;
+  height: 0;
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#candidate-profile-form::-webkit-scrollbar {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .candidate-edit-dialog {
+    height: calc(100dvh - var(--modal-menu-offset, 88px) - 16px);
+    max-height: calc(100dvh - var(--modal-menu-offset, 88px) - 16px);
+  }
+}
