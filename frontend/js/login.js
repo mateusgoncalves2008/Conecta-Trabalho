@@ -116,6 +116,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const recoveryDescription = document.getElementById('recovery-description');
   let recoveryResetToken = '';
   let recoveryAddress = '';
+  const recoverySendButton = recoveryEmailForm?.querySelector('button[type="submit"]');
+  const atualizarBotaoRecuperacao = () => {
+    if (!recoverySendButton || !recoveryEmail) return;
+    const emailValido = recoveryEmail.value.trim().length > 0 && recoveryEmail.validity.valid;
+    recoverySendButton.classList.toggle('is-blocked', !emailValido);
+    recoverySendButton.disabled = !emailValido;
+  };
+  recoveryEmail?.addEventListener('input', atualizarBotaoRecuperacao);
+  recoveryEmail?.addEventListener('change', atualizarBotaoRecuperacao);
+  atualizarBotaoRecuperacao();
+  setTimeout(atualizarBotaoRecuperacao, 600); // considera preenchimento automático do navegador
 
   const recoveryMessage = (message, success = false) => {
     recoveryFeedback.textContent = message;
@@ -164,7 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     recoveryMessage('');
     if (!recoveryEmailForm.reportValidity()) return;
-    const button = recoveryEmailForm.querySelector('button[type="submit"]');
+    atualizarBotaoRecuperacao();
+    if (recoverySendButton?.disabled) return;
+    const button = recoverySendButton;
     button.disabled = true;
     button.textContent = 'Enviando...';
     recoveryAddress = recoveryEmail.value.trim().toLowerCase();
@@ -178,8 +191,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       recoveryMessage(error.message);
     } finally {
-      button.disabled = false;
       button.textContent = 'Enviar código';
+      atualizarBotaoRecuperacao();
     }
   });
 
