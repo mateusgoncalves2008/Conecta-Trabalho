@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-    <head><style>html.ct-pending body{opacity:0}</style><script>document.documentElement.classList.add("ct-pending");setTimeout(function(){document.documentElement.classList.remove("ct-pending")},7000);</script>
+    <head><style>html.ct-pending body > :not(#ct-preloader){visibility:hidden}#ct-preloader{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#0a1628;color:#fff;font-family:Inter,ui-sans-serif,system-ui,sans-serif;overflow:hidden}</style><script>document.documentElement.classList.add("ct-pending");setTimeout(function(){if(!window.__ctPreloaderInitialized){document.getElementById("ct-preloader")?.remove();document.documentElement.classList.remove("ct-pending")}},12000);</script>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
@@ -21,6 +21,16 @@
         <script src="/js/vagas.js" defer></script>
     </head>
     <body>
+        <div id="ct-preloader" role="status" aria-live="polite">
+            <div class="ct-pre-inner">
+                <img class="ct-pre-logo" src="/img/logo-conectatrabalho.svg" alt="" width="56" height="56" fetchpriority="high">
+                <p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>
+                <p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>
+                <div class="ct-pre-bar"><i></i></div>
+                <div class="ct-pre-foot"><span class="ct-pre-status">Preparando a página</span><span class="ct-pre-pct">0%</span></div>
+                <span class="ct-sr-only">Carregando a página</span>
+            </div>
+        </div>
         <header class="site-header">
             <a class="brand" href="/" aria-label="ConectaTrabalho - início"
                 ><img
