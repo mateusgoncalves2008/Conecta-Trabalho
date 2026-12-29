@@ -43,7 +43,7 @@
         '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
         '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>';
       const pagina = '<p class="ct-pre-page" aria-hidden="true"><span>' + nome + '</span></p>' +
-        '<p class="ct-pre-page-sub" aria-hidden="true">Estamos preparando tudo para você</p>';
+        '<p class="ct-pre-page-sub" aria-hidden="true">Seu próximo emprego pode estar aqui.</p>';
       tela.innerHTML = '<div class="ct-pre-inner">' + (entrada ? marca : pagina) +
         '<div class="ct-pre-bar"><i></i></div>' +
         '<div class="ct-pre-foot"><span class="ct-pre-status">' +
