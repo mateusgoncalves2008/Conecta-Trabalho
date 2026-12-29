@@ -873,7 +873,12 @@ async function loadCandidate() {
       unlockPageScroll();
     };
     modal.addEventListener('wheel', event => {
-      if (!event.target.closest('#candidate-profile-form')) event.preventDefault();
+      if (!event.target.closest('#candidate-profile-form')) {
+        event.preventDefault();
+        return;
+      }
+      form.scrollTop += event.deltaY;
+      event.preventDefault();
     }, { passive: false });
     modal.addEventListener('touchmove', event => {
       if (!event.target.closest('#candidate-profile-form')) event.preventDefault();
