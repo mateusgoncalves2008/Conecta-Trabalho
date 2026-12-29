@@ -1130,7 +1130,7 @@ body.auth-page .auth-card .auth-switch {
 .recovery-delivery-note {
   margin: -2px 0 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 html[data-theme="dark"] .recovery-delivery-note { color: #c1ccda; }
