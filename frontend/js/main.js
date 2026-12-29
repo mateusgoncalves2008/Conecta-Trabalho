@@ -64,7 +64,7 @@
           ? (v < 35 ? 'Preparando' : v < 75 ? 'Conectando' : 'Quase lá')
           : (v < 35 ? 'Preparando' : v < 75 ? 'Carregando ' + nome : 'Quase lá');
       };
-      const timer = setInterval(() => { if (valor < 90) atualizar(valor + (90 - valor) * 0.05); }, 110);
+      const timer = setInterval(() => { if (valor < 90) atualizar(Math.min(90, valor + 9)); }, 100);
       if (navegando) {
         setTimeout(() => {
           if (document.getElementById('ct-preloader')) {
