@@ -64,11 +64,6 @@ const limitCnpj = rateLimit({
   standardHeaders: 'draft-7', legacyHeaders: false,
   message: { erro: 'Muitas consultas de CNPJ. Aguarde alguns minutos.' }
 });
-const limitLocationLookup = rateLimit({
-  windowMs: 15 * 60 * 1000, limit: 30,
-  standardHeaders: 'draft-7', legacyHeaders: false,
-  message: { erro: 'Muitas consultas de localização. Aguarde alguns minutos.' }
-});
 const limitCompanySignup = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 5,
   standardHeaders: 'draft-7', legacyHeaders: false,
@@ -633,107 +628,6 @@ app.put('/api/preferencias', auth, asyncRoute(async (req, res) => {
     idioma: result.rows[0].idioma_interface || 'pt-BR',
     exibirFotosPerfil: result.rows[0].exibir_fotos_perfil !== false
   }});
-}));
-
-app.get('/api/localizacao/identificar', limitLocationLookup, asyncRoute(async (req, res) => {
-  const latitude = Number(req.query.latitude);
-  const longitude = Number(req.query.longitude);
-  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
-      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-    return res.status(400).json({ erro: 'Coordenadas de localização inválidas.' });
-  }
-
-  // Usa dois provedores independentes: uma falha ou limite de um serviço
-  // não impede o preenchimento automático da cidade.
-  const providers = [
-    {
-      name: 'BigDataCloud',
-      url: 'https://api.bigdatacloud.net/data/reverse-geocode-client?' + new URLSearchParams({
-        latitude: String(latitude),
-        longitude: String(longitude),
-        localityLanguage: 'pt'
-      }),
-      parse: place => ({
-        city: place.city || place.locality ||
-          place.localityInfo?.administrative?.find(item => item.adminLevel === 8)?.name,
-        state: place.principalSubdivision,
-        uf: place.principalSubdivisionCode
-      })
-    },
-    {
-      name: 'Photon',
-      url: 'https://photon.komoot.io/reverse?' + new URLSearchParams({
-        lat: String(latitude),
-        lon: String(longitude),
-        lang: 'pt'
-      }),
-      parse: data => {
-        const place = data.features?.[0]?.properties || {};
-        return {
-          city: place.city || place.town || place.village || place.municipality || place.locality,
-          state: place.state,
-          uf: place.statecode || place.state_code
-        };
-      }
-    }
-  ];
-
-  for (const provider of providers) {
-    try {
-      const response = await fetch(provider.url, {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(7000)
-      });
-      if (!response.ok) {
-        // Registra apenas um trecho limitado da resposta do provedor para diagnóstico.
-        // Coordenadas são removidas antes de qualquer informação chegar aos logs.
-        const responseText = await response.text().catch(() => '');
-        const diagnostic = responseText
-          .replaceAll(String(latitude), '[coordenada]')
-          .replaceAll(String(longitude), '[coordenada]')
-          .replace(/[\r\n\t]+/g, ' ')
-          .replace(/[^\x20-\x7EÀ-ÿ]/g, '')
-          .slice(0, 240);
-        console.warn(
-          'Provedor de localização indisponível:',
-          provider.name,
-          'HTTP',
-          response.status,
-          'Detalhe:',
-          diagnostic || '(resposta vazia)'
-        );
-        continue;
-      }
-
-      const data = await response.json();
-      const place = provider.parse(data);
-      const city = clean(place.city, 100);
-      if (!city) {
-        console.warn('Provedor de localização não retornou cidade:', provider.name);
-        continue;
-      }
-
-      const state = clean(place.state, 100);
-      const uf = clean(String(place.uf || '').split('-').pop(), 2).toUpperCase();
-      res.set('Cache-Control', 'no-store');
-      return res.json({ cidade: city, estado: state, uf: /^[A-Z]{2}$/.test(uf) ? uf : '' });
-    } catch (error) {
-      // Não registra coordenadas nem dados pessoais nos logs.
-      console.warn(
-        'Falha no provedor de localização:',
-        provider.name,
-        error.name || 'erro',
-        'Detalhe:',
-        String(error.message || '').slice(0, 180),
-        'Código:',
-        error.cause?.code || '(sem código)'
-      );
-    }
-  }
-
-  return res.status(503).json({
-    erro: 'Não foi possível identificar a cidade automaticamente neste momento. Preencha a cidade manualmente ou tente novamente.'
-  });
 }));
 
 app.put('/api/localizacao', auth, asyncRoute(async (req, res) => {
