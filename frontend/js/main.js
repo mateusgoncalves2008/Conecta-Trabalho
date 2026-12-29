@@ -4,7 +4,7 @@
     const NOMES_DE_PAGINA = {
       '': 'Início', 'index.html': 'Início', 'vagas.html': 'Vagas', 'vaga-detalhes.html': 'Vaga',
       'empresa-vagas.html': 'Vagas', 'publicacoes.html': 'Publicações', 'publicacoes-salvas.html': 'Salvos',
-      'moderacao-publicacoes.html': 'Moderação', 'pesquisar.html': 'Pesquisar', 'como-funciona.html': 'Como funciona',
+      'moderacao-publicacoes.html': 'Moderação', 'pesquisar.html': 'Comunidade', 'como-funciona.html': 'Como funciona',
       'sobre.html': 'Sobre', 'login.html': 'Login', 'cadastro.html': 'Cadastro', 'candidato.html': 'Painel',
       'empresa.html': 'Painel', 'configuracoes.html': 'Ajustes', 'candidato-perfil.html': 'Perfil',
       'empresa-perfil.html': 'Empresa', 'central-ajuda.html': 'Ajuda', 'termos-privacidade.html': 'Termos',
