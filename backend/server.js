@@ -2047,6 +2047,9 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
   const limit = Number.isSafeInteger(requestedLimit) ? Math.max(4, Math.min(requestedLimit, 40)) : 4;
   const term = '%' + query + '%';
   const results = { pessoas: [], empresas: [], pessoas_relacionadas: [] };
+  let peopleHasMore = false;
+  let companiesHasMore = false;
+  let relatedHasMore = false;
 
   if (type !== 'empresas') {
     const people = await pool.query(
@@ -2057,7 +2060,7 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
        ORDER BY nome LIMIT $3`,
       [query, term, limit + 1]
     );
-    const peopleHasMore = people.rows.length > limit;
+    peopleHasMore = people.rows.length > limit;
     results.pessoas = people.rows.slice(0, limit).map(person => ({
       id: person.id, nome: person.nome, cidade: person.cidade,
       titulo_profissional: person.titulo_profissional,
@@ -2109,12 +2112,12 @@ app.get('/api/pesquisar', asyncRoute(async (req, res) => {
        ORDER BY nome LIMIT $4`,
       [query, term, req.session.user?.tipo === 'candidato' ? req.session.user.id : null, limit + 1]
     );
-    const companiesHasMore = companies.rows.length > limit;
+    companiesHasMore = companies.rows.length > limit;
     results.empresas = companies.rows.slice(0, limit).map(company => ({
       ...company, foto_perfil: imageReference(company.id, 'foto_perfil', company.foto_perfil)
     }));
   }
-  results.tem_mais = Boolean(peopleHasMore || companiesHasMore);
+  results.tem_mais = Boolean(peopleHasMore || companiesHasMore || relatedHasMore);
   res.json(results);
 }));
 
