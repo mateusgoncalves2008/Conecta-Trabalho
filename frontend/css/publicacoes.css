@@ -1054,3 +1054,36 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
   }
   .publicacoes-main { min-width: 0; }
 }
+
+
+/* Footer institucional alinhado no topo da coluna direita, como a sidebar de perfil */
+@media (min-width: 901px) {
+  .feed-right-sidebar {
+    position: sticky !important;
+    top: 94px !important;
+    align-self: start !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .feed-right-sidebar .site-footer-simple {
+    margin-top: 0 !important;
+  }
+}
+
+@media (min-width: 1101px) {
+  .feed-right-sidebar {
+    grid-column: auto !important;
+  }
+}
+
+/* Em telas menores, mantém o footer no fluxo abaixo do feed para não comprimir a coluna */
+@media (max-width: 900px) {
+  .feed-right-sidebar {
+    position: static !important;
+    align-self: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}
