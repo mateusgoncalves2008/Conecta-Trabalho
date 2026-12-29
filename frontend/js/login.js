@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.textContent = 'Confirmando...';
     try {
       const result = await Conecta.api('/api/recuperar-senha/confirmar-codigo', {
-        method: 'POST', body: JSON.stringify({ email: recoveryAddress, codigo: recoveryCode.value.replace(/\\s/g, '') })
+        method: 'POST', body: JSON.stringify({ email: recoveryAddress, codigo: recoveryCode.value.replace(/\s/g, '') })
       });
       recoveryResetToken = result.resetToken;
       setRecoveryStep('password');
