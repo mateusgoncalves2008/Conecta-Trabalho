@@ -1281,3 +1281,19 @@ body.auth-page .login-links-row .auth-switch {
     font-size: 12px;
   }
 }
+
+
+/* Recuperação: mesmo formato do botão Entrar e bloqueio até e-mail válido */
+body.auth-page #recovery-email-form > button[type="submit"] {
+  min-height: 50px;
+  border-radius: 9px;
+}
+body.auth-page #recovery-email-form > button[type="submit"].is-blocked {
+  cursor: not-allowed;
+}
+@media (max-width: 760px) {
+  body.auth-page #recovery-email-form > button[type="submit"] {
+    min-height: 46px;
+    border-radius: 9px;
+  }
+}
