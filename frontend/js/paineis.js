@@ -823,14 +823,61 @@ async function loadCandidate() {
     const modal = document.getElementById('candidate-edit-modal');
     const form = document.getElementById('candidate-profile-form');
     if (!modal || !form) return;
-    const open = () => { renderCandidateProfile(candidateProfileCache); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('candidate-edit-open'); };
+    let pageScrollPosition = 0;
+    let savedBodyStyles = null;
+    let savedHtmlOverflow = '';
+    const lockPageScroll = () => {
+      if (savedBodyStyles) return;
+      pageScrollPosition = window.scrollY || window.pageYOffset || 0;
+      savedBodyStyles = {
+        position: document.body.style.position,
+        top: document.body.style.top,
+        left: document.body.style.left,
+        right: document.body.style.right,
+        width: document.body.style.width,
+        overflow: document.body.style.overflow
+      };
+      savedHtmlOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${pageScrollPosition}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+      document.body.style.overflow = 'hidden';
+    };
+    const unlockPageScroll = () => {
+      if (!savedBodyStyles) return;
+      Object.assign(document.body.style, savedBodyStyles);
+      document.documentElement.style.overflow = savedHtmlOverflow;
+      savedBodyStyles = null;
+      window.scrollTo(0, pageScrollPosition);
+    };
+    const open = () => {
+      renderCandidateProfile(candidateProfileCache);
+      lockPageScroll();
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('candidate-edit-open');
+    };
     const phoneInput = document.getElementById('candidate-edit-phone');
     phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
     phoneInput.addEventListener('input', () => { phoneInput.value = formatBrazilPhone(phoneInput.value); });
     const cityInput = document.getElementById('candidate-edit-city');
     const locationButton = document.getElementById('candidate-detect-location');
     locationButton?.addEventListener('click', () => detectAndFillCity(cityInput, locationButton, document.getElementById('candidate-location-feedback')));
-    const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('candidate-edit-open'); };
+    const close = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('candidate-edit-open');
+      unlockPageScroll();
+    };
+    modal.addEventListener('wheel', event => {
+      if (!event.target.closest('#candidate-profile-form')) event.preventDefault();
+    }, { passive: false });
+    modal.addEventListener('touchmove', event => {
+      if (!event.target.closest('#candidate-profile-form')) event.preventDefault();
+    }, { passive: false });
     ['candidate-edit-profile', 'candidate-edit-profile-side'].forEach(id => document.getElementById(id)?.addEventListener('click', open));
     ['candidate-edit-close', 'candidate-edit-cancel'].forEach(id => document.getElementById(id)?.addEventListener('click', close));
     modal.addEventListener('click', event => { if (event.target === modal) close(); });
