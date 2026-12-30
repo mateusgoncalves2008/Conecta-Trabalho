@@ -1454,6 +1454,7 @@ async function loadCandidate() {
       const payload = Object.fromEntries(new FormData(form));
       const cvFileInput = document.getElementById('candidate-edit-cv-file');
       const cvFile = cvFileInput?.files?.[0];
+      try {
       if (cvFile) {
         const allowed = ['application/pdf','image/png','image/jpeg','image/webp'];
         if (!allowed.includes(cvFile.type)) {
@@ -1483,7 +1484,6 @@ async function loadCandidate() {
       }
       delete payload.nome;
       delete payload.email;
-      try {
         await Conecta.api('/api/perfil', { method: 'PUT', body: JSON.stringify(payload) });
         await loadCandidate();
         close();
