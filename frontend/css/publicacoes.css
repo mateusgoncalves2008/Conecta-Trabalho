@@ -1105,3 +1105,23 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+
+/* A criação de publicação possui rolagem própria; o feed ao fundo fica bloqueado. */
+html.publication-composer-open,
+body.publication-composer-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.publication-composer-fullscreen {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
