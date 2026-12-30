@@ -74,8 +74,9 @@
         </section>
         <section class="dashboard-section candidate-profile-card">
           <div class="section-heading"><div><h2>Currículo</h2></div></div>
+          <div id="candidate-profile-cv-viewer" class="candidate-cv-viewer" hidden></div>
           <a id="candidate-profile-cv" class="text-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Visualizar currículo</a>
-          <p id="candidate-profile-no-cv" class="candidate-profile-text">Nenhum link de currículo adicionado.</p>
+          <p id="candidate-profile-no-cv" class="candidate-profile-text">Nenhum currículo adicionado.</p>
         </section>
 
     <section class="dashboard-section" id="vagas-salvas">
@@ -319,7 +320,13 @@
             <label class="full">Experiências profissionais<textarea name="experiencias" id="candidate-edit-experience" rows="4" maxlength="5000" placeholder="Empresa, cargo, período e atividades."></textarea></label>
             <label class="full">Formação e cursos<textarea name="formacao" id="candidate-edit-education" rows="4" maxlength="4000" placeholder="Escolaridade, instituição e cursos."></textarea></label>
             <label class="full">Competências<textarea name="competencias" id="candidate-edit-skills" rows="3" maxlength="2000" placeholder="Ex.: comunicação, organização, informática..."></textarea></label>
-            <label class="full">Link do currículo (HTTPS)<input name="curriculo_url" id="candidate-edit-cv" type="url" maxlength="500" placeholder="https://..."></label>
+            <div class="full candidate-cv-editor-field">
+              <label for="candidate-edit-cv">Link do currículo (opcional)</label>
+              <input name="curriculo_url" id="candidate-edit-cv" type="url" maxlength="500" placeholder="https://...">
+              <span class="candidate-cv-or">ou envie um arquivo</span>
+              <input id="candidate-edit-cv-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">
+              <small id="candidate-edit-cv-file-name" class="field-hint">PDF, PNG, JPG ou WEBP · até 10 MB</small>
+            </div>
           </div>
           <p class="candidate-edit-feedback" id="candidate-edit-feedback" role="status"></p>
           <div class="candidate-edit-actions"><button type="button" class="button button-outline" id="candidate-edit-cancel">Cancelar</button><button type="submit" class="button button-primary">Salvar alterações</button></div>
