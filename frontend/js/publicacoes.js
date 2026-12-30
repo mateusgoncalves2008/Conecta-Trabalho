@@ -60,8 +60,12 @@
     video.load();
   }
 
+  function isComposerOpen() {
+    return document.body.classList.contains('publication-composer-open');
+  }
+
   function startFeedVideo(video) {
-    if (!video || video.dataset.autoplayPending === 'true' || !video.paused) return;
+    if (!video || isComposerOpen() || video.dataset.autoplayPending === 'true' || !video.paused) return;
     ensureVideoSource(video);
     if (!video.currentSrc && !video.getAttribute('src')) return;
 
@@ -79,6 +83,11 @@
       console.warn('Não foi possível carregar o vídeo da publicação:', video.currentSrc || video.src);
     };
     const tryPlay = () => {
+      if (isComposerOpen()) {
+        video.pause();
+        cleanup();
+        return;
+      }
       if (video.readyState < 2) return;
       cleanup();
       video.play().catch(() => {
@@ -139,7 +148,7 @@
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           const video = entry.target;
-          if (postViewer?.open && !postViewer.contains(video)) {
+          if (isComposerOpen() || (postViewer?.open && !postViewer.contains(video))) {
             video.pause();
             return;
           }
@@ -363,7 +372,9 @@
   }
 
   function pauseFeedVideos() {
-    document.querySelectorAll('#publication-feed video').forEach(video => video.pause());
+    document.querySelectorAll('#publication-feed video, #publication-feed audio').forEach(media => {
+      media.pause();
+    });
   }
 
   function captureFeedVideo(postId, media, preferredVideo) {
@@ -1115,6 +1126,8 @@
   });
 
   function openComposer() {
+    pauseFeedVideos();
+    feed.inert = true;
     composer.hidden = false;
     document.documentElement.classList.add('publication-composer-open');
     document.body.classList.add('publication-composer-open');
@@ -1124,6 +1137,7 @@
     composer.hidden = true;
     document.documentElement.classList.remove('publication-composer-open');
     document.body.classList.remove('publication-composer-open');
+    feed.inert = false;
     if (!progress.hidden) return;
     clearPreview(); descriptionInput.value = ''; titleInput.value = ''; openComposerButton.focus();
   }
