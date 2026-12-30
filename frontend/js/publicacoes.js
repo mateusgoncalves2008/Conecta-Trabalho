@@ -1144,12 +1144,14 @@
   }
   function openComposer() {
     composer.hidden = false;
+    document.documentElement.classList.add('publication-composer-open');
     document.body.classList.add('publication-composer-open');
     moveAccountMenuIntoComposer();
     closeComposerButton.focus();
   }
   function closeComposer() {
     composer.hidden = true;
+    document.documentElement.classList.remove('publication-composer-open');
     document.body.classList.remove('publication-composer-open');
     restoreAccountMenuToHeader();
     if (!progress.hidden) return;
