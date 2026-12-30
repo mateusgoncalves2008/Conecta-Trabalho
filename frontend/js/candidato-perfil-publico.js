@@ -84,9 +84,20 @@
     root.removeAttribute('aria-busy');
     const content=root.querySelector('#candidate-public-tab-content');
     const tabs=[...root.querySelectorAll('[data-candidate-tab]')];
-    const details=(info.length||p.curriculo_url)?'<section class="company-public-panel"><span class="company-public-section-kicker">PERFIL PROFISSIONAL</span><h2>Informações profissionais</h2>'+
+    const cvFileUrl=p.curriculo_arquivo_url||'';
+    const cvFilePreview=cvFileUrl
+      ? (p.curriculo_tipo==='application/pdf'
+        ? '<div class="candidate-public-cv-preview"><iframe title="Currículo em PDF" src="'+esc(cvFileUrl)+'#toolbar=1&navpanes=0" loading="lazy"></iframe></div>'
+        : String(p.curriculo_tipo||'').startsWith('image/')
+          ? '<div class="candidate-public-cv-preview"><img src="'+esc(cvFileUrl)+'" alt="Currículo de '+esc(name)+'" loading="lazy"></div>'
+          : '')
+      : '';
+    const cvAction=cvFileUrl
+      ? '<a class="company-public-website" href="'+esc(cvFileUrl)+'" target="_blank" rel="noopener noreferrer">Abrir '+esc(p.curriculo_nome||'currículo')+' <span>↗</span></a>'
+      : (p.curriculo_url?'<a class="company-public-website" href="'+esc(p.curriculo_url)+'" target="_blank" rel="noopener noreferrer">Visualizar currículo <span>↗</span></a>':'');
+    const details=(info.length||p.curriculo_url||cvFileUrl)?'<section class="company-public-panel"><span class="company-public-section-kicker">PERFIL PROFISSIONAL</span><h2>Informações profissionais</h2>'+
       (info.length?'<dl class="company-public-info">'+info.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
-      (p.curriculo_url?'<a class="company-public-website" href="'+esc(p.curriculo_url)+'" target="_blank" rel="noopener noreferrer">Visualizar currículo <span>↗</span></a>':'')+'</section>':'';
+      cvAction+cvFilePreview+'</section>':'';
     const panel=(k,title,value)=>String(value||'').trim()?'<section class="company-public-panel"><span class="company-public-section-kicker">'+k+'</span><h2>'+title+'</h2><p class="company-public-description">'+esc(value).replace(/\n/g,'<br>')+'</p></section>':'';
     const render=tab=>{
       tabs.forEach(button=>{if(button.dataset.candidateTab===tab)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
