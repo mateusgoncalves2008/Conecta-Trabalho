@@ -1839,3 +1839,16 @@ body.candidate-edit-open {
 .candidate-academic-item{align-items:flex-start}
 .candidate-academic-copy{flex:1}
 @media(max-width:600px){.candidate-academic-logo,.candidate-academic-logo-fallback{width:34px;height:34px}.candidate-academic-icon{display:grid;place-items:center}}
+
+
+/* Currículo anexado ao perfil do candidato */
+.candidate-cv-editor-field{display:grid;gap:9px;min-width:0}
+.candidate-cv-editor-field>label{font-weight:650;color:var(--ink)}
+.candidate-cv-editor-field input[type=url]{width:100%;min-width:0}
+.candidate-cv-editor-field input[type=file]{max-width:100%;padding:10px;border:1px dashed var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.candidate-cv-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px}
+.candidate-cv-or:before,.candidate-cv-or:after{content:"";height:1px;flex:1;background:var(--line)}
+.candidate-cv-viewer{width:100%;max-width:100%;margin:14px 0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.candidate-cv-viewer iframe{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:0;background:#fff}
+.candidate-cv-viewer img{display:block;width:100%;height:auto;max-height:900px;object-fit:contain;margin:auto}
+@media(max-width:600px){.candidate-cv-viewer iframe{height:70vh;min-height:420px}}
