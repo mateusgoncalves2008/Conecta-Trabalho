@@ -1383,7 +1383,7 @@ app.post('/api/conta/excluir', auth, limitLogin, asyncRoute(async (req, res) => 
   try {
     await client.query('BEGIN');
     const account = await client.query(
-      'SELECT senha_hash,foto_perfil,banner_perfil FROM usuarios WHERE id=$1 FOR UPDATE',
+      'SELECT senha_hash,foto_perfil,banner_perfil,curriculo_storage_key FROM usuarios WHERE id=$1 FOR UPDATE',
       [req.session.user.id]
     );
     if (!account.rowCount) {
@@ -1397,6 +1397,7 @@ app.post('/api/conta/excluir', auth, limitLogin, asyncRoute(async (req, res) => 
 
     addStorageKey(account.rows[0].foto_perfil);
     addStorageKey(account.rows[0].banner_perfil);
+    addStorageKey(account.rows[0].curriculo_storage_key);
 
     const companyPhotos = await client.query('SELECT imagem FROM fotos_empresa WHERE empresa_id=$1', [req.session.user.id]);
     companyPhotos.rows.forEach(row => addStorageKey(row.imagem));
@@ -1586,11 +1587,11 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
   if (fields.curriculo && !/^https:\/\//i.test(fields.curriculo)) {
     return res.status(400).json({ erro: 'Informe um link HTTPS válido para o currículo.' });
   }
-  const currentCv = await pool.query("SELECT curriculo_storage_key FROM usuarios WHERE id=$1 AND tipo='candidato'", [req.session.user.id]);
+  const currentCv = await pool.query("SELECT curriculo_storage_key,curriculo_nome,curriculo_tipo FROM usuarios WHERE id=$1 AND tipo='candidato'", [req.session.user.id]);
   if (!currentCv.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
   let newCvKey = currentCv.rows[0].curriculo_storage_key;
-  let newCvName = null;
-  let newCvType = null;
+  let newCvName = currentCv.rows[0].curriculo_nome;
+  let newCvType = currentCv.rows[0].curriculo_tipo;
   let uploadedCv = null;
   if (fields.curriculoArquivo) {
     const match = typeof fields.curriculoArquivo === 'string'
@@ -1617,6 +1618,8 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
     newCvType = match[1];
   } else if (fields.curriculo) {
     newCvKey = null;
+    newCvName = null;
+    newCvType = null;
   }
   if (fields.foto !== undefined && fields.foto !== null && fields.foto !== '') {
     if (typeof fields.foto !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(fields.foto) || fields.foto.length > 1400000) {
