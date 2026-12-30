@@ -1,5 +1,5 @@
 (() => {
-  // Dois carregamentos: entrada inicial (uma vez por navegador) e navegação entre páginas.
+  // Tela de carregamento padronizada para todas as páginas.
   (function telaDeCarregamento() {
     const NOMES_DE_PAGINA = {
       '': 'Início', 'index.html': 'Início', 'vagas.html': 'Vagas', 'vaga-detalhes.html': 'Vaga',
@@ -22,7 +22,6 @@
     try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
 
     const mostrar = (opcoes = {}) => {
-      const entrada = Boolean(opcoes.entrada);
       const painel = Boolean(opcoes.painel);
       const navegando = Boolean(opcoes.navegando);
       const nome = escapar(opcoes.nome || nomeDaPagina(location.pathname));
@@ -90,7 +89,7 @@
         const fontes = document.fonts?.ready || Promise.resolve();
         Promise.race([
           Promise.all([espera, fontes, painelPronto]),
-          new Promise(resolve => setTimeout(resolve, painel ? 5800 : entrada ? 4000 : 2500))
+          new Promise(resolve => setTimeout(resolve, painel ? 5800 : 4000))
         ]).then(() => { pronto = true; tentarSair(); }, () => { pronto = true; tentarSair(); });
       };
       if (document.readyState === 'complete') prontoDeVerdade();
