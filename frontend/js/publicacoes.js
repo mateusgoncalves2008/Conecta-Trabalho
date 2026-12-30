@@ -8,7 +8,6 @@
   const createEntry = document.getElementById('create-publication-entry');
   const openComposerButton = document.getElementById('open-publication-composer');
   const closeComposerButton = document.getElementById('close-publication-composer');
-  const profileAvatar = document.getElementById('composer-profile-avatar');
   const photoPicker = document.getElementById('publication-photo-picker');
   const videoPicker = document.getElementById('publication-video-picker');
   const form = document.getElementById('publication-form');
@@ -572,8 +571,6 @@
       composer.hidden = true;
       const accountName = currentUser.nomeEmpresa || currentUser.nome || currentUser.nome_empresa || 'Minha conta';
       document.getElementById('composer-account').textContent = accountName;
-      const avatarUrl = currentUser.fotoPerfil || currentUser.foto_perfil || currentUser.foto || currentUser.avatar || '';
-      profileAvatar.innerHTML = avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="">' : '<span>' + escapeHTML(initials(accountName)) + '</span>';
       sidebarProfilePromise = loadSidebarProfile();
       void api('/api/publicacoes/moderacao/acesso').then(moderation => {
         if (!moderation.autorizado) return;
@@ -1117,43 +1114,16 @@
     if (button.dataset.openPicker === 'video') videoPicker.click();
   });
 
-  let accountMenuOriginalParent = null;
-  let accountMenuOriginalNextSibling = null;
-  let accountMenuOriginalInlineFont = '';
-  function moveAccountMenuIntoComposer() {
-    const accountMenu = document.querySelector('.site-header .account-menu');
-    if (!accountMenu || !profileAvatar) return;
-    accountMenuOriginalParent = accountMenu.parentNode;
-    accountMenuOriginalNextSibling = accountMenu.nextSibling;
-    accountMenuOriginalInlineFont = accountMenu.style.font;
-    // Preserva a tipografia herdada do cabeçalho original ao mover o menu.
-    accountMenu.style.font = window.getComputedStyle(accountMenu).font;
-    profileAvatar.replaceChildren(accountMenu);
-    profileAvatar.classList.add('composer-account-menu-host');
-  }
-  function restoreAccountMenuToHeader() {
-    const accountMenu = profileAvatar.querySelector('.account-menu');
-    if (accountMenu && accountMenuOriginalParent) {
-      accountMenuOriginalParent.insertBefore(accountMenu, accountMenuOriginalNextSibling);
-      accountMenu.style.font = accountMenuOriginalInlineFont;
-    }
-    profileAvatar.classList.remove('composer-account-menu-host');
-    accountMenuOriginalParent = null;
-    accountMenuOriginalNextSibling = null;
-    accountMenuOriginalInlineFont = '';
-  }
   function openComposer() {
     composer.hidden = false;
     document.documentElement.classList.add('publication-composer-open');
     document.body.classList.add('publication-composer-open');
-    moveAccountMenuIntoComposer();
     closeComposerButton.focus();
   }
   function closeComposer() {
     composer.hidden = true;
     document.documentElement.classList.remove('publication-composer-open');
     document.body.classList.remove('publication-composer-open');
-    restoreAccountMenuToHeader();
     if (!progress.hidden) return;
     clearPreview(); descriptionInput.value = ''; titleInput.value = ''; openComposerButton.focus();
   }
