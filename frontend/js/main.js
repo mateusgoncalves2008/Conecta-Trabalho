@@ -18,13 +18,8 @@
     const escapar = texto => String(texto || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
-    // Uma entrada direta/abertura do site apresenta a marca.
-    // Navegações internas são identificadas pelo sinal salvo antes de trocar de página.
-    let navegacaoInterna = false;
-    try {
-      navegacaoInterna = sessionStorage.getItem('ct-navegacao-interna') === '1';
-      sessionStorage.removeItem('ct-navegacao-interna');
-    } catch {}
+    // Remove o sinal da navegação anterior; todas as páginas usam o mesmo preloader.
+    try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
 
     const mostrar = (opcoes = {}) => {
       const entrada = Boolean(opcoes.entrada);
@@ -36,12 +31,9 @@
       tela.id = 'ct-preloader';
       tela.setAttribute('role', 'status');
       tela.setAttribute('aria-live', 'polite');
-      const marca = '<img class="ct-pre-logo" src="/img/logo-conectatrabalho.svg" alt="" width="56" height="56" fetchpriority="high">' +
-        '<p class="ct-pre-name" aria-hidden="true"><span>Conecta Trabalho</span></p>' +
+      const pagina = '<p class="ct-pre-name" aria-hidden="true"><span>' + nome + '</span></p>' +
         '<p class="ct-pre-sub" aria-hidden="true">Conectando talentos e oportunidades</p>';
-      const pagina = '<p class="ct-pre-page" aria-hidden="true"><span>' + nome + '</span></p>' +
-        '<p class="ct-pre-page-sub" aria-hidden="true">Seu próximo emprego pode estar aqui.</p>';
-      tela.innerHTML = '<div class="ct-pre-inner">' + (entrada ? marca : pagina) +
+      tela.innerHTML = '<div class="ct-pre-inner">' + pagina +
         '<div class="ct-pre-bar"><i></i></div>' +
         '<div class="ct-pre-foot"><span class="ct-pre-status">' +
         (painel ? 'Preparando seu painel' : entrada ? 'Conectando ao Conecta Trabalho' : 'Abrindo ' + nome) +
@@ -54,13 +46,11 @@
       const pct = tela.querySelector('.ct-pre-pct');
       const status = tela.querySelector('.ct-pre-status');
       const inicio = Date.now();
-      const minimo = entrada ? 2600 : 1800;
+      const minimo = 2600;
       let valor = 0;
       const atualizar = v => {
         valor = v; barra.style.width = v + '%'; pct.textContent = Math.round(v) + '%';
-        status.textContent = entrada
-          ? (v < 35 ? 'Preparando' : v < 75 ? 'Conectando' : 'Quase lá')
-          : (v < 35 ? 'Preparando' : v < 75 ? 'Carregando ' + nome : 'Quase lá');
+        status.textContent = v < 35 ? 'Preparando' : v < 75 ? 'Carregando ' + nome : 'Quase lá';
       };
       const timer = setInterval(() => { if (valor < 90) atualizar(Math.min(90, valor + 6)); }, 120);
       if (navegando) {
@@ -105,12 +95,12 @@
       };
       if (document.readyState === 'complete') prontoDeVerdade();
       else window.addEventListener('load', prontoDeVerdade, { once: true });
-      setTimeout(() => { pronto = true; sair(); }, entrada ? 6000 : 4500);
+      setTimeout(() => { pronto = true; sair(); }, 6000);
     };
 
     let painel = false;
     try { painel = sessionStorage.getItem('ct-entrou-no-painel') === '1'; sessionStorage.removeItem('ct-entrou-no-painel'); } catch {}
-    mostrar({ entrada: !navegacaoInterna, painel, nome: nomeDaPagina(location.pathname) });
+    mostrar({ painel, nome: nomeDaPagina(location.pathname) });
 
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -127,7 +117,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { ocultoDesde = Date.now(); return; }
       // Ao retornar para a aba, reapresenta a marca, mesmo que tenha passado pouco tempo.
-      if (ocultoDesde) mostrar({ entrada: true, nome: nomeDaPagina(location.pathname) });
+      if (ocultoDesde) mostrar({ nome: nomeDaPagina(location.pathname) });
       ocultoDesde = 0;
     });
   })();
