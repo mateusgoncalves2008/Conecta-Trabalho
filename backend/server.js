@@ -1566,6 +1566,8 @@ app.get('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
   const profile = result.rows[0];
   req.session.user.fotoPerfil = imageReference(req.session.user.id, 'foto_perfil', profile.foto_perfil);
   profile.foto_perfil = imageReference(req.session.user.id, 'foto_perfil', profile.foto_perfil);
+  profile.curriculo_arquivo_url = profile.curriculo_storage_key ? '/api/candidatos/' + req.session.user.id + '/curriculo' : null;
+  delete profile.curriculo_storage_key;
   profile.banner_perfil = imageReference(req.session.user.id, 'banner_perfil', profile.banner_perfil);
   res.json({ perfil: profile });
 }));
@@ -2219,6 +2221,8 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
     [candidateId]
   );
   profile.formacoes_academicas = education.rows.map(row => ({...row,midias:(row.midias||[]).map((item,index)=>({...item,download_url:item.storage_key?'/api/perfil/formacoes-academicas/'+row.id+'/midia/'+index:null}))}));
+  profile.curriculo_arquivo_url = profile.curriculo_storage_key ? '/api/candidatos/' + profile.id + '/curriculo' : null;
+  delete profile.curriculo_storage_key;
   profile.foto_perfil = profile.visibilidade_foto === 'todos' || req.session.user
     ? imageReference(profile.id, 'foto_perfil', profile.foto_perfil) : null;
   profile.banner_perfil = imageReference(profile.id, 'banner_perfil', profile.banner_perfil);
