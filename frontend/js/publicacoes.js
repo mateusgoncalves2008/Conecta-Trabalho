@@ -1134,6 +1134,11 @@
     closeComposerButton.focus();
   }
   function closeComposer() {
+    if (composerWheelFrame) {
+      window.cancelAnimationFrame(composerWheelFrame);
+      composerWheelFrame = 0;
+    }
+    composerWheelTarget = 0;
     composer.hidden = true;
     document.documentElement.classList.remove('publication-composer-open');
     document.body.classList.remove('publication-composer-open');
