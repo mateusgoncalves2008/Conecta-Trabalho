@@ -1117,9 +1117,35 @@
     if (button.dataset.openPicker === 'video') videoPicker.click();
   });
 
-  function openComposer() { composer.hidden = false; document.body.classList.add('publication-composer-open'); closeComposerButton.focus(); }
+  let accountMenuOriginalParent = null;
+  let accountMenuOriginalNextSibling = null;
+  function moveAccountMenuIntoComposer() {
+    const accountMenu = document.querySelector('.site-header .account-menu');
+    if (!accountMenu || !profileAvatar) return;
+    accountMenuOriginalParent = accountMenu.parentNode;
+    accountMenuOriginalNextSibling = accountMenu.nextSibling;
+    profileAvatar.replaceChildren(accountMenu);
+    profileAvatar.classList.add('composer-account-menu-host');
+  }
+  function restoreAccountMenuToHeader() {
+    const accountMenu = profileAvatar.querySelector('.account-menu');
+    if (accountMenu && accountMenuOriginalParent) {
+      accountMenuOriginalParent.insertBefore(accountMenu, accountMenuOriginalNextSibling);
+    }
+    profileAvatar.classList.remove('composer-account-menu-host');
+    accountMenuOriginalParent = null;
+    accountMenuOriginalNextSibling = null;
+  }
+  function openComposer() {
+    composer.hidden = false;
+    document.body.classList.add('publication-composer-open');
+    moveAccountMenuIntoComposer();
+    closeComposerButton.focus();
+  }
   function closeComposer() {
-    composer.hidden = true; document.body.classList.remove('publication-composer-open');
+    composer.hidden = true;
+    document.body.classList.remove('publication-composer-open');
+    restoreAccountMenuToHeader();
     if (!progress.hidden) return;
     clearPreview(); descriptionInput.value = ''; titleInput.value = ''; openComposerButton.focus();
   }
