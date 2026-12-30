@@ -473,9 +473,22 @@ async function loadCandidate() {
       setupCandidateExpandableText(document.getElementById(id));
     });
     const cv = document.getElementById('candidate-profile-cv');
-    cv.hidden = !profile.curriculo_url;
-    cv.href = profile.curriculo_url || '#';
-    document.getElementById('candidate-profile-no-cv').hidden = Boolean(profile.curriculo_url);
+    const cvViewer = document.getElementById('candidate-profile-cv-viewer');
+    const cvFileUrl = profile.curriculo_arquivo_url || '';
+    const hasCv = Boolean(cvFileUrl || profile.curriculo_url);
+    cv.hidden = !hasCv;
+    cv.href = cvFileUrl || profile.curriculo_url || '#';
+    cv.textContent = profile.curriculo_nome ? 'Abrir ' + profile.curriculo_nome : 'Visualizar currículo';
+    cvViewer.hidden = !cvFileUrl;
+    cvViewer.innerHTML = '';
+    if (cvFileUrl) {
+      if (profile.curriculo_tipo === 'application/pdf') {
+        cvViewer.innerHTML = '<iframe title="Visualização do currículo em PDF" src="' + escapeHTML(cvFileUrl) + '#toolbar=1&navpanes=0" loading="lazy"></iframe>';
+      } else if (String(profile.curriculo_tipo || '').startsWith('image/')) {
+        cvViewer.innerHTML = '<img src="' + escapeHTML(cvFileUrl) + '" alt="Currículo enviado pelo candidato" loading="lazy">';
+      }
+    }
+    document.getElementById('candidate-profile-no-cv').hidden = hasCv;
     setCandidateImage(document.getElementById('candidate-profile-avatar'), document.getElementById('candidate-profile-initials'), profile.foto_perfil, name);
     const cover = document.getElementById('candidate-cover');
     cover.style.backgroundImage = profile.banner_perfil ? `url(\"${profile.banner_perfil}\")` : '';
@@ -493,7 +506,11 @@ async function loadCandidate() {
       'candidate-edit-skills': profile.competencias || '',
       'candidate-edit-cv': profile.curriculo_url || ''
     };
-    Object.entries(values).forEach(([id, value]) => { document.getElementById(id).value = value; });
+    Object.entries(values).forEach(([id, value]) => { const field = document.getElementById(id); if (field) field.value = value; });
+    const cvFileInput = document.getElementById('candidate-edit-cv-file');
+    const cvFileName = document.getElementById('candidate-edit-cv-file-name');
+    if (cvFileInput) cvFileInput.value = '';
+    if (cvFileName) cvFileName.textContent = profile.curriculo_nome ? 'Arquivo atual: ' + profile.curriculo_nome + ' · selecione outro para substituir' : 'PDF, PNG, JPG ou WEBP · até 10 MB';
   }
 
 
@@ -875,6 +892,17 @@ async function loadCandidate() {
       modal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('candidate-edit-open');
     };
+    const cvFileInput = document.getElementById('candidate-edit-cv-file');
+    const cvFileName = document.getElementById('candidate-edit-cv-file-name');
+    const cvLinkInput = document.getElementById('candidate-edit-cv');
+    cvFileInput?.addEventListener('change', () => {
+      const file = cvFileInput.files?.[0];
+      if (cvFileName) cvFileName.textContent = file ? file.name + ' · ' + (file.size / 1024 / 1024).toFixed(2).replace('.', ',') + ' MB' : 'PDF, PNG, JPG ou WEBP · até 10 MB';
+      if (file && cvLinkInput) cvLinkInput.value = '';
+    });
+    cvLinkInput?.addEventListener('input', () => {
+      if (cvLinkInput.value.trim() && cvFileInput) { cvFileInput.value = ''; if (cvFileName) cvFileName.textContent = 'PDF, PNG, JPG ou WEBP · até 10 MB'; }
+    });
     const phoneInput = document.getElementById('candidate-edit-phone');
     phoneInput.addEventListener('focus', () => { if (!phoneInput.value.trim()) phoneInput.value = '+55 (33) '; });
     phoneInput.addEventListener('input', () => { phoneInput.value = formatBrazilPhone(phoneInput.value); });
@@ -1424,6 +1452,27 @@ async function loadCandidate() {
       button.textContent = 'Salvando...';
       feedback.textContent = '';
       const payload = Object.fromEntries(new FormData(form));
+      const cvFileInput = document.getElementById('candidate-edit-cv-file');
+      const cvFile = cvFileInput?.files?.[0];
+      if (cvFile) {
+        const allowed = ['application/pdf','image/png','image/jpeg','image/webp'];
+        if (!allowed.includes(cvFile.type)) {
+          feedback.textContent = 'Escolha um PDF, PNG, JPG/JPEG ou WEBP.';
+          button.disabled = false; button.textContent = 'Salvar alterações'; return;
+        }
+        if (cvFile.size > 10 * 1024 * 1024) {
+          feedback.textContent = 'O currículo deve ter no máximo 10 MB.';
+          button.disabled = false; button.textContent = 'Salvar alterações'; return;
+        }
+        payload.curriculo_arquivo = await new Promise((resolve,reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Não foi possível ler o arquivo selecionado.'));
+          reader.readAsDataURL(cvFile);
+        });
+        payload.curriculo_nome = cvFile.name;
+        payload.curriculo_url = '';
+      }
       const telefoneInformado = String(payload.telefone || '').trim();
       payload.telefone = telefoneInformado ? normalizeBrazilPhone(telefoneInformado) : '';
       if (telefoneInformado && !payload.telefone) {
