@@ -2151,13 +2151,13 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   const profile = result.rows[0];
   const education = await pool.query(
     `SELECT id,instituicao,diploma,curso,area_estudo,mes_inicio,ano_inicio,mes_fim,ano_fim,
-       em_andamento,nota,atividades,descricao,competencias
+        em_andamento,nota,atividades,descricao,competencias,midias
      FROM formacoes_academicas
      WHERE candidato_id=$1
      ORDER BY ano_inicio DESC,mes_inicio DESC,criada_em DESC`,
     [candidateId]
   );
-  profile.formacoes_academicas = education.rows;
+  profile.formacoes_academicas = education.rows.map(row => ({...row,midias:(row.midias||[]).map((item,index)=>({...item,download_url:item.storage_key?'/api/perfil/formacoes-academicas/'+row.id+'/midia/'+index:null}))}));
   profile.foto_perfil = profile.visibilidade_foto === 'todos' || req.session.user
     ? imageReference(profile.id, 'foto_perfil', profile.foto_perfil) : null;
   profile.banner_perfil = imageReference(profile.id, 'banner_perfil', profile.banner_perfil);
