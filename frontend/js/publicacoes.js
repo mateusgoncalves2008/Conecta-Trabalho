@@ -1141,6 +1141,23 @@
     if (!progress.hidden) return;
     clearPreview(); descriptionInput.value = ''; titleInput.value = ''; openComposerButton.focus();
   }
+  // Garante que a rodinha do mouse role o criador, nunca o feed que está atrás.
+  composer.addEventListener('wheel', event => {
+    if (!isComposerOpen() || event.deltaY === 0) return;
+
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+    const maxScroll = Math.max(0, composer.scrollHeight - composer.clientHeight);
+    if (maxScroll <= 0) {
+      event.preventDefault();
+      return;
+    }
+
+    composer.scrollTop = Math.max(0, Math.min(maxScroll, composer.scrollTop + event.deltaY));
+    event.preventDefault();
+  }, { passive: false });
+
   openComposerButton.addEventListener('click', openComposer);
   closeComposerButton.addEventListener('click', closeComposer);
   composer.addEventListener('keydown', event => { if (event.key === 'Escape' && progress.hidden) closeComposer(); });
