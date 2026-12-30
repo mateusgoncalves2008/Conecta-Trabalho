@@ -1125,13 +1125,6 @@
     if (button.dataset.openPicker === 'video') videoPicker.click();
   });
 
-  // A roda do mouse rola a página Publicações ao fundo, sem reativar mídias.
-  composer.addEventListener('wheel', event => {
-    if (!isComposerOpen() || !event.deltaY) return;
-    event.preventDefault();
-    window.scrollBy({ top: event.deltaY, left: 0, behavior: 'auto' });
-  }, { passive: false });
-
   function openComposer() {
     pauseFeedVideos();
     feed.inert = true;
