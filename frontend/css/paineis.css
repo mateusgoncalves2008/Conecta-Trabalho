@@ -1827,3 +1827,15 @@ body.candidate-edit-open {
 @media(max-width:640px){
   .candidate-contact-line>#candidate-profile-location{flex:0 1 auto}
 }
+
+
+/* Formação acadêmica: marcas e informações complementares */
+.candidate-academic-icon{overflow:hidden;background:#fff}
+.candidate-academic-logo{width:42px;height:42px;object-fit:contain;border-radius:7px}
+.candidate-academic-logo-fallback{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:#edf2f7;color:#435466;font-size:13px;font-weight:750;letter-spacing:.3px}
+.candidate-academic-copy small{display:block;margin-top:4px;color:#66717d;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.candidate-academic-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.candidate-academic-tags span{padding:3px 8px;border-radius:14px;background:#eef4f8;color:#426176;font-size:11px}
+.candidate-academic-item{align-items:flex-start}
+.candidate-academic-copy{flex:1}
+@media(max-width:600px){.candidate-academic-logo,.candidate-academic-logo-fallback{width:34px;height:34px}.candidate-academic-icon{display:grid;place-items:center}}
