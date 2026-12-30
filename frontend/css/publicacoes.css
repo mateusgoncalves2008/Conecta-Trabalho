@@ -1123,3 +1123,16 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
   display:flex;
   align-items:center;
 }
+
+
+/* Enquanto o criador estiver aberto, bloqueia a rolagem da página de fundo. */
+html.publication-composer-open,
+body.publication-composer-open {
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.publication-composer-fullscreen {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
