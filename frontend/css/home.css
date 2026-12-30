@@ -2050,3 +2050,10 @@ html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5
 
 .candidate-public-academic-mark img{width:34px;height:34px;object-fit:contain;border-radius:6px}
 .candidate-public-academic-mark span{font-size:12px;font-weight:750}
+
+
+/* Pré-visualização do currículo no perfil público */
+.candidate-public-cv-preview{width:100%;max-width:100%;margin:14px 0 0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
+.candidate-public-cv-preview iframe{display:block;width:100%;height:min(76vh,850px);min-height:480px;border:0;background:#fff}
+.candidate-public-cv-preview img{display:block;width:100%;height:auto;max-height:850px;object-fit:contain;margin:auto}
+@media(max-width:600px){.candidate-public-cv-preview iframe{height:68vh;min-height:400px}}
