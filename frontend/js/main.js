@@ -18,7 +18,16 @@
     const escapar = texto => String(texto || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
-    const primeiraEntrada = true;
+    let primeiraEntrada = false;
+    try {
+      primeiraEntrada = localStorage.getItem('ct-site-entrada-concluida') !== '1';
+      if (primeiraEntrada) localStorage.setItem('ct-site-entrada-concluida', '1');
+    } catch {
+      try {
+        primeiraEntrada = sessionStorage.getItem('ct-site-entrada-concluida') !== '1';
+        if (primeiraEntrada) sessionStorage.setItem('ct-site-entrada-concluida', '1');
+      } catch {}
+    }
 
     const mostrar = (opcoes = {}) => {
       const entrada = Boolean(opcoes.entrada);
