@@ -42,7 +42,7 @@
       const details=[item.descricao,item.atividades].filter(value=>String(value||'').trim());
       const media=Array.isArray(item.midias)?item.midias:[];
       const skills=Array.isArray(item.competencias)?item.competencias:[];
-      const initials=String(item.instituicao||'').trim().split(/\\s+/).slice(0,3).map(part=>part[0]||'').join('').toUpperCase();
+      const initials=String(item.instituicao||'').trim().split(/\s+/).slice(0,3).map(part=>part[0]||'').join('').toUpperCase();
       return '<article class="company-public-job candidate-public-academic-card"><span class="company-public-job-mark candidate-public-academic-mark">'+esc(initials)+'</span><span class="company-public-job-copy">'+
         (item.instituicao?'<strong>'+esc(item.instituicao)+'</strong>':'')+
         (course?'<span>'+esc(course)+'</span>':'')+
