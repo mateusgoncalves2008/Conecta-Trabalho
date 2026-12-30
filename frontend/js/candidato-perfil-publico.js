@@ -45,7 +45,7 @@
       const initials=String(item.instituicao||'').trim().split(/\s+/).slice(0,3).map(part=>part[0]||'').join('').toUpperCase();
       const institutionName=String(item.instituicao||'').toLocaleLowerCase('pt-BR');
       const institutionDomain=[['uniube','uniube.br'],['fundação getulio vargas','fgv.br'],['fgv','fgv.br'],['universidade de são paulo','usp.br'],['usp','usp.br'],['universidade federal de minas gerais','ufmg.br'],['ufmg','ufmg.br']].find(([name])=>institutionName.includes(name))?.[1];
-      const institutionMark=institutionDomain?'<img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(institutionDomain)+'&sz=128" alt="" loading="lazy" onerror="this.style.display=\\'none\\';this.nextElementSibling.hidden=false"><span hidden>'+esc(initials)+'</span>':esc(initials);
+      const institutionMark=institutionDomain?'<img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(institutionDomain)+'&sz=128" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false"><span hidden>'+esc(initials)+'</span>':esc(initials);
       return '<article class="company-public-job candidate-public-academic-card"><span class="company-public-job-mark candidate-public-academic-mark">'+institutionMark+'</span><span class="company-public-job-copy">'+
         (item.instituicao?'<strong>'+esc(item.instituicao)+'</strong>':'')+
         (course?'<span>'+esc(course)+'</span>':'')+
