@@ -35,7 +35,7 @@
       tela.innerHTML = '<div class="ct-pre-inner">' + pagina +
         '<div class="ct-pre-bar"><i></i></div>' +
         '<div class="ct-pre-foot"><span class="ct-pre-status">' +
-        (painel ? 'Preparando seu painel' : entrada ? 'Conectando ao Conecta Trabalho' : 'Abrindo ' + nome) +
+        (painel ? 'Preparando seu painel' : 'Abrindo ' + nome) +
         '</span><span class="ct-pre-pct">0%</span></div>' +
         '<span class="ct-sr-only">Carregando a página</span></div>';
       document.documentElement.classList.add('ct-loading');
