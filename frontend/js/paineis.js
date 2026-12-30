@@ -518,13 +518,27 @@ async function loadCandidate() {
       return;
     }
     list.innerHTML = candidateAcademicItems.map(item => {
+      const institutionName = String(item.instituicao || '').trim();
+      const institutionDomains = [['uniube','uniube.br'],['fundação getulio vargas','fgv.br'],['fgv','fgv.br'],['universidade de são paulo','usp.br'],['usp','usp.br'],['universidade federal de minas gerais','ufmg.br'],['ufmg','ufmg.br']];
+      const normalizedInstitution = institutionName.toLocaleLowerCase('pt-BR');
+      const institutionDomain = institutionDomains.find(([name]) => normalizedInstitution.includes(name))?.[1];
+      const initials = institutionName.split(/\s+/).map(part => part[0] || '').join('').slice(0,3).toUpperCase();
+      const institutionLogo = institutionDomain
+        ? '<img class="candidate-academic-logo" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(institutionDomain) + '&sz=128" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">'
+          + '<span class="candidate-academic-logo-fallback" hidden>' + escapeHTML(initials) + '</span>'
+        : '<span class="candidate-academic-logo-fallback">' + escapeHTML(initials) + '</span>';
       const monthNames = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       const start = (item.mes_inicio ? monthNames[Number(item.mes_inicio)] + ' ' : '') + item.ano_inicio;
       const finish = item.em_andamento ? 'o momento' : ((item.mes_fim ? monthNames[Number(item.mes_fim)] + ' ' : '') + (item.ano_fim || ''));
       const course = [item.diploma || item.curso, item.area_estudo].filter(Boolean).join(' · ');
       return '<article class="candidate-academic-item" data-academic-id="' + Number(item.id) + '">' +
-        '<span class="candidate-academic-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>' +
-        '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(course || 'Formação acadêmica') + '</p><span>' + escapeHTML(start + (finish ? ' - ' + finish : '')) + '</span></div>' +
+        '<span class="candidate-academic-icon" aria-hidden="true">' + institutionLogo + '</span>' +
+        '<div class="candidate-academic-copy"><h3>' + escapeHTML(item.instituicao) + '</h3><p>' + escapeHTML(course || 'Formação acadêmica') + '</p><span>' + escapeHTML(start + (finish ? ' - ' + finish : '')) + '</span>' +
+        (item.nota ? '<small><strong>Nota:</strong> ' + escapeHTML(item.nota) + '</small>' : '') +
+        (item.descricao ? '<small>' + escapeHTML(item.descricao) + '</small>' : '') +
+        (item.atividades ? '<small><strong>Atividades:</strong> ' + escapeHTML(item.atividades) + '</small>' : '') +
+        ((item.competencias || []).length ? '<div class="candidate-academic-tags">' + item.competencias.map(skill => '<span>' + escapeHTML(skill) + '</span>').join('') + '</div>' : '') +
+        '</div>' +
         '<div class="candidate-academic-actions"><button type="button" data-academic-edit="' + Number(item.id) + '" aria-label="Editar formação"><i class="fa-solid fa-pen"></i></button><button type="button" data-academic-delete="' + Number(item.id) + '" aria-label="Excluir formação"><i class="fa-regular fa-trash-can"></i></button></div>' +
       '</article>';
     }).join('');
@@ -539,6 +553,7 @@ async function loadCandidate() {
     const submit = $('candidate-academic-submit');
     const current = $('candidate-academic-current');
     const institutionCatalog = [
+      ['Universidade de Uberaba (Uniube)','uniube.br','Universidade · Uberaba, MG'],
       ['Fundação Getulio Vargas (FGV)','fgv.br','Instituição de ensino · Brasil'],
       ['Universidade de São Paulo (USP)','usp.br','Universidade · São Paulo, SP'],
       ['Universidade Federal de Minas Gerais (UFMG)','ufmg.br','Universidade · Belo Horizonte, MG'],
