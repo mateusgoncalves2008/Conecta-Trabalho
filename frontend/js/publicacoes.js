@@ -1119,33 +1119,70 @@
 
   let accountMenuOriginalParent = null;
   let accountMenuOriginalNextSibling = null;
-  let accountMenuOriginalInlineFont = '';
+  let accountMenuOriginalInlineStyle = null;
+  let accountMenuTransferObserver = null;
+
   function moveAccountMenuIntoComposer() {
+    if (!profileAvatar || profileAvatar.querySelector('.account-menu')) return true;
     const accountMenu = document.querySelector('.site-header .account-menu');
-    if (!accountMenu || !profileAvatar) return;
+    if (!accountMenu) return false;
+
     accountMenuOriginalParent = accountMenu.parentNode;
     accountMenuOriginalNextSibling = accountMenu.nextSibling;
-    accountMenuOriginalInlineFont = accountMenu.style.font;
-    // Preserva a tipografia herdada do cabeçalho original ao mover o menu.
-    accountMenu.style.font = window.getComputedStyle(accountMenu).font;
+    accountMenuOriginalInlineStyle = accountMenu.getAttribute('style');
+
+    // Captura a tipografia calculada no cabeçalho antes de mover o menu.
+    // Assim, os itens que usam font: inherit mantêm exatamente a mesma fonte.
+    const originalStyle = window.getComputedStyle(accountMenu);
+    accountMenu.style.fontFamily = originalStyle.fontFamily;
+    accountMenu.style.fontSize = originalStyle.fontSize;
+    accountMenu.style.fontWeight = originalStyle.fontWeight;
+    accountMenu.style.fontStyle = originalStyle.fontStyle;
+    accountMenu.style.lineHeight = originalStyle.lineHeight;
+    accountMenu.style.letterSpacing = originalStyle.letterSpacing;
+
     profileAvatar.replaceChildren(accountMenu);
     profileAvatar.classList.add('composer-account-menu-host');
+    accountMenuTransferObserver?.disconnect();
+    accountMenuTransferObserver = null;
+    return true;
   }
+
+  function waitForAccountMenuInHeader() {
+    if (moveAccountMenuIntoComposer() || accountMenuTransferObserver) return;
+    // O cabeçalho carrega a sessão de forma assíncrona. Se o menu ainda não
+    // existir quando a pessoa clicar em Criar, movemos assim que ele for montado.
+    accountMenuTransferObserver = new MutationObserver(() => {
+      if (moveAccountMenuIntoComposer()) {
+        accountMenuTransferObserver?.disconnect();
+        accountMenuTransferObserver = null;
+      }
+    });
+    accountMenuTransferObserver.observe(document.querySelector('.site-header') || document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
   function restoreAccountMenuToHeader() {
-    const accountMenu = profileAvatar.querySelector('.account-menu');
+    accountMenuTransferObserver?.disconnect();
+    accountMenuTransferObserver = null;
+    const accountMenu = profileAvatar?.querySelector('.account-menu');
     if (accountMenu && accountMenuOriginalParent) {
       accountMenuOriginalParent.insertBefore(accountMenu, accountMenuOriginalNextSibling);
-      accountMenu.style.font = accountMenuOriginalInlineFont;
+      if (accountMenuOriginalInlineStyle === null) accountMenu.removeAttribute('style');
+      else accountMenu.setAttribute('style', accountMenuOriginalInlineStyle);
     }
-    profileAvatar.classList.remove('composer-account-menu-host');
+    profileAvatar?.classList.remove('composer-account-menu-host');
     accountMenuOriginalParent = null;
     accountMenuOriginalNextSibling = null;
-    accountMenuOriginalInlineFont = '';
+    accountMenuOriginalInlineStyle = null;
   }
+
   function openComposer() {
     composer.hidden = false;
     document.body.classList.add('publication-composer-open');
-    moveAccountMenuIntoComposer();
+    waitForAccountMenuInHeader();
     closeComposerButton.focus();
   }
   function closeComposer() {
