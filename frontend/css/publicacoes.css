@@ -1099,3 +1099,22 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
     height: auto !important;
   }
 }
+
+
+/* O avatar do criador passa a hospedar o menu real da conta durante a criação. */
+.composer-profile-avatar.composer-account-menu-host{
+  width:auto;
+  height:auto;
+  min-width:48px;
+  min-height:48px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.composer-account-menu-host .account-menu{position:relative;display:flex;align-items:center;}
+.composer-account-menu-host .account-menu-trigger{padding:0;}
+.composer-account-menu-host .account-menu-trigger>img{width:48px;height:48px;border-color:rgba(255,255,255,.45);}
+.composer-account-menu-host .account-menu-trigger:not(:has(img)){width:48px;height:48px;border-color:rgba(255,255,255,.45);}
+.composer-account-menu-host .account-menu-chevron{color:rgba(255,255,255,.85);}
+.composer-account-menu-host .account-menu-popover{top:calc(100% + 10px);right:0;}
