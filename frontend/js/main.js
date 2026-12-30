@@ -122,11 +122,15 @@
       mostrar({ navegando: true, nome: nomeDaPagina(destino.pathname) });
     }, false);
 
+    const TEMPO_AUSENCIA_LONGA_MS = 5 * 60 * 1000;
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { ocultoDesde = Date.now(); return; }
-      // Ao retornar para a aba, reapresenta a marca, mesmo que tenha passado pouco tempo.
-      if (ocultoDesde) mostrar({ entrada: true, nome: nomeDaPagina(location.pathname) });
+      // Só reapresenta o carregamento se o usuário ficou pelo menos 5 minutos fora da aba.
+      const tempoFora = ocultoDesde ? Date.now() - ocultoDesde : 0;
+      if (tempoFora >= TEMPO_AUSENCIA_LONGA_MS) {
+        mostrar({ entrada: true, nome: nomeDaPagina(location.pathname) });
+      }
       ocultoDesde = 0;
     });
   })();
