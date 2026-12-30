@@ -1119,11 +1119,15 @@
 
   let accountMenuOriginalParent = null;
   let accountMenuOriginalNextSibling = null;
+  let accountMenuOriginalInlineFont = '';
   function moveAccountMenuIntoComposer() {
     const accountMenu = document.querySelector('.site-header .account-menu');
     if (!accountMenu || !profileAvatar) return;
     accountMenuOriginalParent = accountMenu.parentNode;
     accountMenuOriginalNextSibling = accountMenu.nextSibling;
+    accountMenuOriginalInlineFont = accountMenu.style.font;
+    // Preserva a tipografia herdada do cabeçalho original ao mover o menu.
+    accountMenu.style.font = window.getComputedStyle(accountMenu).font;
     profileAvatar.replaceChildren(accountMenu);
     profileAvatar.classList.add('composer-account-menu-host');
   }
@@ -1131,10 +1135,12 @@
     const accountMenu = profileAvatar.querySelector('.account-menu');
     if (accountMenu && accountMenuOriginalParent) {
       accountMenuOriginalParent.insertBefore(accountMenu, accountMenuOriginalNextSibling);
+      accountMenu.style.font = accountMenuOriginalInlineFont;
     }
     profileAvatar.classList.remove('composer-account-menu-host');
     accountMenuOriginalParent = null;
     accountMenuOriginalNextSibling = null;
+    accountMenuOriginalInlineFont = '';
   }
   function openComposer() {
     composer.hidden = false;
