@@ -18,16 +18,13 @@
     const escapar = texto => String(texto || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
-    let primeiraEntrada = false;
+    // Uma entrada direta/abertura do site apresenta a marca.
+    // Navegações internas são identificadas pelo sinal salvo antes de trocar de página.
+    let navegacaoInterna = false;
     try {
-      primeiraEntrada = localStorage.getItem('ct-site-entrada-concluida') !== '1';
-      if (primeiraEntrada) localStorage.setItem('ct-site-entrada-concluida', '1');
-    } catch {
-      try {
-        primeiraEntrada = sessionStorage.getItem('ct-site-entrada-concluida') !== '1';
-        if (primeiraEntrada) sessionStorage.setItem('ct-site-entrada-concluida', '1');
-      } catch {}
-    }
+      navegacaoInterna = sessionStorage.getItem('ct-navegacao-interna') === '1';
+      sessionStorage.removeItem('ct-navegacao-interna');
+    } catch {}
 
     const mostrar = (opcoes = {}) => {
       const entrada = Boolean(opcoes.entrada);
@@ -113,8 +110,7 @@
 
     let painel = false;
     try { painel = sessionStorage.getItem('ct-entrou-no-painel') === '1'; sessionStorage.removeItem('ct-entrou-no-painel'); } catch {}
-    try { sessionStorage.removeItem('ct-navegacao-interna'); } catch {}
-    mostrar({ entrada: primeiraEntrada, painel, nome: nomeDaPagina(location.pathname) });
+    mostrar({ entrada: !navegacaoInterna, painel, nome: nomeDaPagina(location.pathname) });
 
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -130,7 +126,8 @@
     let ocultoDesde = 0;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { ocultoDesde = Date.now(); return; }
-      if (ocultoDesde && Date.now() - ocultoDesde >= 120000) mostrar({ nome: nomeDaPagina(location.pathname) });
+      // Ao retornar para a aba, reapresenta a marca, mesmo que tenha passado pouco tempo.
+      if (ocultoDesde) mostrar({ entrada: true, nome: nomeDaPagina(location.pathname) });
       ocultoDesde = 0;
     });
   })();
