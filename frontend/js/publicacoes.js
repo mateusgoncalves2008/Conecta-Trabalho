@@ -1141,7 +1141,22 @@
     if (!progress.hidden) return;
     clearPreview(); descriptionInput.value = ''; titleInput.value = ''; openComposerButton.focus();
   }
-  // Garante que a rodinha do mouse role o criador, nunca o feed que está atrás.
+  // A rodinha rola o criador com suavidade, sem movimentar o feed ao fundo.
+  let composerWheelTarget = 0;
+  let composerWheelFrame = 0;
+
+  function animateComposerWheel() {
+    const difference = composerWheelTarget - composer.scrollTop;
+    if (Math.abs(difference) < 0.6) {
+      composer.scrollTop = composerWheelTarget;
+      composerWheelFrame = 0;
+      return;
+    }
+
+    composer.scrollTop += difference * 0.2;
+    composerWheelFrame = window.requestAnimationFrame(animateComposerWheel);
+  }
+
   composer.addEventListener('wheel', event => {
     if (!isComposerOpen() || event.deltaY === 0) return;
 
@@ -1154,8 +1169,23 @@
       return;
     }
 
-    composer.scrollTop = Math.max(0, Math.min(maxScroll, composer.scrollTop + event.deltaY));
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? composer.clientHeight : 1);
+    const reducedMotion = document.body.classList.contains('a11y-motion')
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+      composer.scrollTop = Math.max(0, Math.min(maxScroll, composer.scrollTop + delta));
+      event.preventDefault();
+      return;
+    }
+
+    if (!composerWheelFrame) composerWheelTarget = composer.scrollTop;
+    composerWheelTarget = Math.max(0, Math.min(maxScroll, composerWheelTarget + delta));
     event.preventDefault();
+
+    if (!composerWheelFrame) {
+      composerWheelFrame = window.requestAnimationFrame(animateComposerWheel);
+    }
   }, { passive: false });
 
   openComposerButton.addEventListener('click', openComposer);
