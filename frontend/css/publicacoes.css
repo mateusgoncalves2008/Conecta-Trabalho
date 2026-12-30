@@ -1078,6 +1078,17 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
   }
 }
 
+/* Mantém o cartão do perfil visível durante a rolagem do feed, como o footer lateral. */
+@media (min-width: 901px) {
+  .feed-profile-sidebar {
+    position: sticky !important;
+    top: 94px !important;
+    align-self: start !important;
+    height: max-content !important;
+    min-width: 0;
+  }
+}
+
 /* Em telas menores, mantém o footer no fluxo abaixo do feed para não comprimir a coluna */
 @media (max-width: 900px) {
   .feed-right-sidebar {
