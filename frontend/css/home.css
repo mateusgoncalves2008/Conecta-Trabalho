@@ -1800,7 +1800,7 @@ html[data-theme="dark"] .candidate-public-skills span{background:#1d2d42;border-
 .intro-title {
   margin: 0;
   color: var(--navy);
-  font-size: clamp(40px, 5.4vw, 78px);
+  font-size: clamp(44px, 6.6vw, 96px);
   font-weight: 800;
   line-height: .95;
   letter-spacing: -.045em;
@@ -1893,7 +1893,7 @@ html[data-theme="dark"] .candidate-public-skills span{background:#1d2d42;border-
 }
 @media (max-width: 560px) {
   .intro { padding: 56px 18px 56px; }
-  .intro-title { font-size: 38px; letter-spacing: -.035em; }
+  .intro-title { font-size: 44px; letter-spacing: -.035em; }
   .intro-field { padding: 16px 18px; }
   .intro-field input { font-size: 16px; }
 }
