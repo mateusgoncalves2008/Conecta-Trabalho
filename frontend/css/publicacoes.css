@@ -321,7 +321,6 @@ body.a11y-contrast .publicacoes-main :is(a,button,input,select,textarea,[tabinde
 .publication-composer-fullscreen .publication-description-label{margin:0 0 9px;font-size:14px}
 .publication-composer-fullscreen #publication-description{min-height:130px;background:#fff;border-color:#d7dee7}
 .publication-composer-fullscreen .composer-footer{margin-top:24px;padding-top:18px;border-top:1px solid #dce2e9}
-body.publication-composer-open{overflow:hidden}
 body.publication-composer-open > .site-header{display:none!important}
 html[data-theme=dark] .publication-composer-fullscreen{background:#111e2e}
 html[data-theme=dark] .composer-fullscreen-intro h2{color:#edf2f7}
@@ -1101,13 +1100,7 @@ html[data-theme=dark] .publication-comment-bubble{background:var(--page)}
 }
 
 
-/* Enquanto o criador estiver aberto, bloqueia a rolagem da página de fundo. */
-html.publication-composer-open,
-body.publication-composer-open {
-  height: 100%;
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
+/* O criador permanece fixo, mas a rolagem do mouse pode movimentar o feed ao fundo. */
 .publication-composer-fullscreen {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
