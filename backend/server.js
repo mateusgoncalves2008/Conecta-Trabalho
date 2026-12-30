@@ -248,6 +248,9 @@ const profileSchemaReady = pool.query(`
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS formacao TEXT;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS competencias TEXT;
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS curriculo_url VARCHAR(500);
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS curriculo_storage_key TEXT;
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS curriculo_nome VARCHAR(255);
+  ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS curriculo_tipo VARCHAR(120);
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS empresa_site VARCHAR(300);
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS empresa_setor VARCHAR(100);
   ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS empresa_porte VARCHAR(50);
@@ -1556,7 +1559,7 @@ app.get('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
   const result = await pool.query(
     `SELECT nome,email,telefone,cidade,foto_perfil,titulo_profissional,resumo_profissional,
       objetivo_profissional,tipo_oportunidade,modalidade_preferida,experiencias,formacao,
-      competencias,curriculo_url,banner_perfil,visibilidade_foto,perfil_publico FROM usuarios WHERE id=$1 AND tipo='candidato'`,
+      competencias,curriculo_url,curriculo_storage_key,curriculo_nome,curriculo_tipo,banner_perfil,visibilidade_foto,perfil_publico FROM usuarios WHERE id=$1 AND tipo='candidato'`,
     [req.session.user.id]
   );
   if (!result.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
@@ -1575,10 +1578,43 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
     resumo: clean(req.body.resumo_profissional, 3000), objetivo: clean(req.body.objetivo_profissional, 2000),
     tipo: clean(req.body.tipo_oportunidade, 80), modalidade: clean(req.body.modalidade_preferida, 40),
     experiencias: clean(req.body.experiencias, 5000), formacao: clean(req.body.formacao, 4000),
-    competencias: clean(req.body.competencias, 2000), curriculo: clean(req.body.curriculo_url, 500)
+    competencias: clean(req.body.competencias, 2000), curriculo: clean(req.body.curriculo_url, 500),
+    curriculoArquivo: req.body.curriculo_arquivo
   };
   if (fields.curriculo && !/^https:\/\//i.test(fields.curriculo)) {
     return res.status(400).json({ erro: 'Informe um link HTTPS válido para o currículo.' });
+  }
+  const currentCv = await pool.query("SELECT curriculo_storage_key FROM usuarios WHERE id=$1 AND tipo='candidato'", [req.session.user.id]);
+  if (!currentCv.rowCount) return res.status(404).json({ erro: 'Perfil não encontrado.' });
+  let newCvKey = currentCv.rows[0].curriculo_storage_key;
+  let newCvName = null;
+  let newCvType = null;
+  let uploadedCv = null;
+  if (fields.curriculoArquivo) {
+    const match = typeof fields.curriculoArquivo === 'string'
+      ? /^data:(application\/pdf|image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(fields.curriculoArquivo)
+      : null;
+    if (!match) return res.status(400).json({ erro: 'Envie um PDF, PNG, JPG/JPEG ou WEBP válido.' });
+    const body = Buffer.from(match[2], 'base64');
+    if (!body.length || body.length > 10 * 1024 * 1024) return res.status(400).json({ erro: 'O currículo deve ter no máximo 10 MB.' });
+    const valid = match[1] === 'application/pdf'
+      ? body.subarray(0,5).toString() === '%PDF-'
+      : match[1] === 'image/png'
+        ? body.length >= 8 && body.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+        : match[1] === 'image/jpeg'
+          ? body.length >= 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff
+          : body.length >= 12 && body.toString('ascii',0,4) === 'RIFF' && body.toString('ascii',8,12) === 'WEBP';
+    if (!valid) return res.status(400).json({ erro: 'O conteúdo do arquivo não corresponde ao formato informado.' });
+    if (!s3) return res.status(503).json({ erro: 'O armazenamento de arquivos está indisponível.' });
+    const extension = match[1] === 'application/pdf' ? 'pdf' : match[1] === 'image/png' ? 'png' : match[1] === 'image/jpeg' ? 'jpg' : 'webp';
+    const key = 'curriculos/' + req.session.user.id + '/' + crypto.randomUUID() + '.' + extension;
+    await s3.send(new PutObjectCommand({Bucket:storageBucket,Key:key,Body:body,ContentType:match[1],CacheControl:'private, no-store'}));
+    uploadedCv = 's3:' + key;
+    newCvKey = uploadedCv;
+    newCvName = clean(req.body.curriculo_nome,255) || ('curriculo.' + extension);
+    newCvType = match[1];
+  } else if (fields.curriculo) {
+    newCvKey = null;
   }
   if (fields.foto !== undefined && fields.foto !== null && fields.foto !== '') {
     if (typeof fields.foto !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(fields.foto) || fields.foto.length > 1400000) {
@@ -1598,25 +1634,50 @@ app.put('/api/perfil', role('candidato'), asyncRoute(async (req, res) => {
       `UPDATE usuarios SET telefone=$1,cidade=$2,foto_perfil=$3,
         titulo_profissional=$4,resumo_profissional=$5,objetivo_profissional=$6,
         tipo_oportunidade=$7,modalidade_preferida=$8,experiencias=$9,formacao=$10,
-        competencias=$11,curriculo_url=$12
-       WHERE id=$13 AND tipo='candidato' RETURNING foto_perfil`,
+        competencias=$11,curriculo_url=$12,curriculo_storage_key=$13,curriculo_nome=$14,curriculo_tipo=$15
+       WHERE id=$16 AND tipo='candidato' RETURNING foto_perfil`,
       [fields.telefone || null,fields.cidade,newPhoto,fields.titulo,fields.resumo,fields.objetivo,
         fields.tipo,fields.modalidade,fields.experiencias,fields.formacao,fields.competencias,
-        fields.curriculo,req.session.user.id]
+        fields.curriculo || null,newCvKey,newCvName,newCvType,req.session.user.id]
     );
     if (!result.rowCount) {
       await deleteStoredImage(uploadedPhoto);
+      await deleteStoredImage(uploadedCv);
       return res.status(404).json({ erro: 'Perfil não encontrado.' });
     }
     if (uploadedPhoto) await deleteStoredImage(current.rows[0].foto_perfil);
+    if (uploadedCv || fields.curriculo) await deleteStoredImage(currentCv.rows[0].curriculo_storage_key);
     req.session.user.telefone = fields.telefone || null;
     req.session.user.cidade = fields.cidade;
     req.session.user.fotoPerfil = imageReference(req.session.user.id, 'foto_perfil', result.rows[0].foto_perfil);
     res.json({ sucesso: true, fotoPerfil: req.session.user.fotoPerfil });
   } catch (error) {
     await deleteStoredImage(uploadedPhoto);
+    await deleteStoredImage(uploadedCv);
     throw error;
   }
+}));
+
+app.get('/api/candidatos/:id/curriculo', asyncRoute(async (req, res) => {
+  await profileSchemaReady;
+  const candidateId = Number(req.params.id);
+  if (!Number.isSafeInteger(candidateId) || candidateId < 1) return res.status(400).end();
+  const result = await pool.query(
+    "SELECT curriculo_storage_key,curriculo_nome,curriculo_tipo,perfil_publico,conta_hibernada_em FROM usuarios WHERE id=$1 AND tipo='candidato'",
+    [candidateId]
+  );
+  if (!result.rowCount || result.rows[0].conta_hibernada_em) return res.status(404).end();
+  const owner = req.session.user && String(req.session.user.id) === String(candidateId);
+  if (!owner && !result.rows[0].perfil_publico) return res.status(403).end();
+  const cv = result.rows[0];
+  if (!cv.curriculo_storage_key || !cv.curriculo_storage_key.startsWith('s3:') || !s3) return res.status(404).end();
+  const object = await s3.send(new GetObjectCommand({Bucket:storageBucket,Key:cv.curriculo_storage_key.slice(3)}));
+  const type = cv.curriculo_tipo || 'application/octet-stream';
+  res.set('Content-Type',type).set('Content-Disposition',(type === 'application/pdf' ? 'inline' : 'inline') + "; filename*=UTF-8''" + encodeURIComponent(cv.curriculo_nome || 'curriculo'))
+    .set('X-Content-Type-Options','nosniff').set('Cache-Control','private, no-store');
+  if (object.Body && typeof object.Body.pipe === 'function') return object.Body.pipe(res);
+  if (object.Body && typeof object.Body.transformToByteArray === 'function') return res.send(Buffer.from(await object.Body.transformToByteArray()));
+  return res.status(502).end();
 }));
 
 const academicMediaTypes = {
@@ -2141,7 +2202,7 @@ app.get('/api/candidatos/:id/publico', asyncRoute(async (req, res) => {
   const result = await pool.query(
     `SELECT id,nome,cidade,titulo_profissional,resumo_profissional,objetivo_profissional,
       tipo_oportunidade,modalidade_preferida,experiencias,formacao,competencias,
-      curriculo_url,foto_perfil,banner_perfil,visibilidade_foto,
+      curriculo_url,curriculo_storage_key,curriculo_nome,curriculo_tipo,foto_perfil,banner_perfil,visibilidade_foto,
       (SELECT COUNT(*)::int FROM empresas_seguidoras es WHERE es.empresa_id=usuarios.id) AS total_seguidores,
       EXISTS(SELECT 1 FROM empresas_seguidoras es WHERE es.empresa_id=usuarios.id AND es.usuario_id=$2) AS seguindo
      FROM usuarios WHERE id=$1 AND tipo='candidato' AND perfil_publico=TRUE`,
