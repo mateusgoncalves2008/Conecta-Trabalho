@@ -2769,7 +2769,7 @@ html.lenis { scroll-behavior: auto !important; }
 
 
 .ct-pre-name {
-  margin: 0;
+  margin: 28px 0 0;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: .32em;
