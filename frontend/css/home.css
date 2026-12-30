@@ -2036,3 +2036,14 @@ html[data-theme="dark"] .intro-field + .intro-field::before { background: #2a3e5
   html[data-theme="dark"] .intro-field:hover { background: transparent !important; }
   html[data-theme="dark"] .intro-submit:hover { background: var(--orange) !important; }
 }
+
+
+/* Formação acadêmica no perfil público */
+.candidate-public-academic-card{align-items:flex-start;gap:14px}
+.candidate-public-academic-mark{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:10px;background:#edf2f7;color:#435466;font-size:12px;font-weight:750;letter-spacing:.2px}
+.candidate-public-academic-card .company-public-job-copy{min-width:0;gap:5px}
+.candidate-public-academic-card .company-public-job-copy small{line-height:1.55;overflow-wrap:anywhere}
+.candidate-public-academic-skills,.candidate-public-academic-media{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.candidate-public-academic-skills i{padding:4px 9px;border-radius:14px;background:#eef4f8;color:#426176;font-size:11px;font-style:normal}
+.candidate-public-academic-media a{color:#286b9a;font-size:12px;text-decoration:underline;overflow-wrap:anywhere}
+@media(max-width:600px){.candidate-public-academic-mark{flex-basis:38px;width:38px;height:38px}}
