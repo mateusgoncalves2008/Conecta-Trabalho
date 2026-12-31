@@ -1827,13 +1827,49 @@
 
 
   window.Conecta = { api, toast, redirectByUser, renderSkeleton };
-  // Links "Voltar" voltam para a última página visitada; sem histórico, seguem o href.
+  // Botão de retorno padronizado em todas as páginas.
+  (() => {
+    const backSelectors = [
+      'a[data-back-history]', 'a.back-link', 'a.job-detail-back',
+      'a.settings-back-link', '#saved-back-link', '#publicacoes-back-link'
+    ].join(',');
+    const backLinks = [...document.querySelectorAll(backSelectors)];
+    backLinks.forEach(link => {
+      link.setAttribute('data-back-history', '');
+      if (link.hidden) return;
+      const icon = link.querySelector('i,svg');
+      if (icon) {
+        [...link.childNodes].forEach(node => {
+          if (node !== icon && node.nodeType === Node.TEXT_NODE) node.remove();
+        });
+        link.appendChild(document.createTextNode(' Voltar'));
+      } else {
+        link.textContent = '← Voltar';
+      }
+      if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', 'Voltar para a página anterior');
+    });
+
+    const visibleBackLink = backLinks.some(link =>
+      !link.hidden && link.getClientRects().length > 0 &&
+      getComputedStyle(link).visibility !== 'hidden' &&
+      getComputedStyle(link).display !== 'none'
+    );
+    if (!visibleBackLink && document.body) {
+      const back = document.createElement('a');
+      back.className = 'ct-global-back';
+      back.href = /\/vaga-detalhes\.html$/i.test(location.pathname) ? '/pages/vagas.html' : '/';
+      back.setAttribute('data-back-history', '');
+      back.setAttribute('aria-label', 'Voltar para a página anterior');
+      back.textContent = '← Voltar';
+      document.body.appendChild(back);
+    }
+  })();
+
+  // Volta à página imediatamente anterior; o href é usado como alternativa sem histórico.
   document.addEventListener('click', event => {
     const backLink = event.target.closest('[data-back-history]');
-    if (!backLink) return;
-    let sameOrigin = false;
-    try { sameOrigin = new URL(document.referrer).origin === window.location.origin; } catch {}
-    if (window.history.length > 1 && sameOrigin) {
+    if (!backLink || event.defaultPrevented) return;
+    if (window.history.length > 1) {
       event.preventDefault();
       window.history.back();
     }
