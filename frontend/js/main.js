@@ -1849,19 +1849,31 @@
       if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', 'Voltar para a página anterior');
     });
 
-    const visibleBackLink = backLinks.some(link =>
+    const isBackLinkVisible = () => backLinks.some(link =>
       !link.hidden && link.getClientRects().length > 0 &&
       getComputedStyle(link).visibility !== 'hidden' &&
       getComputedStyle(link).display !== 'none'
     );
-    if (!visibleBackLink && document.body) {
-      const back = document.createElement('a');
-      back.className = 'ct-global-back';
-      back.href = /\/vaga-detalhes\.html$/i.test(location.pathname) ? '/pages/vagas.html' : '/';
-      back.setAttribute('data-back-history', '');
-      back.setAttribute('aria-label', 'Voltar para a página anterior');
-      back.textContent = '← Voltar';
-      document.body.appendChild(back);
+    let globalBack = null;
+    if (!isBackLinkVisible() && document.body) {
+      globalBack = document.createElement('a');
+      globalBack.className = 'ct-global-back';
+      globalBack.href = /\/vaga-detalhes\.html$/i.test(location.pathname) ? '/pages/vagas.html' : '/';
+      globalBack.setAttribute('data-back-history', '');
+      globalBack.setAttribute('aria-label', 'Voltar para a página anterior');
+      globalBack.textContent = '← Voltar';
+      document.body.appendChild(globalBack);
+    }
+
+    // Alguns links próprios aparecem depois que os dados do perfil são carregados.
+    if (globalBack && backLinks.length) {
+      const syncBackVisibility = () => {
+        const display = isBackLinkVisible() ? 'none' : 'inline-flex';
+        if (globalBack.style.display !== display) globalBack.style.display = display;
+      };
+      new MutationObserver(syncBackVisibility).observe(document.body, {
+        subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']
+      });
     }
   })();
 
