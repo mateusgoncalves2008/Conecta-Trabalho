@@ -3153,3 +3153,52 @@ html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
 #ct-preloader .ct-pre-bar i {
   transition: width .12s linear !important;
 }
+
+
+/* Botão de retorno global, exibido nas páginas que ainda não possuem um link próprio. */
+.ct-global-back {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid rgba(20, 43, 73, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: #142b49;
+  box-shadow: 0 8px 26px rgba(12, 28, 48, .14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font: 600 13px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.ct-global-back:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(12, 28, 48, .2);
+}
+.ct-global-back:focus-visible {
+  outline: 3px solid #e87843;
+  outline-offset: 3px;
+}
+html[data-theme="dark"] .ct-global-back {
+  background: rgba(28, 40, 56, .94);
+  border-color: #46566b;
+  color: #edf3fa;
+}
+@media (max-width: 650px) {
+  .ct-global-back {
+    left: 14px;
+    bottom: 14px;
+    min-height: 40px;
+    padding: 0 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-global-back { transition: none; }
+  .ct-global-back:hover { transform: none; }
+}
