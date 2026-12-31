@@ -792,9 +792,9 @@
     cursor = result.proximoCursor ?? null;
     feed.setAttribute('aria-busy', 'false');
     const countLabel = document.getElementById('feed-count-label');
-    if (countLabel) countLabel.textContent = posts.length
-      ? (publicationSearchTerm ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Novidades de candidatos e empresas')
-      : (publicationSearchTerm ? 'Nenhuma publicação encontrada para essa hashtag' : 'Publicações da comunidade');
+    if (countLabel) countLabel.textContent = publicationSearchTerm
+      ? (posts.length ? 'Resultados para #' + publicationSearchTerm.replace(/^#/, '') : 'Nenhuma publicação encontrada para essa hashtag')
+      : '';
   }
 
   async function loadPosts(reset) {
