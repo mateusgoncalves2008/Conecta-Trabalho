@@ -1862,7 +1862,17 @@
       globalBack.setAttribute('data-back-history', '');
       globalBack.setAttribute('aria-label', 'Voltar para a página anterior');
       globalBack.textContent = '← Voltar';
-      document.body.appendChild(globalBack);
+
+      // Posiciona o botão junto ao início do conteúdo, antes do primeiro texto da página.
+      const mainContent = document.querySelector('main');
+      const firstEyebrow = mainContent?.querySelector('.eyebrow');
+      const firstHeading = mainContent?.querySelector('.section-heading, h1, h2');
+      const insertionPoint = firstEyebrow || firstHeading || mainContent?.firstElementChild;
+      if (insertionPoint?.parentNode) {
+        insertionPoint.parentNode.insertBefore(globalBack, insertionPoint);
+      } else {
+        document.body.appendChild(globalBack);
+      }
     }
 
     // Alguns links próprios aparecem depois que os dados do perfil são carregados.
