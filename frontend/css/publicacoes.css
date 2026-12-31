@@ -64,7 +64,7 @@
  .publication-media-viewport,.publication-media.single .publication-media-viewport{aspect-ratio:4/4.5;max-height:560px}
 }
 @media(prefers-reduced-motion:reduce){.feed-profile-card *{scroll-behavior:auto}}
-.publicacoes-main{width:min(900px,calc(100% - 40px));margin:0 auto;padding:54px 0 80px;min-height:60vh}
+.publicacoes-main{width:min(900px,calc(100% - 40px));margin:0 auto;padding:0 0 80px;min-height:60vh}
 .publicacoes-heading{margin:0 0 30px;padding:0 4px}
 .publicacoes-heading h1{margin:8px 0 8px;color:var(--navy);font-size:clamp(30px,4vw,42px);line-height:1.15;letter-spacing:-1.2px}
 .publicacoes-heading p{max-width:650px;margin:0;color:var(--muted);font-size:15px}
@@ -219,7 +219,7 @@
  .publication-author small{font-size:12px}
  .follow-company-button{min-width:72px;min-height:32px;padding:6px 10px;font-size:11px}
 
- .publicacoes-main{width:calc(100% - 24px);padding:38px 0 58px}
+ .publicacoes-main{width:calc(100% - 24px);padding:0 0 58px}
  .publication-composer{padding:17px}
  .visitor-note{align-items:flex-start;padding:16px}
  .visitor-note .button{padding:9px 11px;font-size:12px}
