@@ -3159,7 +3159,7 @@ html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
 .ct-global-back {
   position: fixed;
   left: 22px;
-  bottom: 22px;
+  top: 22px;
   z-index: 900;
   display: inline-flex;
   align-items: center;
@@ -3193,7 +3193,7 @@ html[data-theme="dark"] .ct-global-back {
 @media (max-width: 650px) {
   .ct-global-back {
     left: 14px;
-    bottom: 14px;
+    top: 14px;
     min-height: 40px;
     padding: 0 15px;
   }
