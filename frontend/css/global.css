@@ -3155,16 +3155,14 @@ html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
 }
 
 
-/* Botão de retorno global: somente ícone e texto, sem fundo ou espaçamento interno. */
+/* Botão de retorno global, integrado ao início do conteúdo da página. */
 .ct-global-back {
-  position: fixed;
-  left: 22px;
-  top: 22px;
-  z-index: 900;
+  position: static;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 0;
+  margin: 0 0 7px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -3177,9 +3175,7 @@ html[data-theme="dark"] .dashboard-header.site-header.is-scrolled {
   text-decoration: none;
   transition: color .18s ease;
 }
-.ct-global-back:hover {
-  color: #bd572d;
-}
+.ct-global-back:hover { color: #bd572d; }
 .ct-global-back:focus-visible {
   outline: 2px solid #e87843;
   outline-offset: 4px;
@@ -3189,14 +3185,6 @@ html[data-theme="dark"] .ct-global-back {
   border: 0;
   color: #edf3fa;
   box-shadow: none;
-}
-@media (max-width: 650px) {
-  .ct-global-back {
-    left: 14px;
-    top: 14px;
-    min-height: 0;
-    padding: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct-global-back { transition: none; }
