@@ -12,10 +12,10 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="/css/global.css?v=20261229-loader-headline2">
-  <link rel="stylesheet" href="/css/publicacoes.css?v=20261230-remove-composer-profile1">
+  <link rel="stylesheet" href="/css/publicacoes.css?v=20261231-publish-sidebar1">
   <script>document.documentElement.classList.add("publicacoes-session-pending");</script>
   <script src="/js/main.js?v=20261229-loader-headline2" defer></script>
-  <script src="/js/publicacoes.js?v=20261230-remove-composer-profile1" defer></script>
+  <script src="/js/publicacoes.js?v=20261231-publish-sidebar1" defer></script>
   <script src="/js/efeitos/icone-curtir.js" defer></script>
 </head>
 <body class="publicacoes-auth-pending">
@@ -61,7 +61,11 @@
   <div class="publicacoes-layout">
     <aside class="feed-profile-sidebar" id="feed-profile-sidebar" aria-label="Seu perfil" hidden>
       <section class="feed-profile-card" id="feed-profile-card" aria-live="polite"></section>
-      
+      <div class="create-publication-entry" id="create-publication-entry" hidden>
+        <button class="create-publication-button" id="open-publication-composer" type="button">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Publicar</span>
+        </button>
+      </div>
     </aside>
     <main class="publicacoes-main">
     <section class="publicacoes-heading">
@@ -72,9 +76,6 @@
       </div>
     </section>
 
-    <div class="create-publication-entry" id="create-publication-entry" hidden>
-      <button class="create-publication-button" id="open-publication-composer" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Criar</span></button>
-    </div>
     <section class="publication-composer publication-composer-fullscreen" id="publication-composer" hidden aria-labelledby="composer-title" aria-modal="true" role="dialog">
       <header class="composer-fullscreen-header">
         <button class="composer-close-button" id="close-publication-composer" type="button" aria-label="Fechar criação de publicação"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
