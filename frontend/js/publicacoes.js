@@ -688,14 +688,14 @@
       : escapeHTML(initials(post.autor.nome));
     const authorDetail = post.autor.tipo === 'empresa'
       ? '<span data-followers-count>' + Number(post.autor.totalSeguidores || 0).toLocaleString('pt-BR') + '</span> seguidores'
-      : escapeHTML(post.autor.tituloProfissional || 'Título profissional não informado');
+      : escapeHTML(String(post.autor.tituloProfissional || '').trim());
     const authorProfileUrl = post.autor.tipo === 'empresa'
       ? '/pages/empresa-perfil.html?id=' + encodeURIComponent(post.autor.id)
       : '/pages/candidato-perfil.html?id=' + encodeURIComponent(post.autor.id);
     const authorName = escapeHTML(post.autor.nome);
     return '<article class="publication-card" data-post-id="' + post.id + '">' +
       '<header class="publication-card-header"><a class="publication-avatar publication-author-link" href="' + escapeHTML(authorProfileUrl) + '" aria-label="Ver perfil de ' + authorName + '">' + avatar + '</a>' +
-      '<div class="publication-author"><a class="publication-author-name-link" href="' + escapeHTML(authorProfileUrl) + '">' + authorName + '</a><small>' + authorDetail + ' · ' + escapeHTML(formatDate(post.criadaEm)) + '</small></div>' +
+      '<div class="publication-author"><a class="publication-author-name-link" href="' + escapeHTML(authorProfileUrl) + '">' + authorName + '</a><small>' + (authorDetail ? authorDetail + ' · ' : '') + escapeHTML(formatDate(post.criadaEm)) + '</small></div>' +
       (currentUser && currentUser.tipo === 'candidato' && post.autor.tipo === 'empresa' && !post.minha
         ? '<button type="button" class="follow-company-button' + (post.autor.seguindo ? ' is-following' : '') + '" data-action="follow-company" data-id="' + post.autor.id + '" aria-pressed="' + Boolean(post.autor.seguindo) + '">' + (post.autor.seguindo ? 'Seguindo' : 'Seguir') + '</button>'
         : '') +
